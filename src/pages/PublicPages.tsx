@@ -1,0 +1,1094 @@
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Building2,
+  Coins,
+  Globe2,
+  Layers,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  Terminal,
+  TrendingUp,
+} from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
+import { SearchFilterBar } from '../components/ui/SearchFilterBar'
+import { TextField } from '../components/ui/TextField'
+import { useToast } from '../components/ui/useToast'
+import { routes } from '../config/routes'
+import { learningModules } from '../mock/accounts'
+import type { AssetCategory } from '../types/domain'
+
+const assetCategories: Array<{
+  name: AssetCategory
+  tag: string
+  risk: string
+  summary: string
+  icon: typeof TrendingUp
+}> = [
+  {
+    name: 'Stocks',
+    tag: 'Equity Basics',
+    risk: 'Moderate',
+    summary:
+      'Global and South African listed equities. Understand dividends, earnings multiples, and sector exposure.',
+    icon: TrendingUp,
+  },
+  {
+    name: 'Cryptocurrency',
+    tag: 'Digital Assets',
+    risk: 'High Volatility',
+    summary:
+      'Spot digital assets with 24/7 market cycles and clear custody and volatility disclosures.',
+    icon: Coins,
+  },
+  {
+    name: 'Real estate',
+    tag: 'Fractional Stakes',
+    risk: 'Low – Moderate',
+    summary:
+      'Listed property vehicles and REIT exposures across commercial and residential developments.',
+    icon: Building2,
+  },
+  {
+    name: 'Forex',
+    tag: 'Currency Flow',
+    risk: 'High Leverage',
+    summary:
+      'Major and ZAR currency pairs shaped by central bank policy, inflation, and trade balances.',
+    icon: Globe2,
+  },
+  {
+    name: 'Indices',
+    tag: 'Market Gauges',
+    risk: 'Moderate',
+    summary:
+      'Broad equity benchmarks tracking regional and global market performance in one instrument.',
+    icon: Layers,
+  },
+  {
+    name: 'Commodities',
+    tag: 'Tangible Goods',
+    risk: 'Moderate – High',
+    summary:
+      'Precious metals and energy benchmarks driven by global supply, demand, and macro hedging.',
+    icon: ShieldCheck,
+  },
+]
+
+const filterCategories = [
+  'All',
+  'Stocks',
+  'Cryptocurrency',
+  'Real estate',
+  'Forex',
+  'Indices',
+  'Commodities',
+] as const
+
+const chartTimeframes = ['1D', '1W', '1M', 'ALL'] as const
+
+const chartPaths: Record<(typeof chartTimeframes)[number], string> = {
+  '1D': 'M0,130 Q80,122 150,108 T280,92 T390,68 T500,44',
+  '1W': 'M0,135 Q70,120 130,95 T260,85 T370,50 T500,22',
+  '1M': 'M0,140 Q90,115 170,104 T300,74 T410,48 T500,28',
+  ALL: 'M0,144 Q110,130 200,98 T330,66 T420,38 T500,18',
+}
+
+function GlowTrajectorySvg({
+  timeframe,
+}: {
+  timeframe: (typeof chartTimeframes)[number]
+}) {
+  const path = chartPaths[timeframe]
+  return (
+    <svg
+      className="h-44 w-full overflow-visible"
+      preserveAspectRatio="none"
+      viewBox="0 0 500 160"
+    >
+      <defs>
+        <linearGradient id="gthAreaGlow" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#00e676" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#00e676" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <line
+        stroke="#3b4a3d"
+        strokeDasharray="3,3"
+        strokeOpacity="0.35"
+        x1="0"
+        x2="500"
+        y1="40"
+        y2="40"
+      />
+      <line
+        stroke="#3b4a3d"
+        strokeDasharray="3,3"
+        strokeOpacity="0.35"
+        x1="0"
+        x2="500"
+        y1="80"
+        y2="80"
+      />
+      <line
+        stroke="#3b4a3d"
+        strokeDasharray="3,3"
+        strokeOpacity="0.35"
+        x1="0"
+        x2="500"
+        y1="120"
+        y2="120"
+      />
+      <path d={`${path} L500,160 L0,160 Z`} fill="url(#gthAreaGlow)" />
+      <path d={path} fill="none" stroke="#75ff9e" strokeWidth="2.5" />
+      <circle
+        cx="500"
+        cy={
+          timeframe === '1D'
+            ? 44
+            : timeframe === '1W'
+              ? 22
+              : timeframe === '1M'
+                ? 28
+                : 18
+        }
+        fill="#00e676"
+        r="5"
+      />
+    </svg>
+  )
+}
+
+function AllocationRingSvg() {
+  return (
+    <div className="relative h-40 w-40">
+      <svg
+        className="h-full w-full -rotate-90"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+      >
+        <circle
+          cx="50"
+          cy="50"
+          fill="none"
+          r="38"
+          stroke="#262a2e"
+          strokeWidth="12"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          fill="none"
+          r="38"
+          stroke="#00e676"
+          strokeDasharray="83.5 238.7"
+          strokeDashoffset="0"
+          strokeWidth="12"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          fill="none"
+          r="38"
+          stroke="#4edea3"
+          strokeDasharray="71.6 238.7"
+          strokeDashoffset="-83.5"
+          strokeWidth="12"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          fill="none"
+          r="38"
+          stroke="#b0cfc6"
+          strokeDasharray="47.7 238.7"
+          strokeDashoffset="-155.1"
+          strokeWidth="12"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          fill="none"
+          r="38"
+          stroke="#75ff9e"
+          strokeDasharray="35.8 238.7"
+          strokeDashoffset="-202.8"
+          strokeWidth="12"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="label-micro text-on-surface-variant">CLASSES</span>
+        <span className="text-xl font-bold text-on-surface">6 Assets</span>
+      </div>
+    </div>
+  )
+}
+
+export function HomePage() {
+  const [timeframe, setTimeframe] =
+    useState<(typeof chartTimeframes)[number]>('1W')
+  const [contactEmail, setContactEmail] = useState('')
+  const [contactMessage, setContactMessage] = useState('')
+  const { pushToast } = useToast()
+
+  return (
+    <div className="flex w-full flex-col">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-surface px-page py-16 md:px-page-desktop md:py-24">
+        <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-primary-container/10 blur-3xl" />
+        <div className="pointer-events-none absolute top-1/2 right-10 h-80 w-80 rounded-full bg-secondary/10 blur-3xl" />
+
+        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          {/* Left Hero Copy */}
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <p className="label-micro font-semibold text-primary">
+              Global Trade Hyperliquid
+            </p>
+
+            <div className="space-y-3">
+              <h1 className="text-4xl font-bold tracking-tight text-on-surface md:text-5xl md:leading-[56px]">
+                Smarter Investing. <br />
+                <span className="text-primary">Made Approachable.</span>
+              </h1>
+              <p className="max-w-xl text-base leading-relaxed text-on-surface-variant md:text-lg">
+                Global Trade Hyperliquid is built for real-money investing
+                across six global asset classes, paired with an optional,
+                strictly separated demo environment for practice.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-stretch pt-2 sm:flex-row sm:items-center">
+              <Link to={routes.register}>
+                <Button className="w-full px-6 py-3.5 sm:w-auto">
+                  Open an account <ArrowRight size={16} />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Hero Visual: GTH HyperTerminal Preview */}
+          <div className="relative flex flex-col lg:col-span-6">
+            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-surface-low/90 p-4 shadow-float backdrop-blur-xl">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 pb-2">
+                <div className="flex items-center gap-2">
+                  <Terminal size={18} className="text-primary" />
+                  <span className="font-label text-xs font-bold tracking-wider text-on-surface uppercase">
+                    Platform Preview
+                  </span>
+                </div>
+              </div>
+
+              <p className="mb-4 rounded-lg bg-surface-lowest px-3 py-2 text-xs text-on-surface-variant">
+                Illustrative only. Live market data and order execution are not
+                connected.
+              </p>
+
+              <div className="mb-4 rounded-lg bg-surface-mid p-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                  <span className="label-micro text-on-surface-variant">
+                    Illustrative trajectory · Not live market data
+                  </span>
+                  <div
+                    className="flex items-center gap-1"
+                    role="group"
+                    aria-label="Preview curve"
+                  >
+                    {chartTimeframes.map((tf) => (
+                      <button
+                        key={tf}
+                        type="button"
+                        aria-pressed={timeframe === tf}
+                        onClick={() => setTimeframe(tf)}
+                        className={`rounded px-2 py-0.5 font-label text-[11px] ${
+                          timeframe === tf
+                            ? 'bg-primary-container font-bold text-on-primary-container'
+                            : 'bg-surface-high text-on-surface-variant hover:text-on-surface'
+                        }`}
+                      >
+                        {tf}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <GlowTrajectorySvg timeframe={timeframe} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6 Investment Categories Section */}
+      <section
+        id="asset-classes"
+        className="w-full bg-surface-lowest px-page py-16 md:px-page-desktop md:py-20"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col gap-6">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-6 rounded-full bg-primary-container" />
+                <span className="label-micro font-bold tracking-widest text-primary">
+                  Investment Categories
+                </span>
+              </div>
+              <h2 className="text-3xl font-bold tracking-tight text-on-surface">
+                Explore 6 Core Asset Classes
+              </h2>
+              <p className="max-w-2xl text-sm text-on-surface-variant">
+                Access structured multi-asset workflows across global markets.
+                Live market feeds connect once licensed data providers are
+                onboarded.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {assetCategories.map((cat) => {
+              const Icon = cat.icon
+              return (
+                <Link
+                  key={cat.name}
+                  to={`${routes.invest}?category=${encodeURIComponent(cat.name)}`}
+                  className="group flex flex-col justify-between rounded-xl bg-surface-low p-6 transition-all hover:bg-surface-mid"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-surface-high text-primary transition-colors group-hover:bg-primary-container group-hover:text-on-primary-container">
+                        <Icon size={24} />
+                      </div>
+                      <span className="rounded-full bg-surface-high px-2.5 py-0.5 font-label text-[11px] font-semibold text-primary">
+                        {cat.tag}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-on-surface group-hover:text-primary">
+                        {cat.name}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
+                        {cat.summary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between pt-2 text-xs">
+                    <span className="text-on-surface-variant">
+                      Risk: {cat.risk}
+                    </span>
+                    <ArrowRight
+                      size={16}
+                      className="text-primary transition-transform group-hover:translate-x-1"
+                    />
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Intuitive Control Bento */}
+      <section className="w-full bg-surface px-page py-16 md:px-page-desktop md:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6">
+          <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <BarChart3 size={18} className="text-primary" />
+                <span className="label-micro font-bold tracking-widest text-primary">
+                  Services &amp; Terminal Architecture
+                </span>
+              </div>
+              <h2 className="text-3xl font-bold text-on-surface">
+                Clean, Intuitive Account Control
+              </h2>
+              <p className="max-w-xl text-sm text-on-surface-variant">
+                Real-money portfolio oversight and optional demo practice are
+                engineered as separate environments from the ground up.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 rounded-2xl bg-surface-low p-4 sm:p-6 lg:grid-cols-12">
+            <div className="flex flex-col justify-between rounded-xl bg-surface-mid p-4 lg:col-span-4">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-xs font-bold text-on-surface">
+                  Illustrative Asset Scope
+                </span>
+                <span className="label-micro text-primary">6 Categories</span>
+              </div>
+              <div className="flex justify-center py-4">
+                <AllocationRingSvg />
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs text-on-surface-variant">
+                <span className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-primary-container" />{' '}
+                  Stocks
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-secondary" />{' '}
+                  Crypto
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-tertiary-container" />{' '}
+                  Real Estate
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-primary" /> FX
+                  &amp; Commodities
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-xl bg-surface-mid p-4 lg:col-span-4">
+              <div className="space-y-2">
+                <Badge tone="neutral">Brokers &amp; Execution</Badge>
+                <h3 className="text-xl font-bold text-on-surface">
+                  Modular Licensed Broker Integration
+                </h3>
+                <p className="text-xs leading-relaxed text-on-surface-variant">
+                  GTH connects to client-selected licensed brokers and payment
+                  providers through isolated service adapters. No broker
+                  partnership or fee rate is assumed prior to formal onboarding.
+                </p>
+              </div>
+              <div className="mt-4 rounded-lg bg-surface-low p-2 text-xs">
+                <p className="font-semibold text-on-surface">
+                  Current Integration State
+                </p>
+                <p className="mt-1 text-warning">
+                  Broker integration pending · Payment services unavailable
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-xl bg-surface-mid p-4 lg:col-span-4">
+              <div className="space-y-2">
+                <Badge tone="positive">Digital Learning</Badge>
+                <h3 className="text-xl font-bold text-on-surface">
+                  Structured Education Before Capital
+                </h3>
+                <div className="space-y-2 pt-1">
+                  {learningModules.map((mod) => (
+                    <div
+                      key={mod.id}
+                      className="rounded-lg bg-surface-low p-2.5"
+                    >
+                      <p className="text-xs font-semibold text-on-surface">
+                        {mod.title}
+                      </p>
+                      <p className="text-[11px] text-on-surface-variant">
+                        {mod.level} · {mod.duration}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works — 3 Simple Steps */}
+      <section className="w-full bg-surface-lowest px-page py-16 md:px-page-desktop md:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6">
+          <div className="mx-auto max-w-2xl space-y-2 text-center">
+            <span className="inline-flex rounded-full bg-surface-mid px-3 py-1 label-micro font-bold text-primary">
+              How It Works
+            </span>
+            <h2 className="text-3xl font-bold text-on-surface">
+              Get Started in 3 Simple Steps
+            </h2>
+            <p className="text-sm text-on-surface-variant">
+              Clear onboarding with strict separation between verified Live
+              accounts and optional Demo practice.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              {
+                num: '01',
+                title: 'Register & Choose Context',
+                body: 'Create an account profile and explore either an isolated Demo workspace or prepare for Live verification.',
+              },
+              {
+                num: '02',
+                title: 'Complete Verification & Learning',
+                body: 'Review investment education modules, risk disclosures, and KYC compliance requirements.',
+              },
+              {
+                num: '03',
+                title: 'Monitor & Manage Portfolios',
+                body: 'Track holdings, watchlists, and order reviews across six asset classes once backend brokers connect.',
+              },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="flex flex-col justify-between rounded-2xl bg-surface-low p-6 transition-colors hover:bg-surface-mid"
+              >
+                <div className="space-y-4">
+                  <span className="font-label text-3xl font-bold text-primary">
+                    {step.num}
+                  </span>
+                  <h3 className="text-lg font-bold text-on-surface">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-on-surface-variant">
+                    {step.body}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About Us */}
+      <section className="w-full bg-surface px-page py-16 md:px-page-desktop md:py-20">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-6 rounded-full bg-primary-container" />
+              <span className="label-micro font-bold tracking-widest text-primary">
+                About Global Trade Hyperliquid
+              </span>
+            </div>
+            <h2 className="text-3xl font-bold text-on-surface">
+              Institutional Clarity, Built for Everyday Investors
+            </h2>
+            <p className="text-sm leading-relaxed text-on-surface-variant">
+              Global Trade Hyperliquid (GTH) operates from Sandton,
+              Johannesburg, South Africa as a modern remote-first platform. We
+              combine real-money multi-asset investment workflows with an
+              optional demo mode so investors can build confidence responsibly.
+            </p>
+            <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+              <div className="rounded-lg bg-surface-low p-2">
+                <p className="text-sm font-bold text-on-surface">
+                  Distributed Operations
+                </p>
+                <p className="mt-1 text-xs text-on-surface-variant">
+                  Coordinated from Sandton, Johannesburg with fully remote
+                  engineering and support.
+                </p>
+              </div>
+              <div className="rounded-lg bg-surface-low p-2">
+                <p className="text-sm font-bold text-on-surface">
+                  Strict Data Integrity
+                </p>
+                <p className="mt-1 text-xs text-on-surface-variant">
+                  No fabricated returns, no unverified licences, and strict
+                  Live/Demo separation.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="relative flex h-72 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-surface-low via-panel to-surface-lowest p-6 shadow-float">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-primary/15 blur-2xl" />
+              <Badge tone="positive">GTH Headquarters</Badge>
+              <div className="flex items-center justify-between rounded-xl bg-surface-lowest/90 p-2 backdrop-blur-md">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-container/20 text-primary">
+                    <MapPin size={18} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-on-surface">
+                      Sandton, Johannesburg
+                    </p>
+                    <p className="text-[11px] text-on-surface-variant">
+                      South Africa · Fully remote operations
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded bg-surface-mid px-2.5 py-1 font-label text-xs font-semibold text-primary">
+                  UTC+2
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Us */}
+      <section className="w-full bg-surface-lowest px-page py-16 md:px-page-desktop md:py-20">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+            <div className="space-y-2">
+              <span className="label-micro font-bold tracking-widest text-primary">
+                Get in Touch
+              </span>
+              <h2 className="text-3xl font-bold text-on-surface">
+                Contact Our Desk
+              </h2>
+              <p className="text-sm text-on-surface-variant">
+                Questions about platform onboarding, broker integration
+                readiness, or demo access?
+              </p>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 rounded-xl bg-surface-low p-2">
+                <Mail size={18} className="text-primary" />
+                <div>
+                  <p className="label-micro text-on-surface-variant">
+                    Direct Support
+                  </p>
+                  <p className="text-sm font-semibold text-on-surface">
+                    support@globaltradehyperliquid.com
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl bg-surface-low p-2">
+                <MapPin size={18} className="text-primary" />
+                <div>
+                  <p className="label-micro text-on-surface-variant">
+                    Headquarters
+                  </p>
+                  <p className="text-sm font-semibold text-on-surface">
+                    Sandton, Johannesburg, South Africa
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-surface-low p-6 lg:col-span-7">
+            <h3 className="text-xl font-bold text-on-surface">
+              Send an Inquiry
+            </h3>
+            <p className="mt-1 text-xs text-text-muted">
+              Frontend preview: validates locally and does not transmit
+              messages.
+            </p>
+            <form
+              className="mt-4 flex flex-col gap-4"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (
+                  !contactEmail.includes('@') ||
+                  contactMessage.trim().length < 5
+                ) {
+                  pushToast({
+                    tone: 'warning',
+                    title: 'Check inquiry fields',
+                    message: 'Enter a valid email and short message.',
+                  })
+                  return
+                }
+                pushToast({
+                  tone: 'info',
+                  title: 'Preview only',
+                  message:
+                    'Inquiry submission is disabled until backend endpoints are connected.',
+                })
+                setContactEmail('')
+                setContactMessage('')
+              }}
+            >
+              <TextField
+                label="Email Address"
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="name@example.com"
+                required
+              />
+              <TextField
+                label="Message"
+                value={contactMessage}
+                onChange={(e) => setContactMessage(e.target.value)}
+                placeholder="How can we assist?"
+                required
+              />
+              <Button type="submit" className="w-full">
+                Preview Inquiry
+              </Button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export function InvestPage() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<string>('All')
+  const [timeframe, setTimeframe] =
+    useState<(typeof chartTimeframes)[number]>('1W')
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return assetCategories.filter((cat) => {
+      const catMatch = category === 'All' || cat.name === category
+      const textMatch =
+        !q ||
+        cat.name.toLowerCase().includes(q) ||
+        cat.summary.toLowerCase().includes(q)
+      return catMatch && textMatch
+    })
+  }, [query, category])
+
+  return (
+    <div className="flex w-full flex-col">
+      {/* Investment Hero */}
+      <section className="relative overflow-hidden bg-surface px-page py-10 md:px-page-desktop">
+        <div className="pointer-events-none absolute -top-36 left-1/2 h-72 w-[46rem] -translate-x-1/2 rounded-full bg-primary-container/10 blur-3xl" />
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center text-center">
+          <div className="inline-flex items-center gap-2 rounded-full bg-surface-high/80 px-3.5 py-1.5">
+            <span className="h-2 w-2 rounded-full bg-primary-container" />
+            <span className="label-micro font-semibold text-primary">
+              Multi-Asset Platform · Live Investing &amp; Optional Demo
+            </span>
+          </div>
+          <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight text-on-surface md:text-5xl md:leading-[56px]">
+            Explore Global Markets. <br />
+            <span className="bg-gradient-to-r from-primary via-primary-container to-secondary bg-clip-text text-transparent">
+              Invest with Institutional Confidence.
+            </span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-base text-on-surface-variant md:text-lg">
+            Discover six core asset classes. Live market prices, broker
+            execution, and funding remain unavailable until licensed backend
+            integrations are connected.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-4">
+            <Link to={routes.register}>
+              <Button>Get Started</Button>
+            </Link>
+            <Link to={routes.login}>
+              <Button variant="secondary">Explore Demo Workspace</Button>
+            </Link>
+          </div>
+
+          {/* Hero Visualizer HUD */}
+          <div className="mt-10 grid w-full grid-cols-1 gap-6 rounded-2xl bg-surface-lowest/90 p-6 text-left shadow-float lg:grid-cols-12">
+            <div className="flex flex-col justify-between rounded-xl bg-surface-low p-4 lg:col-span-5">
+              <div>
+                <span className="label-micro text-on-surface-variant">
+                  Live Portfolio Status
+                </span>
+                <p className="mt-1 text-xl font-bold text-on-surface">
+                  Account verification required
+                </p>
+              </div>
+              <div className="flex justify-center py-4">
+                <AllocationRingSvg />
+              </div>
+              <p className="text-xs text-on-surface-variant">
+                Live balances and returns are never fabricated prior to backend
+                verification.
+              </p>
+            </div>
+            <div className="flex flex-col justify-between rounded-xl bg-surface-low p-4 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold text-on-surface">
+                    Illustrative Market Trajectory
+                  </h2>
+                  <p className="label-micro text-on-surface-variant">
+                    Promotional graphic · not live market feed
+                  </p>
+                </div>
+                <div className="flex gap-1 rounded-lg bg-surface-mid p-1">
+                  {chartTimeframes.map((tf) => (
+                    <button
+                      key={tf}
+                      type="button"
+                      onClick={() => setTimeframe(tf)}
+                      className={`rounded px-2.5 py-1 font-label text-xs ${
+                        timeframe === tf
+                          ? 'bg-primary-container font-bold text-on-primary-container'
+                          : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {tf}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <GlowTrajectorySvg timeframe={timeframe} />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {['Equities Feed', 'Crypto Feed', 'FX / Commodities'].map(
+                  (feed) => (
+                    <div key={feed} className="rounded-lg bg-surface-mid p-2">
+                      <p className="label-micro text-on-surface-variant">
+                        {feed}
+                      </p>
+                      <p className="mt-1 text-xs font-semibold text-warning">
+                        Market data unavailable
+                      </p>
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Asset Discovery & Filters */}
+      <section className="w-full bg-surface-lowest px-page py-10 md:px-page-desktop">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6">
+          <SearchFilterBar
+            query={query}
+            onQueryChange={setQuery}
+            placeholder="Search asset classes (Stocks, Crypto, Real estate, Forex, Indices, Commodities)…"
+            categories={filterCategories}
+            activeCategory={category}
+            onCategoryChange={setCategory}
+          />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((cat) => {
+              const Icon = cat.icon
+              return (
+                <div
+                  key={cat.name}
+                  className="flex flex-col justify-between rounded-2xl bg-surface-low p-6 transition-colors hover:bg-surface-mid"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/15 text-primary">
+                        <Icon size={24} />
+                      </div>
+                      <span className="rounded-full bg-surface-highest px-2.5 py-1 label-micro text-on-surface">
+                        Risk: {cat.risk}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-on-surface">
+                        {cat.name}
+                      </h3>
+                      <p className="mt-2 text-sm text-on-surface-variant">
+                        {cat.summary}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-surface-lowest p-2 text-xs text-on-surface-variant">
+                      Live quote feed:{' '}
+                      <span className="text-warning">
+                        Pending licensed provider
+                      </span>
+                    </div>
+                  </div>
+                  <Link to={routes.login} className="mt-6">
+                    <Button variant="secondary" className="w-full">
+                      Open in Workspace <ArrowRight size={15} />
+                    </Button>
+                  </Link>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Education, Risk & Broker Integration */}
+      <section className="w-full bg-surface px-page py-10 md:px-page-desktop">
+        <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-3">
+          <div className="rounded-2xl bg-surface-low p-6">
+            <BookOpen size={22} className="text-primary" />
+            <h2 className="mt-3 text-lg font-bold text-on-surface">
+              Investment Education
+            </h2>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Learn asset fundamentals, order types, and diversification before
+              allocating capital.
+            </p>
+            <Link
+              to={routes.learn}
+              className="mt-4 inline-block text-xs font-semibold text-primary"
+            >
+              View Digital Learning →
+            </Link>
+          </div>
+          <div className="rounded-2xl bg-surface-low p-6">
+            <ShieldCheck size={22} className="text-warning" />
+            <h2 className="mt-3 text-lg font-bold text-on-surface">
+              Risk Information
+            </h2>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Capital is at risk when investing real funds. Demo simulations do
+              not reflect live slippage or execution guarantees.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-surface-low p-6">
+            <Layers size={22} className="text-secondary" />
+            <h2 className="mt-3 text-lg font-bold text-on-surface">
+              Broker Integration
+            </h2>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Broker execution and live market feeds await client-selected
+              licensed broker onboarding.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export function HowItWorksPage() {
+  return (
+    <div className="mx-auto flex max-w-7xl flex-col gap-10 px-page py-10 md:px-page-desktop">
+      <div>
+        <p className="label-micro text-primary">How it works</p>
+        <h1 className="mt-2 text-4xl font-bold text-on-surface">
+          From onboarding to portfolio oversight
+        </h1>
+        <p className="mt-4 max-w-2xl text-base text-on-surface-variant">
+          GTH separates Live real-money accounts from fictional Demo accounts
+          across every layer.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl bg-surface-low p-6">
+          <p className="label-micro text-primary">01 · Account setup</p>
+          <h2 className="mt-2 text-lg font-bold">Register &amp; verify</h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Complete email verification, KYC checks, and 2FA setup before live
+            access.
+          </p>
+        </div>
+        <div className="rounded-2xl bg-surface-low p-6">
+          <p className="label-micro text-primary">02 · Optional demo</p>
+          <h2 className="mt-2 text-lg font-bold">Practice separately</h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Demo balances are fictional and strictly isolated from live balances
+            and histories.
+          </p>
+        </div>
+        <div className="rounded-2xl bg-surface-low p-6">
+          <p className="label-micro text-primary">03 · Multi-asset access</p>
+          <h2 className="mt-2 text-lg font-bold">Review &amp; monitor</h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Track holdings, allocation, and order reviews once licensed broker
+            adapters are active.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function LearnPage() {
+  return (
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-page py-10 md:px-page-desktop">
+      <div>
+        <p className="label-micro text-primary">Digital learning</p>
+        <h1 className="mt-2 text-4xl font-bold text-on-surface">
+          Investment Education Hub
+        </h1>
+        <p className="mt-4 max-w-2xl text-base text-on-surface-variant">
+          Core concepts for new and experienced investors. Educational material
+          is not financial advice.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        {learningModules.map((mod) => (
+          <div key={mod.id} className="rounded-2xl bg-surface-low p-6">
+            <div className="flex items-center justify-between">
+              <Badge>{mod.level}</Badge>
+              <span className="text-xs text-on-surface-variant">
+                {mod.duration}
+              </span>
+            </div>
+            <h2 className="mt-3 text-lg font-bold text-on-surface">
+              {mod.title}
+            </h2>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              {mod.summary}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function AboutPage() {
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-page py-10 md:px-page-desktop">
+      <p className="label-micro text-primary">About Global Trade Hyperliquid</p>
+      <h1 className="text-4xl font-bold text-on-surface">
+        Built for clarity across global markets.
+      </h1>
+      <p className="text-base text-on-surface-variant">
+        Global Trade Hyperliquid (GTH) operates from Sandton, Johannesburg,
+        South Africa with fully remote operations. Our platform brings
+        multi-asset discovery, real-money account workflows, and an optional
+        demo practice environment into one unified interface.
+      </p>
+      <div className="rounded-2xl bg-surface-low p-6">
+        <h2 className="text-lg font-bold text-on-surface">
+          Platform Principles
+        </h2>
+        <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-on-surface-variant">
+          <li>
+            Strict separation between real-money Live accounts and fictional
+            Demo accounts.
+          </li>
+          <li>Explicit risk disclosures and transparent integration status.</li>
+          <li>
+            No fabricated performance claims, testimonials, or unverified broker
+            partnerships.
+          </li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+export function ContactPage() {
+  const { pushToast } = useToast()
+  const [email, setEmail] = useState('')
+  const [message, setMessage] = useState('')
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-page py-10 md:px-page-desktop">
+      <div>
+        <p className="label-micro text-primary">Contact</p>
+        <h1 className="mt-2 text-4xl font-bold text-on-surface">Contact GTH</h1>
+        <p className="mt-2 text-sm text-on-surface-variant">
+          Email: support@globaltradehyperliquid.com · Sandton, Johannesburg,
+          South Africa (Fully remote operations).
+        </p>
+      </div>
+      <div className="rounded-2xl bg-surface-low p-6">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            pushToast({
+              tone: 'info',
+              title: 'Submission disabled in frontend preview',
+              message:
+                'Please email support@globaltradehyperliquid.com directly.',
+            })
+            setEmail('')
+            setMessage('')
+          }}
+        >
+          <TextField
+            label="Your email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <TextField
+            label="Enquiry"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            required
+          />
+          <Button type="submit" className="w-fit">
+            Preview Submit
+          </Button>
+        </form>
+      </div>
+    </div>
+  )
+}
