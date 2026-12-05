@@ -1,4 +1,3 @@
-import { appEnvironment } from '../config/env'
 import type { PlatformStatusService } from '../types/services'
 
 export const platformStatusService: PlatformStatusService = {
@@ -6,8 +5,8 @@ export const platformStatusService: PlatformStatusService = {
     return [
       {
         name: 'Market data API',
-        configured: appEnvironment.apiBaseUrl.length > 0,
-        note: 'Interface only. Quotes are fictional fixtures.',
+        configured: false,
+        note: 'Not connected. Quotes are fictional fixtures.',
       },
       {
         name: 'Broker connectivity',

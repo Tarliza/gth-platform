@@ -1,16 +1,25 @@
-import { type FormEvent, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SignInForm } from '../components/auth/SignInForm'
 import { Badge } from '../components/ui/Badge'
-import { Button } from '../components/ui/Button'
-import { TextField } from '../components/ui/TextField'
-import { useToast } from '../components/ui/useToast'
 import { routes } from '../config/routes'
 import { useSession } from '../hooks/useSession'
 import { canUseDevAuth } from '../services/authService'
 
 function returnPath(from: unknown, prefix: string, fallback: string) {
   return typeof from === 'string' && from.startsWith(prefix) ? from : fallback
+}
+
+function AuthPreviewUnavailable({ description }: { description: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Badge tone="warning">Unavailable in this preview</Badge>
+      <p className="text-sm text-text-muted">{description}</p>
+      <p className="text-xs text-text-muted">
+        This preview does not request or transmit credentials, personal
+        information, or verification codes.
+      </p>
+    </div>
+  )
 }
 
 export function LoginPage() {
@@ -62,57 +71,17 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
-  const { pushToast } = useToast()
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    pushToast({
-      tone: 'warning',
-      title: 'Registration disabled',
-      message:
-        'Account creation requires backend identity verification. No data was stored.',
-    })
-  }
-
   return (
     <div className="flex flex-col gap-4">
       <div>
         <p className="label-micro text-primary">Account opening</p>
         <h1 className="mt-2 text-2xl font-semibold">Create GTH Account</h1>
         <p className="mt-2 text-sm text-text-muted">
-          Validation preview only. Do not submit real credentials or identity
-          documents.
+          Registration is unavailable during this development preview. No
+          account information or credentials are collected.
         </p>
       </div>
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        <TextField
-          label="Full name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <TextField
-          label="Email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <TextField
-          label="Password"
-          type="password"
-          minLength={8}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <Button type="submit" className="w-full">
-          Preview Registration
-        </Button>
-      </form>
+      <Badge tone="warning">Registration unavailable</Badge>
       <Link
         to={routes.login}
         className="text-xs text-on-surface-variant hover:text-primary"
@@ -124,65 +93,21 @@ export function RegisterPage() {
 }
 
 export function VerifyEmailPage() {
-  const { pushToast } = useToast()
-  const [code, setCode] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Email verification</p>
       <h1 className="text-2xl font-semibold">Verify your email address</h1>
-      <p className="text-sm text-text-muted">
-        Verification codes are validated by the backend identity service once
-        connected.
-      </p>
-      <TextField
-        label="6-digit verification code"
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        placeholder="000000"
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: 'Verification unavailable',
-            message:
-              'Email verification is not connected to an identity provider yet.',
-          })
-        }
-      >
-        Preview Verify
-      </Button>
+      <AuthPreviewUnavailable description="Email verification requires a connected identity service, which is not available in this preview." />
     </div>
   )
 }
 
 export function ForgotPasswordPage() {
-  const { pushToast } = useToast()
-  const [email, setEmail] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Password recovery</p>
       <h1 className="text-2xl font-semibold">Forgot password</h1>
-      <p className="text-sm text-text-muted">
-        No recovery emails are sent in this frontend build.
-      </p>
-      <TextField
-        label="Account email"
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: 'Recovery disabled',
-            message: 'Awaits backend auth.',
-          })
-        }
-      >
-        Request Reset (Preview)
-      </Button>
+      <AuthPreviewUnavailable description="Password recovery and email delivery are not connected to an identity service." />
       <Link
         to={routes.resetPassword}
         className="text-xs text-primary hover:underline"
@@ -194,62 +119,21 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
-  const { pushToast } = useToast()
-  const [password, setPassword] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Password reset</p>
       <h1 className="text-2xl font-semibold">Set a new password</h1>
-      <TextField
-        label="New password"
-        type="password"
-        minLength={8}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: 'Password reset disabled',
-            message: 'Awaits backend auth.',
-          })
-        }
-      >
-        Update Password (Preview)
-      </Button>
+      <AuthPreviewUnavailable description="Password changes are unavailable until a verified backend identity service is connected." />
     </div>
   )
 }
 
 export function RecoverPage() {
-  const { pushToast } = useToast()
-  const [identifier, setIdentifier] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Account recovery</p>
       <h1 className="text-2xl font-semibold">Recover account access</h1>
-      <p className="text-sm text-text-muted">
-        Recovery is not connected to an identity provider. Do not submit real
-        identity documents.
-      </p>
-      <TextField
-        label="Registered email"
-        type="email"
-        value={identifier}
-        onChange={(e) => setIdentifier(e.target.value)}
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: 'Recovery preview only',
-            message: 'No request sent.',
-          })
-        }
-      >
-        Preview Recovery
-      </Button>
+      <AuthPreviewUnavailable description="Account recovery is not available until a verified backend identity service is connected." />
       <Link
         to={routes.recoveryCodes}
         className="text-xs text-primary hover:underline"
@@ -261,33 +145,11 @@ export function RecoverPage() {
 }
 
 export function TwoFactorPage() {
-  const { pushToast } = useToast()
-  const [totp, setTotp] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Two-factor authentication</p>
       <h1 className="text-2xl font-semibold">Enter 2FA code</h1>
-      <p className="text-sm text-text-muted">
-        MFA verification is a UI preview and is not enforced by a backend server
-        yet.
-      </p>
-      <TextField
-        label="Authenticator code"
-        value={totp}
-        onChange={(e) => setTotp(e.target.value)}
-        placeholder="123456"
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: '2FA preview only',
-            message: 'Backend MFA not connected.',
-          })
-        }
-      >
-        Verify Code (Preview)
-      </Button>
+      <AuthPreviewUnavailable description="Two-factor verification is not connected to a backend identity service." />
       <Link
         to={routes.recoveryCodes}
         className="text-xs text-primary hover:underline"
@@ -299,33 +161,11 @@ export function TwoFactorPage() {
 }
 
 export function RecoveryCodesPage() {
-  const { pushToast } = useToast()
-  const [backupCode, setBackupCode] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Backup access</p>
       <h1 className="text-2xl font-semibold">Recovery code verification</h1>
-      <p className="text-sm text-text-muted">
-        Enter a one-time backup code. No codes are issued or verified in this
-        frontend build.
-      </p>
-      <TextField
-        label="Backup recovery code"
-        value={backupCode}
-        onChange={(e) => setBackupCode(e.target.value)}
-        placeholder="XXXX-XXXX"
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: 'Recovery code preview',
-            message: 'Backend auth required.',
-          })
-        }
-      >
-        Submit Code (Preview)
-      </Button>
+      <AuthPreviewUnavailable description="Recovery code verification is unavailable; this build does not issue or verify codes." />
     </div>
   )
 }
@@ -374,33 +214,11 @@ export function AdminLoginPage() {
 }
 
 export function AdminMfaPage() {
-  const { pushToast } = useToast()
-  const [code, setCode] = useState('')
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-secondary">Operator security</p>
       <h1 className="text-2xl font-semibold">Administrator MFA</h1>
-      <p className="text-sm text-text-muted">
-        Hardware/TOTP second factor is required for production operator
-        sessions. UI preview only.
-      </p>
-      <TextField
-        label="Operator MFA code"
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        placeholder="000000"
-      />
-      <Button
-        onClick={() =>
-          pushToast({
-            tone: 'info',
-            title: 'Admin MFA preview',
-            message: 'Backend MFA not connected.',
-          })
-        }
-      >
-        Verify Operator MFA (Preview)
-      </Button>
+      <AuthPreviewUnavailable description="Administrator MFA is unavailable until a verified backend authentication service is connected." />
     </div>
   )
 }

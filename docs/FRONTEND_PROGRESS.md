@@ -2,7 +2,7 @@
 
 - **Branch**: `feat/frontend-foundation`
 - **Design System**: Obsidian Liquidity (`design-reference/obsidian_liquidity/DESIGN.md`)
-- **Last Updated**: 2026-12-02
+- **Last Updated**: 2026-12-05
 
 ## Completed Assignments & Corrections
 
@@ -47,9 +47,27 @@
   - Updated navigation and reconciled the inventory to 43 explicit paths plus the wildcard route (44 entries).
   - Added focused history-filter tests while preserving the existing safety tests.
 
+- **GTH-015A (Client Preview Deployment Preparation)**:
+  - Added a responsive development-preview notice above all routed pages.
+  - Removed registration form fields so the preview does not solicit names,
+    email addresses, or passwords. Production sign-in remains unavailable.
+    Password recovery, verification, MFA, and recovery-code views also no
+    longer accept credentials or codes in the production preview.
+  - Removed the client-configurable live-trading and API-base-URL flags. Live
+    balances and all financial integrations remain unavailable regardless of
+    Vite environment values; no broker/payment/API requests are configured.
+  - Added Cloudflare Pages `_headers` with no-index and baseline browser
+    security headers, plus a deny-all crawler `robots.txt`. Neither is access
+    control.
+  - Added `docs/PREVIEW_DEPLOYMENT.md` covering Cloudflare Pages settings,
+    dashboard Access prerequisites, financial restrictions, deployment checks,
+    and rollback. Dashboard showcase routes remain unavailable until a
+    separate read-only deployment is protected and independently verified by
+    Cloudflare Access.
+
 ## Exact Continuation Point
 
-GTH-014A is complete after responsive browser verification and automated checks. Stop before backend implementation; await project owner approval.
+GTH-015A code and documentation are prepared; await project-owner approval before Cloudflare configuration or deployment. Dashboard design showcase access remains disabled until a separate Cloudflare Access-protected deployment is configured and independently verified.
 
 ## Known Limitations
 
@@ -57,3 +75,5 @@ GTH-014A is complete after responsive browser verification and automated checks.
 - Development sign-in creates only a fictional `sessionStorage` session and is disabled in production builds. Admin role checks are presentation safeguards, not operational authorization.
 - The demo watchlist, customer preferences, support ticket previews, and other preview interactions are local UI state and are not persisted to a server.
 - Live customer history and administrator trading activity remain unavailable until trusted account, payment, backend, and broker feeds are implemented. The new administrator reporting surface is a disabled frontend preview only.
+
+- A Cloudflare Pages deployment must remain a development preview: no registration, live trading, deposits/withdrawals, identity-document collection, or operational backend integrations are available. The Cloudflare Access-protected customer/administrator design showcase is intentionally not exposed in this build because hosting-level access protection has not yet been configured or verified.

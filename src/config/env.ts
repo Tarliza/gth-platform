@@ -1,8 +1,6 @@
 export interface AppEnvironment {
   appName: string
   comingSoon: boolean
-  liveTradingEnabled: boolean
-  apiBaseUrl: string
 }
 
 function readFlag(value: string | undefined, fallback: boolean): boolean {
@@ -18,8 +16,6 @@ export function readEnvironment(
   return {
     appName: source.VITE_APP_NAME?.trim() || 'Global Trade Hyperliquid',
     comingSoon: readFlag(source.VITE_COMING_SOON, false),
-    liveTradingEnabled: readFlag(source.VITE_LIVE_TRADING_ENABLED, false),
-    apiBaseUrl: source.VITE_API_BASE_URL?.trim() ?? '',
   }
 }
 

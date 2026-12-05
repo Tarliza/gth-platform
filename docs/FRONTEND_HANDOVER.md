@@ -15,7 +15,7 @@
 ## Live vs Demo Separation
 
 - `AccountModeSwitch` in `src/layouts/CustomerLayout.tsx` toggles between `'demo'` and `'live'` contexts.
-- `accountService.getSnapshot('live')` returns unavailable balance labels; no live account service is connected.
+- `accountService.getSnapshot('live')` always returns unavailable balance labels; client environment variables cannot enable live balances or trading.
 - Demo balances, holdings, transactions, quotes, watchlist items, and support examples are rendered only in Demo mode. The demo watchlist is shared across customer routes in local layout state only.
 - Administrator records are not seeded with fictional live data. Unconnected data sources display unavailable/not-connected states.
 
@@ -39,7 +39,7 @@ Implement and verify server-side authentication/authorization, customer/account 
 
 ## Environment & Commands
 
-Copy `.env.example` to `.env` if overriding defaults (`VITE_COMING_SOON=false`, `VITE_LIVE_TRADING_ENABLED=false`, `VITE_API_BASE_URL=`).
+No environment variables are required for deployment. `VITE_COMING_SOON` is an optional UI-only setting; frontend environment variables are public and are not suitable for secrets or access control. See `docs/PREVIEW_DEPLOYMENT.md` for Cloudflare Pages setup and dashboard preview restrictions.
 
 ```bash
 npm install

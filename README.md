@@ -17,11 +17,14 @@ npm run dev
 
 Local development server: `http://localhost:5173`
 
-Copy `.env.example` to `.env` to override defaults:
+No environment variables are required for a preview deployment. For local UI
+development only, `.env.example` contains optional non-secret values:
 
 - `VITE_COMING_SOON=false` (set `true` to route public marketing pages to `/coming-soon`)
-- `VITE_LIVE_TRADING_ENABLED=false` (must remain `false` until backend execution is verified)
-- `VITE_API_BASE_URL=`
+
+Vite environment values are embedded in public client assets and must never be
+used for secrets or access control. Financial integrations have no configurable
+frontend endpoints and remain disabled.
 
 ## Verification Commands
 
@@ -40,5 +43,6 @@ npm run build
 - [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md)
 - [docs/ROUTE_INVENTORY.md](docs/ROUTE_INVENTORY.md)
 - [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
+- [docs/PREVIEW_DEPLOYMENT.md](docs/PREVIEW_DEPLOYMENT.md)
 
 Design exports in `design-reference/` are read-only source material and must not be edited. They remain preserved locally and are excluded from this checkpoint pending confirmation of project ownership and usage rights.

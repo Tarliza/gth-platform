@@ -14,12 +14,13 @@ describe('GTH frontend foundation & safety safeguards', () => {
     expect(formatSignedPercent(-1)).toBe('-1.00%')
   })
 
-  it('keeps live trading disabled unless the flag is explicitly true', () => {
-    expect(readEnvironment({}).liveTradingEnabled).toBe(false)
-    expect(
-      readEnvironment({ VITE_LIVE_TRADING_ENABLED: 'false' })
-        .liveTradingEnabled,
-    ).toBe(false)
+  it('ignores client environment values that could imply financial integrations', () => {
+    const environment = readEnvironment({
+      VITE_LIVE_TRADING_ENABLED: 'true',
+      VITE_API_BASE_URL: 'https://api.example.test',
+    })
+    expect(environment).not.toHaveProperty('liveTradingEnabled')
+    expect(environment).not.toHaveProperty('apiBaseUrl')
     expect(readEnvironment({ VITE_COMING_SOON: 'true' }).comingSoon).toBe(true)
   })
 
