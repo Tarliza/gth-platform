@@ -8,7 +8,7 @@ interface ToastItem extends ToastMessage {
 
 const toneClasses: Record<ToastTone, string> = {
   info: 'border-white/15 bg-panel-raised text-on-surface',
-  success: 'border-primary/40 bg-panel-raised text-primary',
+  success: 'border-positive/40 bg-positive/8 text-positive',
   warning: 'border-warning/40 bg-panel-raised text-warning',
   error: 'border-negative/40 bg-panel-raised text-negative',
 }

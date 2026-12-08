@@ -10,7 +10,8 @@ export function AuthLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-surface-lowest text-on-surface">
-      <div className="pointer-events-none absolute top-1/4 left-1/2 h-96 w-[36rem] -translate-x-1/2 rounded-full bg-primary-container/10 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/4 left-1/3 h-96 w-[30rem] -translate-x-1/2 rounded-full bg-electric-blue/10 blur-3xl" />
+      <div className="pointer-events-none absolute right-0 bottom-1/4 h-80 w-[28rem] rounded-full bg-brand-violet/10 blur-3xl" />
 
       <header className="relative z-10 flex h-20 items-center justify-between border-b border-white/8 bg-surface-lowest/80 px-page backdrop-blur-xl md:px-page-desktop">
         <div className="flex items-center gap-4">

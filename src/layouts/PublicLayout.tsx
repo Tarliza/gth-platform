@@ -6,7 +6,7 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
       <PublicHeader />
-      <main className="w-full flex-1">
+      <main className="gth-page-enter w-full flex-1">
         <Outlet />
       </main>
       <PublicFooter />

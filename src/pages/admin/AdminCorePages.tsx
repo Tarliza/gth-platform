@@ -26,7 +26,7 @@ export function AdminOverviewPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
+        <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">Registered Customers</p>
           <p className="mt-2 text-lg font-bold text-text-primary">
             Data unavailable
@@ -38,7 +38,7 @@ export function AdminOverviewPage() {
             Customer directory →
           </Link>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-brand-violet">
           <p className="label-micro text-text-muted">Verification Requests</p>
           <p className="mt-2 text-lg font-bold text-text-primary">
             Data unavailable
@@ -50,7 +50,7 @@ export function AdminOverviewPage() {
             KYC queue →
           </Link>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-warning">
           <p className="label-micro text-text-muted">Broker Connectivity</p>
           <p className="mt-2 text-lg font-bold text-warning">
             Integration pending
@@ -62,7 +62,7 @@ export function AdminOverviewPage() {
             Broker management →
           </Link>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-brand-cyan">
           <p className="label-micro text-text-muted">Payment Services</p>
           <p className="mt-2 text-lg font-bold text-warning">Unavailable</p>
           <Link

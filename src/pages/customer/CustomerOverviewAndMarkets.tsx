@@ -13,13 +13,19 @@ import { Card } from '../../components/ui/Card'
 import { DataTable, type Column } from '../../components/ui/DataTable'
 import { Dialog } from '../../components/ui/Dialog'
 import { EmptyState } from '../../components/ui/FeedbackStates'
+import { MarketAnalysisChart } from '../../components/ui/MarketAnalysisChart'
 import { MarketPriceChart } from '../../components/ui/MarketPriceChart'
 import { SearchFilterBar } from '../../components/ui/SearchFilterBar'
 import { routes } from '../../config/routes'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { demoPositions, demoTransactions } from '../../mock/accounts'
+import {
+  fictionalCandleDisclosure,
+  fictionalMarketCandles,
+} from '../../mock/marketCandles'
 import { accountService } from '../../services/accountService'
 import { marketDataService } from '../../services/marketDataService'
+import { assetCategoryColors } from '../../utils/assetColors'
 import type {
   AccountMode,
   AccountSnapshot,
@@ -86,7 +92,9 @@ export function CustomerOverviewPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="label-micro text-primary">
+          <p
+            className={`label-micro ${accountMode === 'demo' ? 'text-primary' : 'text-warning'}`}
+          >
             {accountMode === 'demo'
               ? 'Demo station · fictional balance'
               : 'Live account · verification required'}
@@ -116,7 +124,7 @@ export function CustomerOverviewPage() {
 
       {/* 4 KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
+        <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">
             ZAR Balance ({accountMode.toUpperCase()})
           </p>
@@ -131,7 +139,7 @@ export function CustomerOverviewPage() {
               : 'Live backend not connected'}
           </p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-brand-violet">
           <p className="label-micro text-text-muted">
             USD Balance ({accountMode.toUpperCase()})
           </p>
@@ -146,7 +154,7 @@ export function CustomerOverviewPage() {
               : 'Live backend not connected'}
           </p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-brand-cyan">
           <p className="label-micro text-text-muted">Portfolio Holdings</p>
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
@@ -159,7 +167,7 @@ export function CustomerOverviewPage() {
               : 'Live portfolio data source not connected'}
           </p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-brand-emerald">
           <p className="label-micro text-text-muted">Market Data</p>
           <p className="mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo' ? 'Demo Fixtures' : 'Unavailable'}
@@ -184,6 +192,7 @@ export function CustomerOverviewPage() {
                   { label: 'Sun', value: 105 },
                 ]
               }
+              accentColor="var(--color-electric-blue)"
             />
           ) : (
             <EmptyState
@@ -217,7 +226,10 @@ export function CustomerOverviewPage() {
                     <p className="text-sm font-semibold text-text-primary">
                       {q.symbol}
                     </p>
-                    <p className="text-xs text-text-muted">
+                    <p
+                      className="text-xs"
+                      style={{ color: assetCategoryColors[q.assetClass] }}
+                    >
                       {q.assetClass} · Demo
                     </p>
                   </div>
@@ -227,9 +239,7 @@ export function CustomerOverviewPage() {
                     </p>
                     <p
                       className={`tabular-figures text-xs ${
-                        q.changePercent >= 0
-                          ? 'text-primary-container'
-                          : 'text-negative'
+                        q.changePercent >= 0 ? 'text-positive' : 'text-negative'
                       }`}
                     >
                       {formatSignedPercent(q.changePercent)}
@@ -368,11 +378,24 @@ export function CustomerMarketsPage() {
           return (
             <Card
               key={item.symbol}
-              className="flex flex-col justify-between gap-4"
+              interactive
+              className="flex flex-col justify-between gap-4 border-t-2"
+              style={{
+                borderTopColor: assetCategoryColors[item.assetClass],
+              }}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <Badge>{item.assetClass}</Badge>
+                  <Badge tone="neutral">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      aria-hidden="true"
+                      style={{
+                        background: assetCategoryColors[item.assetClass],
+                      }}
+                    />
+                    {item.assetClass}
+                  </Badge>
                   <button
                     type="button"
                     aria-label={
@@ -381,7 +404,7 @@ export function CustomerMarketsPage() {
                         : `Add ${item.symbol} to watchlist`
                     }
                     onClick={() => toggleWatch(item.symbol)}
-                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-on-surface-variant hover:text-primary"
+                    className="gth-button inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-on-surface-variant hover:text-primary"
                   >
                     {saved ? (
                       <BookmarkCheck size={18} className="text-primary" />
@@ -403,7 +426,7 @@ export function CustomerMarketsPage() {
                   <p
                     className={`tabular-figures text-xs ${
                       item.changePercent >= 0
-                        ? 'text-primary-container'
+                        ? 'text-positive'
                         : 'text-negative'
                     }`}
                   >
@@ -445,9 +468,11 @@ export function CustomerMarketsPage() {
       >
         {detailQuote ? (
           <div className="flex flex-col gap-4">
-            <MarketPriceChart
+            <MarketAnalysisChart
               title={detailQuote.symbol}
-              series={detailQuote.series}
+              candles={fictionalMarketCandles[detailQuote.symbol] ?? []}
+              currency={detailQuote.currency}
+              dataLabel={fictionalCandleDisclosure}
             />
             <p className="text-sm text-text-muted">{detailQuote.summary}</p>
           </div>
@@ -509,10 +534,20 @@ export function WatchlistPage() {
           {watched.map((item) => (
             <Card
               key={item.symbol}
-              className="flex flex-col justify-between gap-4"
+              className="flex flex-col justify-between gap-4 border-t-2"
+              style={{
+                borderTopColor: assetCategoryColors[item.assetClass],
+              }}
             >
               <div>
-                <Badge>{item.assetClass}</Badge>
+                <Badge tone="neutral">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    aria-hidden="true"
+                    style={{ background: assetCategoryColors[item.assetClass] }}
+                  />
+                  {item.assetClass}
+                </Badge>
                 <h2 className="mt-2 text-lg font-semibold">{item.symbol}</h2>
                 <p className="text-xs text-text-muted">{item.name}</p>
                 <p className="tabular-figures mt-3 text-xl font-bold">

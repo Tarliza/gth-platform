@@ -68,9 +68,7 @@ export function HomePage() {
             </p>
             <p
               className={
-                quote.changePercent >= 0
-                  ? 'text-primary-container'
-                  : 'text-negative'
+                quote.changePercent >= 0 ? 'text-positive' : 'text-negative'
               }
             >
               {formatSignedPercent(quote.changePercent)}

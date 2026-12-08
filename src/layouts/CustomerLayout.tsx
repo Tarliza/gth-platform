@@ -81,7 +81,9 @@ export function CustomerLayout() {
             <span className="font-semibold text-on-surface">
               {mode === 'demo' ? 'Demo Mode Active' : 'Live Mode'}
             </span>
-            <span className="label-micro text-primary">
+            <span
+              className={`label-micro ${mode === 'demo' ? 'text-primary' : 'text-warning'}`}
+            >
               {mode.toUpperCase()}
             </span>
           </div>
@@ -129,7 +131,7 @@ export function CustomerLayout() {
           </div>
         </header>
 
-        <main className="flex-1 bg-surface px-page py-6 md:px-page-desktop">
+        <main className="gth-page-enter flex-1 bg-surface px-page py-6 md:px-page-desktop">
           <Outlet
             context={{ accountMode: mode, demoWatchlist, setDemoWatchlist }}
           />

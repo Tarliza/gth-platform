@@ -25,7 +25,7 @@ export function TextField({
         id={fieldId}
         aria-invalid={error ? true : undefined}
         className={classNames(
-          'tabular-figures min-h-10 w-full rounded-md border bg-panel px-3 py-2 text-on-surface outline-none focus:ring-1',
+          'tabular-figures min-h-10 w-full rounded-md border bg-panel px-3 py-2 text-on-surface outline-none transition-[border-color,box-shadow] duration-200 ease-out focus:ring-1',
           error
             ? 'border-negative focus:border-negative focus:ring-negative'
             : 'border-white/12 focus:border-primary-container focus:ring-primary-container',

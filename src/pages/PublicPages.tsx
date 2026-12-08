@@ -22,6 +22,7 @@ import { useToast } from '../components/ui/useToast'
 import { routes } from '../config/routes'
 import { learningModules } from '../mock/accounts'
 import type { AssetCategory } from '../types/domain'
+import { assetCategoryColors } from '../utils/assetColors'
 
 const assetCategories: Array<{
   name: AssetCategory
@@ -113,12 +114,29 @@ function GlowTrajectorySvg({
     >
       <defs>
         <linearGradient id="gthAreaGlow" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#00e676" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#00e676" stopOpacity="0" />
+          <stop
+            offset="0%"
+            stopColor="var(--color-brand-emerald)"
+            stopOpacity="0.28"
+          />
+          <stop
+            offset="100%"
+            stopColor="var(--color-electric-blue)"
+            stopOpacity="0"
+          />
+        </linearGradient>
+        <linearGradient id="gthTrajectoryStroke" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stopColor="var(--color-brand-emerald)" />
+          <stop offset="55%" stopColor="var(--color-electric-blue)" />
+          <stop offset="100%" stopColor="var(--color-brand-violet)" />
+        </linearGradient>
+        <linearGradient id="gthMixedAssetRing" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stopColor="var(--color-asset-forex)" />
+          <stop offset="100%" stopColor="var(--color-asset-commodities)" />
         </linearGradient>
       </defs>
       <line
-        stroke="#3b4a3d"
+        stroke="var(--color-outline-variant)"
         strokeDasharray="3,3"
         strokeOpacity="0.35"
         x1="0"
@@ -127,7 +145,7 @@ function GlowTrajectorySvg({
         y2="40"
       />
       <line
-        stroke="#3b4a3d"
+        stroke="var(--color-outline-variant)"
         strokeDasharray="3,3"
         strokeOpacity="0.35"
         x1="0"
@@ -136,7 +154,7 @@ function GlowTrajectorySvg({
         y2="80"
       />
       <line
-        stroke="#3b4a3d"
+        stroke="var(--color-outline-variant)"
         strokeDasharray="3,3"
         strokeOpacity="0.35"
         x1="0"
@@ -145,7 +163,12 @@ function GlowTrajectorySvg({
         y2="120"
       />
       <path d={`${path} L500,160 L0,160 Z`} fill="url(#gthAreaGlow)" />
-      <path d={path} fill="none" stroke="#75ff9e" strokeWidth="2.5" />
+      <path
+        d={path}
+        fill="none"
+        stroke="url(#gthTrajectoryStroke)"
+        strokeWidth="2.5"
+      />
       <circle
         cx="500"
         cy={
@@ -157,7 +180,7 @@ function GlowTrajectorySvg({
                 ? 28
                 : 18
         }
-        fill="#00e676"
+        fill="var(--color-brand-violet)"
         r="5"
       />
     </svg>
@@ -177,7 +200,7 @@ function AllocationRingSvg() {
           cy="50"
           fill="none"
           r="38"
-          stroke="#262a2e"
+          stroke="var(--color-surface-high)"
           strokeWidth="12"
         />
         <circle
@@ -185,7 +208,7 @@ function AllocationRingSvg() {
           cy="50"
           fill="none"
           r="38"
-          stroke="#00e676"
+          stroke="var(--color-asset-stocks)"
           strokeDasharray="83.5 238.7"
           strokeDashoffset="0"
           strokeWidth="12"
@@ -195,7 +218,7 @@ function AllocationRingSvg() {
           cy="50"
           fill="none"
           r="38"
-          stroke="#4edea3"
+          stroke="var(--color-asset-cryptocurrency)"
           strokeDasharray="71.6 238.7"
           strokeDashoffset="-83.5"
           strokeWidth="12"
@@ -205,7 +228,7 @@ function AllocationRingSvg() {
           cy="50"
           fill="none"
           r="38"
-          stroke="#b0cfc6"
+          stroke="var(--color-asset-real-estate)"
           strokeDasharray="47.7 238.7"
           strokeDashoffset="-155.1"
           strokeWidth="12"
@@ -215,7 +238,7 @@ function AllocationRingSvg() {
           cy="50"
           fill="none"
           r="38"
-          stroke="#75ff9e"
+          stroke="url(#gthMixedAssetRing)"
           strokeDasharray="35.8 238.7"
           strokeDashoffset="-202.8"
           strokeWidth="12"
@@ -239,9 +262,9 @@ export function HomePage() {
   return (
     <div className="flex w-full flex-col">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-surface px-page py-16 md:px-page-desktop md:py-24">
-        <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-primary-container/10 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 right-10 h-80 w-80 rounded-full bg-secondary/10 blur-3xl" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-surface via-surface-low to-panel px-page py-16 md:px-page-desktop md:py-24">
+        <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-electric-blue/10 blur-3xl" />
+        <div className="pointer-events-none absolute top-1/2 right-10 h-80 w-80 rounded-full bg-brand-violet/10 blur-3xl" />
 
         <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left Hero Copy */}
@@ -253,7 +276,7 @@ export function HomePage() {
             <div className="space-y-3">
               <h1 className="text-4xl font-bold tracking-tight text-on-surface md:text-5xl md:leading-[56px]">
                 Smarter Investing. <br />
-                <span className="text-primary">Made Approachable.</span>
+                <span className="text-brand-emerald">Made Approachable.</span>
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-on-surface-variant md:text-lg">
                 Global Trade Hyperliquid is built for real-money investing
@@ -325,7 +348,7 @@ export function HomePage() {
       {/* 6 Investment Categories Section */}
       <section
         id="asset-classes"
-        className="w-full bg-surface-lowest px-page py-16 md:px-page-desktop md:py-20"
+        className="w-full bg-gradient-to-b from-surface-lowest via-surface-low to-surface px-page py-16 md:px-page-desktop md:py-20"
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -354,14 +377,26 @@ export function HomePage() {
                 <Link
                   key={cat.name}
                   to={`${routes.invest}?category=${encodeURIComponent(cat.name)}`}
-                  className="group flex flex-col justify-between rounded-xl bg-surface-low p-6 transition-all hover:bg-surface-mid"
+                  className="gth-section-enter gth-interactive-card group flex flex-col justify-between rounded-xl border border-white/5 bg-surface-low p-6 shadow-float hover:bg-surface-mid"
+                  style={{
+                    borderColor: `color-mix(in srgb, ${assetCategoryColors[cat.name]} 24%, transparent)`,
+                  }}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-surface-high text-primary transition-colors group-hover:bg-primary-container group-hover:text-on-primary-container">
+                      <div
+                        className="flex h-12 w-12 items-center justify-center rounded-lg transition-colors"
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${assetCategoryColors[cat.name]} 16%, var(--color-surface-high))`,
+                          color: assetCategoryColors[cat.name],
+                        }}
+                      >
                         <Icon size={24} />
                       </div>
-                      <span className="rounded-full bg-surface-high px-2.5 py-0.5 font-label text-[11px] font-semibold text-primary">
+                      <span
+                        className="rounded-full bg-surface-high px-2.5 py-0.5 font-label text-[11px] font-semibold"
+                        style={{ color: assetCategoryColors[cat.name] }}
+                      >
                         {cat.tag}
                       </span>
                     </div>
@@ -391,7 +426,7 @@ export function HomePage() {
       </section>
 
       {/* Clean Intuitive Control Bento */}
-      <section className="w-full bg-surface px-page py-16 md:px-page-desktop md:py-20">
+      <section className="w-full bg-gradient-to-br from-surface via-panel to-surface-lowest px-page py-16 md:px-page-desktop md:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-6">
           <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
             <div className="space-y-2">
@@ -424,20 +459,34 @@ export function HomePage() {
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs text-on-surface-variant">
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-primary-container" />{' '}
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: assetCategoryColors.Stocks }}
+                  />
                   Stocks
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-secondary" />{' '}
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: assetCategoryColors.Cryptocurrency }}
+                  />
                   Crypto
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-tertiary-container" />{' '}
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: assetCategoryColors['Real estate'] }}
+                  />
                   Real Estate
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-primary" /> FX
-                  &amp; Commodities
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{
+                      backgroundImage: `linear-gradient(90deg, ${assetCategoryColors.Forex}, ${assetCategoryColors.Commodities})`,
+                    }}
+                  />
+                  FX &amp; Commodities
                 </span>
               </div>
             </div>
@@ -492,7 +541,7 @@ export function HomePage() {
       </section>
 
       {/* How It Works — 3 Simple Steps */}
-      <section className="w-full bg-surface-lowest px-page py-16 md:px-page-desktop md:py-20">
+      <section className="w-full bg-gradient-to-b from-surface-lowest via-surface-low to-surface px-page py-16 md:px-page-desktop md:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-6">
           <div className="mx-auto max-w-2xl space-y-2 text-center">
             <span className="inline-flex rounded-full bg-surface-mid px-3 py-1 label-micro font-bold text-primary">
@@ -735,8 +784,9 @@ export function InvestPage() {
   return (
     <div className="flex w-full flex-col">
       {/* Investment Hero */}
-      <section className="relative overflow-hidden bg-surface px-page py-10 md:px-page-desktop">
-        <div className="pointer-events-none absolute -top-36 left-1/2 h-72 w-[46rem] -translate-x-1/2 rounded-full bg-primary-container/10 blur-3xl" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-surface via-surface-low to-panel px-page py-10 md:px-page-desktop">
+        <div className="pointer-events-none absolute -top-36 left-1/4 h-72 w-[32rem] -translate-x-1/2 rounded-full bg-electric-blue/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 right-1/4 h-72 w-[32rem] rounded-full bg-brand-violet/10 blur-3xl" />
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 rounded-full bg-surface-high/80 px-3.5 py-1.5">
             <span className="h-2 w-2 rounded-full bg-primary-container" />
@@ -847,11 +897,20 @@ export function InvestPage() {
               return (
                 <div
                   key={cat.name}
-                  className="flex flex-col justify-between rounded-2xl bg-surface-low p-6 transition-colors hover:bg-surface-mid"
+                  className="flex flex-col justify-between rounded-2xl border border-white/5 bg-surface-low p-6 shadow-float transition-colors hover:bg-surface-mid"
+                  style={{
+                    borderColor: `color-mix(in srgb, ${assetCategoryColors[cat.name]} 24%, transparent)`,
+                  }}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/15 text-primary">
+                      <div
+                        className="flex h-12 w-12 items-center justify-center rounded-xl"
+                        style={{
+                          color: assetCategoryColors[cat.name],
+                          backgroundColor: `color-mix(in srgb, ${assetCategoryColors[cat.name]} 16%, var(--color-surface-high))`,
+                        }}
+                      >
                         <Icon size={24} />
                       </div>
                       <span className="rounded-full bg-surface-highest px-2.5 py-1 label-micro text-on-surface">
@@ -886,7 +945,7 @@ export function InvestPage() {
       </section>
 
       {/* Education, Risk & Broker Integration */}
-      <section className="w-full bg-surface px-page py-10 md:px-page-desktop">
+      <section className="w-full bg-gradient-to-br from-surface via-panel to-surface-lowest px-page py-10 md:px-page-desktop">
         <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-3">
           <div className="rounded-2xl bg-surface-low p-6">
             <BookOpen size={22} className="text-primary" />

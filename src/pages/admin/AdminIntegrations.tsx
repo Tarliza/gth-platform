@@ -38,17 +38,17 @@ export function AdminBrokersPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
+        <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">Broker connection</p>
           <p className="mt-2 text-2xl font-bold text-warning">Not connected</p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-brand-violet">
           <p className="label-micro text-text-muted">Integration environment</p>
           <p className="mt-2 text-2xl font-bold text-on-surface">
             Not configured
           </p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-negative">
           <p className="label-micro text-text-muted">Production Activation</p>
           <p className="mt-2 text-2xl font-bold text-negative">Locked</p>
         </Card>
@@ -145,17 +145,17 @@ export function AdminPaymentsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
+        <Card className="border-t-2 border-t-brand-cyan">
           <p className="label-micro text-text-muted">Gateway connection</p>
           <p className="mt-2 text-2xl font-bold text-warning">Not connected</p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">Supported Currencies</p>
           <p className="mt-2 text-2xl font-bold text-on-surface">
             ZAR / USD (Planned)
           </p>
         </Card>
-        <Card>
+        <Card className="border-t-2 border-t-warning">
           <p className="label-micro text-text-muted">Webhook Monitoring</p>
           <div className="mt-2">
             <Badge tone="warning">Unavailable</Badge>

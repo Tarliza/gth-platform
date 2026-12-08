@@ -15,6 +15,7 @@ import { SelectField } from '../../components/ui/SelectField'
 import { Tabs } from '../../components/ui/Tabs'
 import { TextField } from '../../components/ui/TextField'
 import { demoHistoryTransactions, demoOrderHistory } from '../../mock/accounts'
+import { assetCategoryColors } from '../../utils/assetColors'
 import type {
   DemoHistoryTransaction,
   DemoOrderHistoryRecord,
@@ -148,7 +149,14 @@ export function CustomerHistoryPage() {
       render: (row) => (
         <span>
           {row.asset}
-          <span className="block text-xs text-text-muted">{row.category}</span>
+          <span className="flex items-center gap-1.5 text-xs text-text-muted">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              aria-hidden="true"
+              style={{ background: assetCategoryColors[row.category] }}
+            />
+            {row.category}
+          </span>
         </span>
       ),
     },

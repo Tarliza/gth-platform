@@ -10,6 +10,17 @@ import { Tabs } from '../../components/ui/Tabs'
 import { TextField } from '../../components/ui/TextField'
 import { useToast } from '../../components/ui/useToast'
 import { learningModules } from '../../mock/accounts'
+import type { AssetCategory } from '../../types/domain'
+import { assetCategoryColors } from '../../utils/assetColors'
+
+const investmentCategories: AssetCategory[] = [
+  'Stocks',
+  'Cryptocurrency',
+  'Real estate',
+  'Forex',
+  'Indices',
+  'Commodities',
+]
 
 export function AdminContentPage() {
   const { pushToast } = useToast()
@@ -62,16 +73,20 @@ export function AdminContentPage() {
 
       {tab === 'categories' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            'Stocks',
-            'Cryptocurrency',
-            'Real estate',
-            'Forex',
-            'Indices',
-            'Commodities',
-          ].map((cat) => (
-            <Card key={cat} className="flex items-center justify-between">
-              <span className="font-semibold">{cat}</span>
+          {investmentCategories.map((cat) => (
+            <Card
+              key={cat}
+              className="flex items-center justify-between border-l-2"
+              style={{ borderLeftColor: assetCategoryColors[cat] }}
+            >
+              <span className="flex items-center gap-2 font-semibold">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  aria-hidden="true"
+                  style={{ background: assetCategoryColors[cat] }}
+                />
+                {cat}
+              </span>
               <Badge tone="neutral">Defined</Badge>
             </Card>
           ))}

@@ -28,7 +28,7 @@ export function SideNav({
             end={item.to === '/app' || item.to === '/admin'}
             className={({ isActive }) =>
               classNames(
-                'flex min-w-fit items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                'flex min-w-fit items-center gap-3 rounded-lg px-3 py-2 text-sm transition-[color,background-color] duration-200 ease-out',
                 isActive
                   ? 'bg-primary/12 font-semibold text-primary'
                   : 'text-on-surface-variant hover:bg-surface-high hover:text-on-surface',

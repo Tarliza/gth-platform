@@ -32,7 +32,7 @@ export function Tabs({
             aria-selected={selected}
             onClick={() => onChange(tab.id)}
             className={classNames(
-              'min-h-10 whitespace-nowrap border-b-2 px-4 py-2 font-label text-sm font-medium transition',
+              'min-h-10 whitespace-nowrap border-b-2 px-4 py-2 font-label text-sm font-medium transition-colors duration-200 ease-out',
               selected
                 ? 'border-primary-container text-primary'
                 : 'border-transparent text-on-surface-variant hover:text-on-surface',

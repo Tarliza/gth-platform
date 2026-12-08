@@ -32,7 +32,7 @@ export function SelectField({
         id={fieldId}
         aria-invalid={error ? true : undefined}
         className={classNames(
-          'min-h-10 rounded-md border bg-panel px-3 py-2 text-sm text-on-surface outline-none focus:ring-1',
+          'min-h-10 rounded-md border bg-panel px-3 py-2 text-sm text-on-surface outline-none transition-[border-color,box-shadow] duration-200 ease-out focus:ring-1',
           error
             ? 'border-negative focus:border-negative focus:ring-negative'
             : 'border-white/12 focus:border-primary-container focus:ring-primary-container',

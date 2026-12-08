@@ -65,9 +65,134 @@
     separate read-only deployment is protected and independently verified by
     Cloudflare Access.
 
+- **GTH-016 (Colour Diversification & Visual Enhancement)**:
+  - Expanded the Tailwind v4 theme with the requested emerald, blue, violet,
+    amber, cyan, pink, rose, orange, midnight navy, and cloud-white palette.
+    Added brighter semantic variants for text and asset indicators where
+    needed for contrast. Existing nonconflicting spacing tokens remain intact.
+  - Added `src/utils/assetColors.ts` as the shared asset-class colour map:
+    Stocks blue, Cryptocurrency violet, Forex emerald, Commodities amber,
+    ETFs cyan, Indices pink, Real estate orange, with a neutral fallback.
+    ETF colour is reserved only; no ETF fixture or financial data was added.
+  - Enhanced homepage gradients, category cards, icon accents, and hero/chart
+    presentation. Refined differentiated summary and category colours across
+    customer and administrator screens, updated chart surfaces, and applied
+    the palette to shared buttons, badges, cards, tables, authentication, and
+    Demo/Live indicators.
+  - Updated the portfolio allocation chart to use the shared asset map. The
+    legend shows each asset ticker, category, and allocation percentage, with
+    matching category markers; the chart also has a textual accessible
+    summary. Existing fixture values and allocation proportions were not
+    changed. No administrator financial data or analytics were fabricated.
+  - **Rendered browser verification**:
+    - Production preview: `/`, `/invest`, `/login`, `/register`, and
+      `/coming-soon` checked at 360px, 390px, 768px, 1024px, and 1440px. All
+      tested pages had no document-level horizontal overflow or browser
+      runtime errors. Asset category cards displayed the distinct mapped
+      colours. Direct `/app` and `/admin` navigation resolved to their
+      respective production sign-in pages; production sign-in has no
+      credential inputs.
+    - Local Vite development only: all 9 customer routes and all 11
+      administrator routes checked at 360px, 768px, and 1440px. Document
+      scroll width matched available client width for every tested route.
+      Customer Demo data remained explicitly fictional; changing to Live on
+      the portfolio removed Demo holdings and displayed unavailable data.
+    - The allocation chart was checked at mobile and desktop sizes. At 360px
+      the chart measured about 263px by 208px, and its rendered segment fills
+      resolved to violet, blue, and amber for cryptocurrency, stocks, and
+      commodities, matching the adjacent labels and percentages. Tables and
+      customer navigation use contained horizontal scrolling where needed;
+      the 360px customer navigation is horizontally scrollable within its
+      navigation region.
+    - Verified the public currency and chart-timeframe controls, homepage
+      category navigation, visible electric-blue keyboard focus, logo image
+      loading, and Plus Jakarta Sans/Inter font loading.
+    - Screenshots captured: production homepage at 1440px; customer
+      allocation chart at desktop and 360px mobile; administrator overview
+      with unavailable integration metrics at desktop.
+  - **Automated verification**: `npm run typecheck`, `npm run lint`,
+    `npm run format:check`, `npm test` (11 tests), and `npm run build` all
+    passed with zero lint warnings. The production build completed with 2,869
+    modules. `git diff --check` passed; Git reported only expected LF-to-CRLF
+    working-copy warnings.
+  - **Limitations**: customer and administrator interfaces were visually
+    inspected in local development using fictional development sessions;
+    production authentication correctly blocks dashboard entry. No backend,
+    live market, broker, payment, or production customer data is available.
+
+- **GTH-016B (Global Theme Refinement & Market Visualisation)**:
+  - Refined shared semantic colours: emerald remains the brand and positive
+    performance colour; electric blue is the standard action colour; violet
+    marks secondary selections; cyan indicates information; rose indicates
+    negative performance; amber indicates warnings; slate and neutral navy
+    surfaces replace green-tinted panels and glow effects. Primary action text
+    uses dark navy for contrast, with a lighter blue hover state.
+  - Added restrained shared button, card, navigation, dropdown, section, and
+    account-mode transitions. Page entrance animation is opacity-only so
+    fixed dialogs stay viewport-centred. Existing reduced-motion support was
+    verified; motion durations reduce to `0.01ms`.
+  - Added the reusable Recharts-based `MarketAnalysisChart`, with candlestick
+    default, line, area, OHLC, and Heikin-Ashi modes; available timeframe
+    selection; volume visibility; hover tooltips/crosshair; keyboard candle
+    inspection; and optional SMA (20) and EMA (50) overlays. No chart library
+    was added. Zoom and pan are not implemented, so no reset-view control is
+    needed.
+  - Added a typed UTC-epoch-millisecond OHLCV candle contract, OHLC and
+    chronological validation, Heikin-Ashi transformation, and close-based
+    SMA/EMA calculations. Focused tests cover validation, ordering,
+    calculations, and warm-up periods.
+  - Added a deterministic 365-day synthetic OHLCV fixture sourced from the
+    existing fictional demo quote fixtures, clearly labelled as fictional and
+    not a market feed. It is only displayed in Demo mode. Live market charts
+    remain unavailable; no price, allocation, portfolio, or transaction
+    values were changed. Summary charts remain simpler and longer unsupported
+    intervals are disabled rather than extrapolated.
+  - Preserved GTH-016 asset mappings across chart and category indicators:
+    Stocks blue, Cryptocurrency violet, Forex emerald, Commodities amber,
+    ETFs cyan, Indices pink, Real estate orange, plus the neutral fallback.
+  - **Rendered browser verification**:
+    - Local development: homepage, login, and registration were checked at
+      360px, 768px, and 1440px with no document-level horizontal overflow.
+      Login form controls filled the available form width; the login card
+      remained capped at 440px. Registration remained unavailable and
+      collected no data; its content card measured 313px on the 360px viewport
+      and 560px at tablet/desktop widths.
+    - Customer overview, trade, portfolio, and administrator overview were
+      checked at 360px, 768px, and 1440px with no document-level horizontal
+      overflow. Admin review used a fictional local development session;
+      operational metrics remained unavailable and no customer or financial
+      records were fabricated.
+    - Production preview served successfully. Direct `/login`, `/register`,
+      `/app`, `/app/markets`, and `/admin` navigation worked through the SPA
+      fallback. Production login had no credential fields, registration
+      collected no information, and protected routes redirected to fail-closed
+      sign-in screens. Logo images and Inter/Plus Jakarta Sans fonts loaded.
+    - Verified chart mode switching, 1D (1 candle) and 1Y (365 candles)
+      ranges, OHLC and Heikin-Ashi selection, volume removal/restoration,
+      SMA/EMA controls, and keyboard inspection. Hover tooltip showed the
+      fixture timestamp and matching OHLCV values. Switching Trade to Live
+      removed the Demo chart and displayed the unavailable-data state; Demo
+      was restored after the check.
+    - Verified visible electric-blue keyboard focus and reduced-motion
+      behavior. No browser runtime errors were observed in the exercised
+      routes. Key text/background contrast ratios exceed 4.5:1, including
+      primary button text (5.02:1), selected secondary text (5.45:1), and
+      muted surface text (8.70:1).
+  - **Automated verification**: `npm run typecheck`, `npm run lint`,
+    `npm run format:check`, `npm test` (15 tests), `npm run build` (2,872
+    modules), and `git diff --check` all pass. ESLint reports no warnings.
+  - **Limitations**: no verified market-data provider or backend is connected.
+    Candles and volume are synthetic Demo-only fixtures; they are not genuine
+    quotes. Live analysis remains unavailable, and zoom/pan controls are not
+    included.
+
 ## Exact Continuation Point
 
-GTH-015A code and documentation are prepared; await project-owner approval before Cloudflare configuration or deployment. Dashboard design showcase access remains disabled until a separate Cloudflare Access-protected deployment is configured and independently verified.
+GTH-016 and GTH-016B visual enhancements, market chart work, and responsive
+browser review are complete. Changes remain unstaged and uncommitted. The
+untracked original `design-reference/` directory was not modified or staged.
+Await project-owner review; do not commit, push, deploy, or enable dashboard
+access without approval.
 
 ## Known Limitations
 

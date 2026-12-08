@@ -8,18 +8,24 @@ import { Checkbox } from '../../components/ui/Checkbox'
 import { DataTable, type Column } from '../../components/ui/DataTable'
 import { ConfirmDialog } from '../../components/ui/Dialog'
 import { EmptyState } from '../../components/ui/FeedbackStates'
+import { MarketAnalysisChart } from '../../components/ui/MarketAnalysisChart'
 import { MarketPriceChart } from '../../components/ui/MarketPriceChart'
 import { SelectField } from '../../components/ui/SelectField'
 import { Tabs } from '../../components/ui/Tabs'
 import { TextField } from '../../components/ui/TextField'
 import { useToast } from '../../components/ui/useToast'
 import { useSession } from '../../hooks/useSession'
+import { assetCategoryColors } from '../../utils/assetColors'
 import {
   demoPositions,
   demoTransactions,
   fictionalSupportTickets,
   learningModules,
 } from '../../mock/accounts'
+import {
+  fictionalCandleDisclosure,
+  fictionalMarketCandles,
+} from '../../mock/marketCandles'
 import { marketDataService } from '../../services/marketDataService'
 import { tradingService } from '../../services/tradingService'
 import type {
@@ -31,8 +37,6 @@ import type {
   TransactionRecord,
 } from '../../types/domain'
 import { formatSignedPercent } from '../../utils/format'
-
-const allocationColors = ['#00e676', '#4edea3', '#ccebe2']
 
 export function TradePage() {
   const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
@@ -103,9 +107,11 @@ export function TradePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Card className="min-w-0 lg:col-span-7">
           {accountMode === 'demo' && selectedQuote ? (
-            <MarketPriceChart
+            <MarketAnalysisChart
               title={`${selectedQuote.symbol} · ${selectedQuote.name} (Demo)`}
-              series={selectedQuote.series}
+              candles={fictionalMarketCandles[selectedQuote.symbol] ?? []}
+              currency={selectedQuote.currency}
+              dataLabel={fictionalCandleDisclosure}
             />
           ) : (
             <EmptyState
@@ -235,7 +241,20 @@ export function PortfolioPage() {
       header: 'Asset',
       render: (r) => `${r.symbol} · ${r.name}`,
     },
-    { key: 'category', header: 'Category', render: (r) => r.category },
+    {
+      key: 'category',
+      header: 'Category',
+      render: (r) => (
+        <span className="inline-flex items-center gap-2">
+          <span
+            className="h-2 w-2 rounded-full"
+            aria-hidden="true"
+            style={{ background: assetCategoryColors[r.category] }}
+          />
+          {r.category}
+        </span>
+      ),
+    },
     { key: 'qty', header: 'Qty', align: 'right', render: (r) => r.quantity },
     {
       key: 'entry',
@@ -254,11 +273,7 @@ export function PortfolioPage() {
       header: 'PnL (Fictional)',
       align: 'right',
       render: (r) => (
-        <span
-          className={
-            r.pnlPercent >= 0 ? 'text-primary-container' : 'text-negative'
-          }
-        >
+        <span className={r.pnlPercent >= 0 ? 'text-positive' : 'text-negative'}>
           {r.pnlLabel} ({formatSignedPercent(r.pnlPercent)})
         </span>
       ),
@@ -321,7 +336,11 @@ export function PortfolioPage() {
           <p className="text-xs text-text-muted">
             Fictional distribution across demo positions
           </p>
-          <div className="mt-4 h-52 w-full">
+          <div
+            className="mt-4 h-52 w-full"
+            role="img"
+            aria-label={`Fictional demo allocation chart. ${demoPositions.map((pos) => `${pos.symbol}, ${pos.category}, ${pos.allocationPercent}%`).join('; ')}.`}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -331,33 +350,45 @@ export function PortfolioPage() {
                   innerRadius={48}
                   outerRadius={78}
                   paddingAngle={3}
+                  stroke="var(--color-surface-low)"
+                  strokeWidth={2}
                 >
-                  {demoPositions.map((pos, idx) => (
+                  {demoPositions.map((pos) => (
                     <Cell
                       key={pos.id}
-                      fill={allocationColors[idx % allocationColors.length]}
+                      fill={assetCategoryColors[pos.category]}
                     />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    background: 'var(--color-panel-raised)',
+                    border: '1px solid var(--color-outline-variant)',
+                    borderRadius: 8,
+                    color: 'var(--color-cloud-white)',
+                  }}
+                  formatter={(value) => [`${value}%`, 'Allocation']}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>
           <div className="mt-2 flex flex-col gap-1 text-xs">
-            {demoPositions.map((pos, idx) => (
-              <div key={pos.id} className="flex justify-between">
-                <span className="flex items-center gap-2">
+            {demoPositions.map((pos) => (
+              <div
+                key={pos.id}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md bg-surface-mid/60 px-2 py-1.5"
+              >
+                <span className="flex min-w-0 items-center gap-2">
                   <span
                     className="inline-block h-2.5 w-2.5 rounded-sm"
-                    style={{
-                      background:
-                        allocationColors[idx % allocationColors.length],
-                    }}
+                    aria-hidden="true"
+                    style={{ background: assetCategoryColors[pos.category] }}
                   />
-                  {pos.symbol}
+                  <span className="font-semibold">{pos.symbol}</span>
+                  <span className="text-text-muted">{pos.category}</span>
                 </span>
-                <span className="tabular-figures">
-                  {pos.allocationPercent}%
+                <span className="tabular-figures font-semibold">
+                  {pos.allocationPercent}% allocation
                 </span>
               </div>
             ))}
@@ -376,6 +407,7 @@ export function PortfolioPage() {
               { label: 'Sat', value: 101900 },
               { label: 'Sun', value: 102450 },
             ]}
+            accentColor="var(--color-electric-blue)"
           />
         </Card>
       </div>

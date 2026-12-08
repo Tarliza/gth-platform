@@ -31,7 +31,7 @@ export function DataTable<T>({
     <div className="glass-panel overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-white/8 text-xs text-text-muted">
+          <tr className="border-b border-white/8 bg-panel-raised/70 text-xs text-text-muted">
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -47,7 +47,7 @@ export function DataTable<T>({
           {rows.map((row) => (
             <tr
               key={getKey(row)}
-              className="border-b border-white/5 last:border-b-0 hover:bg-panel-hover/50"
+              className="border-b border-white/5 last:border-b-0 hover:bg-electric-blue/5"
             >
               {columns.map((col) => (
                 <td

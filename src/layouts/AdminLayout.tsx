@@ -92,7 +92,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col gap-6 bg-surface px-page py-6 md:px-page-desktop">
+        <main className="gth-page-enter flex flex-1 flex-col gap-6 bg-surface px-page py-6 md:px-page-desktop">
           <OperatorNotice />
           <Outlet />
         </main>

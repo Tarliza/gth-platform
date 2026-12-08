@@ -41,7 +41,7 @@ export function DropdownMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex min-h-9 items-center gap-2 rounded-md border border-white/10 bg-panel-raised px-3 py-1.5 font-label text-xs font-medium text-on-surface hover:border-primary/40"
+        className="gth-button inline-flex min-h-9 items-center gap-2 rounded-md border border-white/10 bg-panel-raised px-3 py-1.5 font-label text-xs font-medium text-on-surface hover:border-secondary/45"
       >
         {label}
         <ChevronDown size={14} />
@@ -49,7 +49,7 @@ export function DropdownMenu({
       {open ? (
         <div
           role="menu"
-          className="glass-panel absolute right-0 z-30 mt-2 min-w-44 border border-white/12 bg-panel p-1 shadow-float"
+          className="gth-dropdown-enter glass-panel absolute right-0 z-30 mt-2 min-w-44 border border-white/12 bg-panel p-1 shadow-float"
         >
           {items.map((item) => (
             <button
@@ -60,7 +60,7 @@ export function DropdownMenu({
                 item.onSelect()
                 setOpen(false)
               }}
-              className="block w-full rounded px-3 py-2 text-left text-xs text-on-surface hover:bg-panel-hover"
+              className="block w-full rounded px-3 py-2 text-left text-xs text-on-surface transition-colors duration-150 ease-out hover:bg-panel-hover"
             >
               {item.label}
             </button>

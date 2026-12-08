@@ -16,31 +16,18 @@ export interface PricePoint {
 
 const timeframes = ['1D', '1W', '1M', '3M', '1Y'] as const
 
-const multipliers: Record<(typeof timeframes)[number], number> = {
-  '1D': 1,
-  '1W': 1.01,
-  '1M': 1.03,
-  '3M': 0.98,
-  '1Y': 1.08,
-}
-
 export function MarketPriceChart({
   title,
   series,
-  accentColor = '#00e676',
+  accentColor = 'var(--color-action)',
 }: {
   title: string
   series: PricePoint[]
   accentColor?: string
 }) {
   const [timeframe, setTimeframe] = useState<(typeof timeframes)[number]>('1W')
-  const factor = multipliers[timeframe]
-  const data = series.map((point, idx) => ({
-    label: point.label,
-    value: Number(
-      (point.value * (factor + (idx % 2 === 0 ? 0.002 : -0.002))).toFixed(2),
-    ),
-  }))
+  const supportedTimeframes = ['1D', '1W']
+  const data = timeframe === '1D' ? series.slice(-1) : series
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,10 +43,16 @@ export function MarketPriceChart({
             <button
               key={tf}
               type="button"
+              disabled={!supportedTimeframes.includes(tf)}
+              title={
+                supportedTimeframes.includes(tf)
+                  ? undefined
+                  : 'This illustrative series has no data for that interval.'
+              }
               aria-pressed={timeframe === tf}
               onClick={() => setTimeframe(tf)}
               className={classNames(
-                'rounded px-2.5 py-1 font-label text-xs font-medium',
+                'gth-button rounded px-2.5 py-1 font-label text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40',
                 timeframe === tf
                   ? 'bg-primary-container font-semibold text-on-primary-container'
                   : 'bg-panel-raised text-on-surface-variant hover:text-on-surface',
@@ -84,7 +77,7 @@ export function MarketPriceChart({
             </defs>
             <XAxis
               dataKey="label"
-              stroke="#94a3b8"
+              stroke="var(--color-text-muted)"
               fontSize={11}
               tickLine={false}
               axisLine={false}
@@ -92,10 +85,10 @@ export function MarketPriceChart({
             <YAxis hide domain={['dataMin - 2', 'dataMax + 2']} />
             <Tooltip
               contentStyle={{
-                background: '#182029',
-                border: '1px solid rgba(0, 230, 118, 0.2)',
+                background: 'var(--color-panel-raised)',
+                border: '1px solid var(--color-outline-variant)',
                 borderRadius: 8,
-                color: '#f8fafc',
+                color: 'var(--color-cloud-white)',
               }}
             />
             <Area
@@ -103,6 +96,8 @@ export function MarketPriceChart({
               dataKey="value"
               stroke={accentColor}
               strokeWidth={2}
+              dot={data.length === 1 ? { r: 3 } : false}
+              isAnimationActive={false}
               fill="url(#gth-market-fill)"
             />
           </AreaChart>

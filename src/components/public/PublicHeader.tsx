@@ -28,7 +28,7 @@ export function PublicHeader() {
                 to={item.to}
                 className={({ isActive }) =>
                   classNames(
-                    'px-1 py-1 font-label text-xs font-medium transition-colors',
+                    'px-1 py-1 font-label text-xs font-medium transition-colors duration-200 ease-out',
                     isActive
                       ? 'font-bold text-primary'
                       : 'text-on-surface-variant hover:text-on-surface',
@@ -54,7 +54,7 @@ export function PublicHeader() {
                 aria-pressed={currency === curr}
                 onClick={() => setCurrency(curr)}
                 className={classNames(
-                  'rounded-full px-2.5 py-1 font-label text-[11px] font-semibold transition-all',
+                  'gth-button rounded-full px-2.5 py-1 font-label text-[11px] font-semibold',
                   currency === curr
                     ? 'bg-primary-container text-on-primary-container'
                     : 'text-on-surface-variant hover:text-on-surface',
