@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -60,7 +61,7 @@ function DetailItem({ label, value }: { label: string; value: string }) {
 }
 
 export function CustomerHistoryPage() {
-  const { accountMode } = useOutletContext<{ accountMode: 'demo' | 'live' }>()
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
   const [tab, setTab] = useState<HistoryTab>('transactions')
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -70,18 +71,24 @@ export function CustomerHistoryPage() {
   const [page, setPage] = useState(1)
   const [selectedRecord, setSelectedRecord] = useState<SelectedRecord>(null)
 
-  const filteredTransactions = filterDemoTransactions(demoHistoryTransactions, {
-    query,
-    fromDate,
-    toDate,
-    type: transactionType,
-  })
-  const filteredOrders = filterDemoOrders(demoOrderHistory, {
-    query,
-    fromDate,
-    toDate,
-    type: orderType,
-  })
+  const filteredTransactions = filterDemoTransactions(
+    [...(simulation?.transfers ?? []), ...demoHistoryTransactions],
+    {
+      query,
+      fromDate,
+      toDate,
+      type: transactionType,
+    },
+  )
+  const filteredOrders = filterDemoOrders(
+    [...(simulation?.orders ?? []), ...demoOrderHistory],
+    {
+      query,
+      fromDate,
+      toDate,
+      type: orderType,
+    },
+  )
   const activeCount =
     tab === 'transactions' ? filteredTransactions.length : filteredOrders.length
   const totalPages = Math.max(1, Math.ceil(activeCount / pageSize))

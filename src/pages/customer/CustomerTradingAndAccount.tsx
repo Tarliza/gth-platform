@@ -14,6 +14,7 @@ import { SelectField } from '../../components/ui/SelectField'
 import { Tabs } from '../../components/ui/Tabs'
 import { TextField } from '../../components/ui/TextField'
 import { useToast } from '../../components/ui/useToast'
+import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { useSession } from '../../hooks/useSession'
 import { assetCategoryColors } from '../../utils/assetColors'
 import {
@@ -39,13 +40,13 @@ import type {
 import { formatSignedPercent } from '../../utils/format'
 
 export function TradePage() {
-  const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
   const [searchParams] = useSearchParams()
   const { pushToast } = useToast()
 
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
   const quotes = accountMode === 'demo' ? loadedQuotes : []
-  const [symbol, setSymbol] = useState(searchParams.get('symbol') ?? 'BTC/USD')
+  const [selectedSymbol, setSymbol] = useState<string>()
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [orderType, setOrderType] = useState<OrderType>('market')
   const [quantity, setQuantity] = useState('1')
@@ -65,15 +66,50 @@ export function TradePage() {
     }
   }, [accountMode])
 
-  const selectedQuote = quotes.find((q) => q.symbol === symbol) ?? quotes[0]
+  const requestedSymbol =
+    selectedSymbol ?? searchParams.get('symbol') ?? 'BTC/USD'
+  const selectedQuote =
+    quotes.find((quote) => quote.symbol === requestedSymbol) ?? quotes[0]
+  const symbol = selectedQuote?.symbol ?? requestedSymbol
   const parsedQty = Number(quantity)
   const validQty = Number.isFinite(parsedQty) && parsedQty > 0
+  const parsedPrice = Number(limitPrice)
+  const validPrice =
+    orderType === 'market' || (Number.isFinite(parsedPrice) && parsedPrice > 0)
+  const notionalPrice =
+    simulation && orderType !== 'market'
+      ? parsedPrice
+      : selectedQuote?.numericPrice
+  const notional = (notionalPrice ?? 0) * parsedQty
+  const validSimulation = Boolean(
+    selectedQuote &&
+    validQty &&
+    validPrice &&
+    Number.isFinite(notional) &&
+    notional > 0,
+  )
   const estimatedNotional =
-    selectedQuote && validQty
-      ? (selectedQuote.numericPrice * parsedQty).toFixed(2)
+    selectedQuote && validQty && (!simulation || validSimulation)
+      ? notional.toFixed(2)
       : 'Unavailable'
 
   async function handleConfirmOrder() {
+    if (simulation) {
+      if (!selectedQuote || !validSimulation) return
+      simulation.addOrder({
+        asset: symbol,
+        category: selectedQuote.assetClass,
+        side: side === 'buy' ? 'Buy' : 'Sell',
+        orderType,
+        quantity: parsedQty,
+        quantityUnit: 'units',
+      })
+      setSubmissionNote(
+        'Simulated order recorded in History. Sample balances and holdings are unchanged.',
+      )
+      pushToast({ tone: 'success', title: 'Simulated order recorded' })
+      return
+    }
     const result = await tradingService.submitOrder({
       symbol,
       side,
@@ -101,7 +137,9 @@ export function TradePage() {
             Trade Interface
           </h1>
         </div>
-        <Badge tone="warning">Execution hard-disabled</Badge>
+        <Badge tone="warning">
+          {simulation ? 'Simulated orders only' : 'Execution hard-disabled'}
+        </Badge>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -120,8 +158,9 @@ export function TradePage() {
             />
           )}
           <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
-            Broker integration pending. Order execution is hard-disabled in this
-            frontend build.
+            {simulation
+              ? 'Order previews are recorded in this visit’s demo history.'
+              : 'Broker integration pending. Order execution is hard-disabled in this frontend build.'}
           </div>
         </Card>
 
@@ -206,7 +245,7 @@ export function TradePage() {
 
           <Button
             variant={side === 'buy' ? 'primary' : 'destructive'}
-            disabled={!validQty}
+            disabled={simulation ? !validSimulation : !validQty}
             onClick={() => setConfirmOpen(true)}
           >
             Review {side.toUpperCase()} Order
@@ -224,9 +263,19 @@ export function TradePage() {
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => void handleConfirmOrder()}
-        title="Order Review (Execution Disabled)"
-        message={`Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Confirming tests the disabled tradingService safeguard and does not place a live or demo broker order.`}
-        confirmLabel="Test Disabled Submit"
+        title={
+          simulation
+            ? 'Review Simulated Order'
+            : 'Order Review (Execution Disabled)'
+        }
+        message={
+          simulation
+            ? `Record a simulated ${orderType} order to ${side} ${quantity} units of ${symbol}?`
+            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Confirming tests the disabled tradingService safeguard and does not place a live or demo broker order.`
+        }
+        confirmLabel={
+          simulation ? 'Record Simulated Order' : 'Test Disabled Submit'
+        }
       />
     </div>
   )
@@ -438,12 +487,33 @@ export function PortfolioPage() {
 }
 
 export function TransfersPage() {
-  const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
   const { pushToast } = useToast()
   const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit')
   const [amount, setAmount] = useState('1000')
   const [method, setMethod] = useState('eft-zar')
   const [confirmOpen, setConfirmOpen] = useState(false)
+
+  const currency = simulation && method === 'card-usd' ? 'USD' : 'ZAR'
+  const parsedAmount = Number(amount)
+  const validAmount = Number.isFinite(parsedAmount) && parsedAmount >= 50
+  const paymentLabel =
+    method === 'card-usd' ? 'Card settlement' : 'South African EFT'
+  const transferRows: TransactionRecord[] = (simulation?.transfers ?? []).map(
+    (record) => ({
+      id: record.reference,
+      date: record.dateTime.slice(0, 10),
+      type: record.transactionType,
+      assetOrMethod: record.asset,
+      amountLabel: new Intl.NumberFormat('en-ZA', {
+        style: 'currency',
+        currency: record.currency,
+      }).format(record.amount),
+      status: record.status,
+      mode: record.mode,
+      fictional: true,
+    }),
+  )
 
   const columns: Column<TransactionRecord>[] = [
     { key: 'date', header: 'Date', render: (r) => r.date },
@@ -499,7 +569,7 @@ export function TransfersPage() {
           />
 
           <TextField
-            label="Amount (ZAR)"
+            label={`Amount (${currency})`}
             type="number"
             min="50"
             value={amount}
@@ -507,7 +577,10 @@ export function TransfersPage() {
             hint="No real funds are processed in this frontend build."
           />
 
-          <Button onClick={() => setConfirmOpen(true)}>
+          <Button
+            disabled={Boolean(simulation && !validAmount)}
+            onClick={() => setConfirmOpen(true)}
+          >
             Preview {tab === 'deposit' ? 'Deposit' : 'Withdrawal'}
           </Button>
         </Card>
@@ -521,7 +594,7 @@ export function TransfersPage() {
           {accountMode === 'demo' ? (
             <DataTable
               columns={columns}
-              rows={demoTransactions}
+              rows={[...transferRows, ...demoTransactions]}
               getKey={(r) => r.id}
             />
           ) : (
@@ -536,17 +609,30 @@ export function TransfersPage() {
       <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        onConfirm={() =>
+        onConfirm={() => {
+          if (simulation) {
+            if (!validAmount) return
+            simulation.addTransfer({
+              transactionType: tab === 'deposit' ? 'Deposit' : 'Withdrawal',
+              asset: paymentLabel,
+              amount: tab === 'withdraw' ? -parsedAmount : parsedAmount,
+              currency,
+            })
+            pushToast({ tone: 'success', title: 'Simulated transfer recorded' })
+            return
+          }
           pushToast({
             tone: 'warning',
             title: 'Payment functionality unavailable',
             message:
               'Deposits and withdrawals are disabled in this frontend build.',
           })
-        }
+        }}
         title="Confirm Funding Preview"
-        message={`Previewing ${tab} of R ${amount} via ${method}. Actual payment execution is disabled.`}
-        confirmLabel="Acknowledge Disabled"
+        message={`Previewing ${tab} of ${currency} ${amount} via ${paymentLabel}. ${simulation ? 'Confirmation adds a fictional history entry. Sample balances stay the same.' : 'Actual payment execution is disabled.'}`}
+        confirmLabel={
+          simulation ? 'Record Simulated Transfer' : 'Acknowledge Disabled'
+        }
       />
     </div>
   )
@@ -709,7 +795,7 @@ export function CustomerSecurityPage() {
 }
 
 export function CustomerSupportPage() {
-  const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
   const { pushToast } = useToast()
   const [tab, setTab] = useState('tickets')
   const [tickets, setTickets] = useState<SupportTicket[]>(
@@ -740,7 +826,7 @@ export function CustomerSupportPage() {
       <div>
         <p className="label-micro text-primary">Help &amp; learning</p>
         <h1 className="mt-1 text-3xl font-semibold text-text-primary">
-          {accountMode === 'demo'
+          {accountMode === 'demo' && !simulation
             ? 'Support, Learning & Demo Controls'
             : 'Support & Learning'}
         </h1>
@@ -749,9 +835,12 @@ export function CustomerSupportPage() {
       <Tabs
         tabs={[
           { id: 'tickets', label: 'Support Tickets' },
-          { id: 'chat', label: 'Live Chat Preview' },
+          {
+            id: 'chat',
+            label: simulation ? 'Chat Simulation' : 'Live Chat Preview',
+          },
           { id: 'learning', label: 'Digital Learning' },
-          ...(accountMode === 'demo'
+          ...(accountMode === 'demo' && !simulation
             ? [{ id: 'demo', label: 'Demo Management' }]
             : []),
         ]}
@@ -800,21 +889,44 @@ export function CustomerSupportPage() {
                 })
               }}
             >
-              <TextField
-                label="Subject"
-                value={subject}
-                onChange={(e) => {
-                  setSubject(e.target.value)
-                  if (e.target.value.trim().length >= 4) {
-                    setSubjectError('')
-                  }
-                }}
-                placeholder="Describe your question…"
-                required
-                minLength={4}
-                error={subjectError}
-              />
-              <Button type="submit" className="w-fit">
+              {simulation ? (
+                <SelectField
+                  label="Sample ticket subject"
+                  value={subject}
+                  onChange={(event) => setSubject(event.target.value)}
+                  options={[
+                    { value: '', label: 'Choose a sample subject' },
+                    {
+                      value: 'How do I read the portfolio chart?',
+                      label: 'How do I read the portfolio chart?',
+                    },
+                    {
+                      value: 'How do I add a market to my watchlist?',
+                      label: 'How do I add a market to my watchlist?',
+                    },
+                  ]}
+                />
+              ) : (
+                <TextField
+                  label="Subject"
+                  value={subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value)
+                    if (e.target.value.trim().length >= 4) {
+                      setSubjectError('')
+                    }
+                  }}
+                  placeholder="Describe your question…"
+                  required
+                  minLength={4}
+                  error={subjectError}
+                />
+              )}
+              <Button
+                type="submit"
+                className="w-fit"
+                disabled={Boolean(simulation && !subject)}
+              >
                 Add Preview Ticket
               </Button>
             </form>
@@ -846,20 +958,43 @@ export function CustomerSupportPage() {
               setChatLog((prev) => [
                 ...prev,
                 `You: ${chatInput.trim()}`,
-                'Support Preview: Live support agents will respond once backend messaging is connected.',
+                simulation
+                  ? 'Support Preview: You can review simulated orders and transfers in History.'
+                  : 'Support Preview: Live support agents will respond once backend messaging is connected.',
               ])
               setChatInput('')
             }}
           >
-            <input
-              type="text"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Type a preview message…"
-              aria-label="Live chat message"
-              className="flex-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface"
-            />
-            <Button type="submit">Send</Button>
+            {simulation ? (
+              <SelectField
+                label="Sample chat message"
+                value={chatInput}
+                onChange={(event) => setChatInput(event.target.value)}
+                options={[
+                  { value: '', label: 'Choose a sample question' },
+                  {
+                    value: 'Where are my simulated orders?',
+                    label: 'Where are my simulated orders?',
+                  },
+                  {
+                    value: 'Where are my simulated transfers?',
+                    label: 'Where are my simulated transfers?',
+                  },
+                ]}
+              />
+            ) : (
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Type a preview message…"
+                aria-label="Live chat message"
+                className="flex-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface"
+              />
+            )}
+            <Button type="submit" disabled={Boolean(simulation && !chatInput)}>
+              Send
+            </Button>
           </form>
         </Card>
       ) : null}

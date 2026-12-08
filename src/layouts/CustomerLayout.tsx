@@ -9,17 +9,48 @@ import {
   LayoutDashboard,
   Shield,
 } from 'lucide-react'
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import {
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { AccountModeSwitch } from '../components/customer/AccountModeSwitch'
 import { Logo } from '../components/ui/Logo'
 import { SideNav } from '../components/ui/SideNav'
 import { customerNav, routes } from '../config/routes'
 import { useSession } from '../hooks/useSession'
-import type { AccountMode } from '../types/domain'
+import type {
+  AccountMode,
+  DemoHistoryTransaction,
+  DemoOrderHistoryRecord,
+} from '../types/domain'
 
 export interface CustomerOutletContext {
   accountMode: AccountMode
+  paths: typeof routes.customer
+  simulation?: {
+    orders: DemoOrderHistoryRecord[]
+    transfers: DemoHistoryTransaction[]
+    addOrder: (
+      draft: Omit<
+        DemoOrderHistoryRecord,
+        | 'reference'
+        | 'dateTime'
+        | 'mode'
+        | 'fictional'
+        | 'executionStatus'
+        | 'brokerReference'
+      >,
+    ) => void
+    addTransfer: (
+      draft: Pick<
+        DemoHistoryTransaction,
+        'transactionType' | 'asset' | 'amount' | 'currency'
+      >,
+    ) => void
+  }
   demoWatchlist: string[]
   setDemoWatchlist: Dispatch<SetStateAction<string[]>>
 }
@@ -39,22 +70,103 @@ const customerIcons = [
 export function CustomerLayout() {
   const { session, signOut } = useSession()
   const [mode, setMode] = useState<AccountMode>(session?.accountMode ?? 'demo')
+  return (
+    <CustomerShell
+      mode={mode}
+      controls={
+        <>
+          <AccountModeSwitch mode={mode} onChange={setMode} />
+          <span className="hidden text-xs text-text-muted sm:inline">
+            {session?.displayName}
+          </span>
+          <button
+            type="button"
+            className="rounded-md border border-white/10 px-3 py-1.5 font-label text-xs text-on-surface-variant hover:text-on-surface"
+            onClick={() => void signOut()}
+          >
+            Sign out
+          </button>
+        </>
+      }
+    />
+  )
+}
+
+export function PublicDemoLayout() {
+  const [orders, setOrders] = useState<DemoOrderHistoryRecord[]>([])
+  const [transfers, setTransfers] = useState<DemoHistoryTransaction[]>([])
+
+  const simulation: NonNullable<CustomerOutletContext['simulation']> = {
+    orders,
+    transfers,
+    addOrder(draft) {
+      const dateTime = new Date().toISOString()
+      setOrders((previous) => [
+        {
+          ...draft,
+          dateTime,
+          reference: `DEMO-ORDER-${previous.length + 1}`,
+          executionStatus: 'Preview only — not routed',
+          brokerReference: 'Not routed — demo',
+          mode: 'demo',
+          fictional: true,
+        },
+        ...previous,
+      ])
+    },
+    addTransfer(draft) {
+      const dateTime = new Date().toISOString()
+      setTransfers((previous) => [
+        {
+          ...draft,
+          dateTime,
+          reference: `DEMO-TRANSFER-${previous.length + 1}`,
+          status: 'Simulated',
+          mode: 'demo',
+          fictional: true,
+        },
+        ...previous,
+      ])
+    },
+  }
+
+  return <CustomerShell mode="demo" simulation={simulation} />
+}
+
+function CustomerShell({
+  mode,
+  controls,
+  simulation,
+}: {
+  mode: AccountMode
+  controls?: ReactNode
+  simulation?: CustomerOutletContext['simulation']
+}) {
+  const paths = simulation ? routes.demo : routes.customer
   const [demoWatchlist, setDemoWatchlist] = useState<string[]>([
     'BTC/USD',
     'ETH/USD',
     'JSE40',
   ])
 
-  const navWithIcons = customerNav.map((item, idx) => ({
-    ...item,
-    icon: customerIcons[idx],
-  }))
+  const navWithIcons = customerNav
+    .map((item, idx) => ({
+      ...item,
+      icon: customerIcons[idx],
+      to: simulation
+        ? item.to.replace(routes.customer.root, paths.root)
+        : item.to,
+    }))
+    .filter((item) => !simulation || item.to !== paths.security)
 
   return (
     <div className="min-h-screen bg-surface-lowest text-on-surface lg:grid lg:grid-cols-[260px_1fr]">
       <aside className="flex flex-col justify-between border-b border-white/8 bg-panel p-4 lg:border-r lg:border-b-0">
         <div>
-          <Link to={routes.home} className="mb-6 flex items-center gap-3">
+          <Link
+            to={simulation ? paths.root : routes.home}
+            className="mb-6 flex items-center gap-3"
+          >
             <Logo compact />
             <span className="hidden text-xs text-text-muted lg:block">
               <strong className="block text-sm text-on-surface">
@@ -73,7 +185,10 @@ export function CustomerLayout() {
               {mode === 'demo' ? 'Demo Environment' : 'Live Environment'}
             </span>
           </div>
-          <SideNav items={navWithIcons} label="Customer" />
+          <SideNav
+            items={navWithIcons}
+            label={simulation ? 'Demo dashboard' : 'Customer'}
+          />
         </div>
 
         <div className="mt-6 hidden rounded-xl border border-white/8 bg-surface-low p-2 text-xs lg:block">
@@ -96,44 +211,49 @@ export function CustomerLayout() {
       </aside>
 
       <div className="flex min-h-screen flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 bg-surface-lowest/90 px-page py-2 backdrop-blur-xl md:px-page-desktop">
-          <div className="flex items-center gap-3">
-            <span
-              className={`inline-flex items-center gap-2 rounded-full px-3 py-1 label-micro font-semibold ${
-                mode === 'demo'
-                  ? 'bg-primary/10 text-primary'
-                  : 'bg-warning/10 text-warning'
-              }`}
-            >
+        {simulation ? (
+          <header className="sticky top-0 z-30 border-b border-brand-violet/40 bg-surface-lowest px-page py-3 text-sm text-on-surface md:px-page-desktop">
+            <p className="border-l-2 border-brand-violet pl-3">
+              <strong>Interactive Demo</strong> — All balances, market data and
+              transactions are simulated. No real money is involved.
+            </p>
+          </header>
+        ) : (
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 bg-surface-lowest/90 px-page py-2 backdrop-blur-xl md:px-page-desktop">
+            <div className="flex items-center gap-3">
               <span
-                className={`h-2 w-2 rounded-full ${
-                  mode === 'demo' ? 'bg-primary-container' : 'bg-warning'
+                className={`inline-flex items-center gap-2 rounded-full px-3 py-1 label-micro font-semibold ${
+                  mode === 'demo'
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-warning/10 text-warning'
                 }`}
-              />
-              {mode === 'demo'
-                ? 'DEMO MODE — FICTIONAL FUNDS ONLY'
-                : 'LIVE MODE — VERIFICATION & BACKEND REQUIRED'}
-            </span>
-          </div>
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    mode === 'demo' ? 'bg-primary-container' : 'bg-warning'
+                  }`}
+                />
+                {mode === 'demo'
+                  ? 'DEMO MODE — FICTIONAL FUNDS ONLY'
+                  : 'LIVE MODE — VERIFICATION & BACKEND REQUIRED'}
+              </span>
+            </div>
 
-          <div className="flex items-center gap-4">
-            <AccountModeSwitch mode={mode} onChange={setMode} />
-            <span className="hidden text-xs text-text-muted sm:inline">
-              {session?.displayName}
-            </span>
-            <button
-              type="button"
-              className="rounded-md border border-white/10 px-3 py-1.5 font-label text-xs text-on-surface-variant hover:text-on-surface"
-              onClick={() => void signOut()}
-            >
-              Sign out
-            </button>
-          </div>
-        </header>
+            <div className="flex items-center gap-4">{controls}</div>
+          </header>
+        )}
 
         <main className="gth-page-enter flex-1 bg-surface px-page py-6 md:px-page-desktop">
           <Outlet
-            context={{ accountMode: mode, demoWatchlist, setDemoWatchlist }}
+            context={
+              {
+                accountMode: mode,
+                demoWatchlist,
+                setDemoWatchlist,
+                paths,
+                simulation,
+              } satisfies CustomerOutletContext
+            }
           />
         </main>
       </div>

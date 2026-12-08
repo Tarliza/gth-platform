@@ -1,3 +1,4 @@
+import { SelectField } from '../../components/ui/SelectField'
 import {
   ArrowUpRight,
   Bookmark,
@@ -16,7 +17,6 @@ import { EmptyState } from '../../components/ui/FeedbackStates'
 import { MarketAnalysisChart } from '../../components/ui/MarketAnalysisChart'
 import { MarketPriceChart } from '../../components/ui/MarketPriceChart'
 import { SearchFilterBar } from '../../components/ui/SearchFilterBar'
-import { routes } from '../../config/routes'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { demoPositions, demoTransactions } from '../../mock/accounts'
 import {
@@ -27,7 +27,6 @@ import { accountService } from '../../services/accountService'
 import { marketDataService } from '../../services/marketDataService'
 import { assetCategoryColors } from '../../utils/assetColors'
 import type {
-  AccountMode,
   AccountSnapshot,
   MarketQuote,
   TransactionRecord,
@@ -47,7 +46,10 @@ const categoryFilters = [
 ] as const
 
 export function CustomerOverviewPage() {
-  const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
+  const { accountMode, paths, simulation } =
+    useOutletContext<CustomerOutletContext>()
+  const [currency, setCurrency] = useState<'ZAR' | 'USD'>('ZAR')
+  const otherCurrency = currency === 'ZAR' ? 'USD' : 'ZAR'
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null)
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
   const quotes = accountMode === 'demo' ? loadedQuotes : []
@@ -104,33 +106,53 @@ export function CustomerOverviewPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to={routes.customer.trade}>
+          <Link to={paths.trade}>
             <Button>
               Trade Desk <ArrowUpRight size={16} />
             </Button>
           </Link>
-          <Link to={routes.customer.transfers}>
+          <Link to={paths.transfers}>
             <Button variant="secondary">
               <Wallet size={16} /> Funding
             </Button>
           </Link>
-          <Link to={routes.customer.security}>
-            <Button variant="secondary">
-              <ShieldCheck size={16} /> KYC &amp; Security
-            </Button>
-          </Link>
+          {!simulation && (
+            <Link to={paths.security}>
+              <Button variant="secondary">
+                <ShieldCheck size={16} /> KYC &amp; Security
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
+
+      {simulation && (
+        <div className="w-fit">
+          <SelectField
+            label="Balance display currency"
+            value={currency}
+            onChange={(event) =>
+              setCurrency(event.target.value === 'USD' ? 'USD' : 'ZAR')
+            }
+            options={[
+              { value: 'ZAR', label: 'ZAR' },
+              { value: 'USD', label: 'USD' },
+            ]}
+          />
+        </div>
+      )}
 
       {/* 4 KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">
-            ZAR Balance ({accountMode.toUpperCase()})
+            {currency} Balance ({accountMode.toUpperCase()})
           </p>
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
-              ? (snapshot?.zarBalanceLabel ?? 'Loading…')
+              ? ((currency === 'ZAR'
+                  ? snapshot?.zarBalanceLabel
+                  : snapshot?.usdBalanceLabel) ?? 'Loading…')
               : 'Account verification required'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
@@ -141,16 +163,18 @@ export function CustomerOverviewPage() {
         </Card>
         <Card className="border-t-2 border-t-brand-violet">
           <p className="label-micro text-text-muted">
-            USD Balance ({accountMode.toUpperCase()})
+            {otherCurrency} Balance ({accountMode.toUpperCase()})
           </p>
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
-              ? (snapshot?.usdBalanceLabel ?? 'Loading…')
+              ? ((otherCurrency === 'USD'
+                  ? snapshot?.usdBalanceLabel
+                  : snapshot?.zarBalanceLabel) ?? 'Loading…')
               : 'Account verification required'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
-              ? 'Fictional USD equivalent'
+              ? 'Fictional balance equivalent'
               : 'Live backend not connected'}
           </p>
         </Card>
@@ -209,7 +233,7 @@ export function CustomerOverviewPage() {
                 : 'Live Market Feed'}
             </h2>
             <Link
-              to={routes.customer.markets}
+              to={paths.markets}
               className="text-xs font-semibold text-primary"
             >
               Discover →
@@ -264,7 +288,7 @@ export function CustomerOverviewPage() {
             Recent Activity
           </h2>
           <Link
-            to={routes.customer.transfers}
+            to={paths.transfers}
             className="text-xs font-semibold text-primary"
           >
             View ledger →
@@ -288,7 +312,7 @@ export function CustomerOverviewPage() {
 }
 
 export function CustomerMarketsPage() {
-  const { accountMode, demoWatchlist, setDemoWatchlist } =
+  const { accountMode, demoWatchlist, setDemoWatchlist, paths } =
     useOutletContext<CustomerOutletContext>()
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
   const quotes = accountMode === 'demo' ? loadedQuotes : EMPTY_QUOTES
@@ -441,7 +465,7 @@ export function CustomerMarketsPage() {
                     Details
                   </Button>
                   <Link
-                    to={`${routes.customer.trade}?symbol=${encodeURIComponent(item.symbol)}`}
+                    to={`${paths.trade}?symbol=${encodeURIComponent(item.symbol)}`}
                   >
                     <Button>Trade</Button>
                   </Link>
@@ -483,7 +507,7 @@ export function CustomerMarketsPage() {
 }
 
 export function WatchlistPage() {
-  const { accountMode, demoWatchlist, setDemoWatchlist } =
+  const { accountMode, demoWatchlist, setDemoWatchlist, paths } =
     useOutletContext<CustomerOutletContext>()
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
   const quotes = accountMode === 'demo' ? loadedQuotes : []
@@ -556,7 +580,7 @@ export function WatchlistPage() {
               </div>
               <div className="flex justify-between gap-2">
                 <Link
-                  to={`${routes.customer.trade}?symbol=${encodeURIComponent(item.symbol)}`}
+                  to={`${paths.trade}?symbol=${encodeURIComponent(item.symbol)}`}
                 >
                   <Button>Trade Preview</Button>
                 </Link>

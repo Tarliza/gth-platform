@@ -1,10 +1,10 @@
-import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Spinner } from '../components/ui/Spinner'
 import { routes } from '../config/routes'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
-import { CustomerLayout } from '../layouts/CustomerLayout'
+import { CustomerLayout, PublicDemoLayout } from '../layouts/CustomerLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { ComingSoonGate, RequireRole } from './guards'
 
@@ -195,10 +195,38 @@ function Pending() {
   return <Spinner label="Loading screen" />
 }
 
+const customerPages = {
+  root: <CustomerOverviewPage />,
+  markets: <CustomerMarketsPage />,
+  trade: <TradePage />,
+  portfolio: <PortfolioPage />,
+  watchlist: <WatchlistPage />,
+  transfers: <TransfersPage />,
+  history: <CustomerHistoryPage />,
+  support: <CustomerSupportPage />,
+} satisfies Partial<Record<keyof typeof routes.customer, ReactNode>>
+
+function customerScreens(paths: typeof routes.customer) {
+  return Object.entries(customerPages).map(([screen, element]) => (
+    <Route
+      key={screen}
+      path={paths[screen as keyof typeof customerPages]}
+      element={element}
+    />
+  ))
+}
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<Pending />}>
       <Routes>
+        <Route path={routes.demo.root} element={<PublicDemoLayout />}>
+          {customerScreens(routes.demo)}
+          <Route
+            path="*"
+            element={<Navigate to={routes.demo.root} replace />}
+          />
+        </Route>
         <Route element={<ComingSoonGate />}>
           <Route element={<PublicLayout />}>
             <Route index element={<HomePage />} />
@@ -245,38 +273,10 @@ export function AppRoutes() {
           </Route>
           <Route element={<RequireRole role="customer" />}>
             <Route element={<CustomerLayout />}>
-              <Route
-                path={routes.customer.root}
-                element={<CustomerOverviewPage />}
-              />
-              <Route
-                path={routes.customer.markets}
-                element={<CustomerMarketsPage />}
-              />
-              <Route path={routes.customer.trade} element={<TradePage />} />
-              <Route
-                path={routes.customer.portfolio}
-                element={<PortfolioPage />}
-              />
-              <Route
-                path={routes.customer.watchlist}
-                element={<WatchlistPage />}
-              />
-              <Route
-                path={routes.customer.transfers}
-                element={<TransfersPage />}
-              />
-              <Route
-                path={routes.customer.history}
-                element={<CustomerHistoryPage />}
-              />
+              {customerScreens(routes.customer)}
               <Route
                 path={routes.customer.security}
                 element={<CustomerSecurityPage />}
-              />
-              <Route
-                path={routes.customer.support}
-                element={<CustomerSupportPage />}
               />
             </Route>
           </Route>

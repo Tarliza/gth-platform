@@ -1,3 +1,4 @@
+import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
 import {
   ArrowRight,
   BarChart3,
@@ -285,12 +286,13 @@ export function HomePage() {
               </p>
             </div>
 
-            <div className="flex flex-col items-stretch pt-2 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center">
               <Link to={routes.register}>
                 <Button className="w-full px-6 py-3.5 sm:w-auto">
                   Open an account <ArrowRight size={16} />
                 </Button>
               </Link>
+              <ExploreDemoLink className="w-full py-3.5 sm:w-auto" />
             </div>
           </div>
 

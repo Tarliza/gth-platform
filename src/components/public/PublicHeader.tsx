@@ -1,3 +1,4 @@
+import { ExploreDemoLink } from './ExploreDemoLink'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
@@ -72,6 +73,7 @@ export function PublicHeader() {
             </span>
           </div>
 
+          <ExploreDemoLink />
           <NavLink
             to={routes.login}
             className="hidden px-3 py-2 font-label text-xs font-semibold text-on-surface-variant hover:text-on-surface lg:inline-flex"

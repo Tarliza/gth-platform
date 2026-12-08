@@ -1,3 +1,15 @@
+const customerPaths = (root: string) => ({
+  root,
+  markets: `${root}/markets`,
+  trade: `${root}/trade`,
+  portfolio: `${root}/portfolio`,
+  watchlist: `${root}/watchlist`,
+  transfers: `${root}/transfers`,
+  history: `${root}/history`,
+  security: `${root}/security`,
+  support: `${root}/support`,
+})
+
 export const routes = {
   home: '/',
   markets: '/markets',
@@ -20,17 +32,8 @@ export const routes = {
   accessDenied: '/access-denied',
   maintenance: '/maintenance',
   unavailable: '/unavailable',
-  customer: {
-    root: '/app',
-    markets: '/app/markets',
-    trade: '/app/trade',
-    portfolio: '/app/portfolio',
-    watchlist: '/app/watchlist',
-    transfers: '/app/transfers',
-    history: '/app/history',
-    security: '/app/security',
-    support: '/app/support',
-  },
+  customer: customerPaths('/app'),
+  demo: customerPaths('/demo'),
   admin: {
     login: '/admin/login',
     mfa: '/admin/mfa',

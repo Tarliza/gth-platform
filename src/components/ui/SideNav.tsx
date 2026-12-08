@@ -25,7 +25,9 @@ export function SideNav({
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/app' || item.to === '/admin'}
+            end={
+              item.to === '/app' || item.to === '/admin' || item.to === '/demo'
+            }
             className={({ isActive }) =>
               classNames(
                 'flex min-w-fit items-center gap-3 rounded-lg px-3 py-2 text-sm transition-[color,background-color] duration-200 ease-out',

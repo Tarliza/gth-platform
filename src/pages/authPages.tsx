@@ -1,3 +1,4 @@
+import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SignInForm } from '../components/auth/SignInForm'
 import { Badge } from '../components/ui/Badge'
@@ -51,9 +52,12 @@ export function LoginPage() {
           }}
         />
       ) : (
-        <Badge tone="warning">
-          Production fail-closed: sign-in unavailable
-        </Badge>
+        <>
+          <Badge tone="warning">
+            Production fail-closed: sign-in unavailable
+          </Badge>
+          <ExploreDemoLink />
+        </>
       )}
       <div className="flex flex-wrap justify-between gap-2 border-t border-white/8 pt-4 text-xs text-on-surface-variant">
         <Link to={routes.register} className="hover:text-primary">
@@ -82,6 +86,7 @@ export function RegisterPage() {
         </p>
       </div>
       <Badge tone="warning">Registration unavailable</Badge>
+      <ExploreDemoLink />
       <Link
         to={routes.login}
         className="text-xs text-on-surface-variant hover:text-primary"
