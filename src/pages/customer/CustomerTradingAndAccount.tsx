@@ -1,0 +1,1039 @@
+import { useEffect, useState } from 'react'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Badge } from '../../components/ui/Badge'
+import { Button } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { Checkbox } from '../../components/ui/Checkbox'
+import { DataTable, type Column } from '../../components/ui/DataTable'
+import { ConfirmDialog } from '../../components/ui/Dialog'
+import { EmptyState } from '../../components/ui/FeedbackStates'
+import { MarketAnalysisChart } from '../../components/ui/MarketAnalysisChart'
+import { MarketPriceChart } from '../../components/ui/MarketPriceChart'
+import { SelectField } from '../../components/ui/SelectField'
+import { Tabs } from '../../components/ui/Tabs'
+import { TextField } from '../../components/ui/TextField'
+import { useToast } from '../../components/ui/useToast'
+import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
+import { useSession } from '../../hooks/useSession'
+import { assetCategoryColors } from '../../utils/assetColors'
+import {
+  demoPositions,
+  demoTransactions,
+  fictionalSupportTickets,
+  learningModules,
+} from '../../mock/accounts'
+import {
+  fictionalCandleDisclosure,
+  fictionalMarketCandles,
+} from '../../mock/marketCandles'
+import { marketDataService } from '../../services/marketDataService'
+import { tradingService } from '../../services/tradingService'
+import type {
+  AccountMode,
+  MarketQuote,
+  OrderType,
+  PortfolioPosition,
+  SupportTicket,
+  TransactionRecord,
+} from '../../types/domain'
+import { formatSignedPercent } from '../../utils/format'
+
+export function TradePage() {
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const [searchParams] = useSearchParams()
+  const { pushToast } = useToast()
+
+  const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
+  const quotes = accountMode === 'demo' ? loadedQuotes : []
+  const [selectedSymbol, setSymbol] = useState<string>()
+  const [side, setSide] = useState<'buy' | 'sell'>('buy')
+  const [orderType, setOrderType] = useState<OrderType>('market')
+  const [quantity, setQuantity] = useState('1')
+  const [limitPrice, setLimitPrice] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [submissionNote, setSubmissionNote] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    if (accountMode === 'demo') {
+      void marketDataService.listQuotes().then((next) => {
+        if (active) setQuotes(next)
+      })
+    }
+    return () => {
+      active = false
+    }
+  }, [accountMode])
+
+  const requestedSymbol =
+    selectedSymbol ?? searchParams.get('symbol') ?? 'BTC/USD'
+  const selectedQuote =
+    quotes.find((quote) => quote.symbol === requestedSymbol) ?? quotes[0]
+  const symbol = selectedQuote?.symbol ?? requestedSymbol
+  const parsedQty = Number(quantity)
+  const validQty = Number.isFinite(parsedQty) && parsedQty > 0
+  const parsedPrice = Number(limitPrice)
+  const validPrice =
+    orderType === 'market' || (Number.isFinite(parsedPrice) && parsedPrice > 0)
+  const notionalPrice =
+    simulation && orderType !== 'market'
+      ? parsedPrice
+      : selectedQuote?.numericPrice
+  const notional = (notionalPrice ?? 0) * parsedQty
+  const validSimulation = Boolean(
+    selectedQuote &&
+    validQty &&
+    validPrice &&
+    Number.isFinite(notional) &&
+    notional > 0,
+  )
+  const estimatedNotional =
+    selectedQuote && validQty && (!simulation || validSimulation)
+      ? notional.toFixed(2)
+      : 'Unavailable'
+
+  async function handleConfirmOrder() {
+    if (simulation) {
+      if (!selectedQuote || !validSimulation) return
+      simulation.addOrder({
+        asset: symbol,
+        category: selectedQuote.assetClass,
+        side: side === 'buy' ? 'Buy' : 'Sell',
+        orderType,
+        quantity: parsedQty,
+        quantityUnit: 'units',
+      })
+      setSubmissionNote(
+        'Simulated order recorded in History. Sample balances and holdings are unchanged.',
+      )
+      pushToast({ tone: 'success', title: 'Simulated order recorded' })
+      return
+    }
+    const result = await tradingService.submitOrder({
+      symbol,
+      side,
+      orderType,
+      quantity: validQty ? parsedQty : 0,
+      limitPrice: limitPrice ? Number(limitPrice) : undefined,
+      mode: accountMode,
+    })
+    setSubmissionNote(result.reason)
+    pushToast({
+      tone: 'warning',
+      title: 'Execution disabled',
+      message: result.reason,
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="label-micro text-primary">
+            Order ticket preview · {accountMode.toUpperCase()}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+            Trade Interface
+          </h1>
+        </div>
+        <Badge tone="warning">
+          {simulation ? 'Simulated orders only' : 'Execution hard-disabled'}
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card className="min-w-0 lg:col-span-7">
+          {accountMode === 'demo' && selectedQuote ? (
+            <MarketAnalysisChart
+              title={`${selectedQuote.symbol} · ${selectedQuote.name} (Demo)`}
+              candles={fictionalMarketCandles[selectedQuote.symbol] ?? []}
+              currency={selectedQuote.currency}
+              dataLabel={fictionalCandleDisclosure}
+            />
+          ) : (
+            <EmptyState
+              title="Market data unavailable"
+              description="Live market charts and orderbook feeds require a connected licensed broker. Switch to Demo mode to inspect fictional fixtures."
+            />
+          )}
+          <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
+            {simulation
+              ? 'Order previews are recorded in this visit’s demo history.'
+              : 'Broker integration pending. Order execution is hard-disabled in this frontend build.'}
+          </div>
+        </Card>
+
+        <Card className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+          <Tabs
+            tabs={[
+              { id: 'buy', label: 'Buy' },
+              { id: 'sell', label: 'Sell' },
+            ]}
+            activeTab={side}
+            onChange={(id) => setSide(id as 'buy' | 'sell')}
+            label="Order side"
+          />
+
+          <SelectField
+            label="Instrument"
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value)}
+            options={quotes.map((q) => ({
+              value: q.symbol,
+              label: `${q.symbol} — ${q.name}`,
+            }))}
+          />
+
+          <SelectField
+            label="Order type"
+            value={orderType}
+            onChange={(e) => setOrderType(e.target.value as OrderType)}
+            options={[
+              { value: 'market', label: 'Market order' },
+              { value: 'limit', label: 'Limit order' },
+              { value: 'stop', label: 'Stop order' },
+            ]}
+          />
+
+          <TextField
+            label="Quantity"
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            error={!validQty ? 'Enter a positive quantity.' : undefined}
+          />
+
+          {orderType !== 'market' ? (
+            <TextField
+              label={
+                orderType === 'limit' ? 'Limit price' : 'Stop trigger price'
+              }
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={limitPrice}
+              onChange={(e) => setLimitPrice(e.target.value)}
+              placeholder={
+                selectedQuote ? String(selectedQuote.numericPrice) : '0.00'
+              }
+            />
+          ) : null}
+
+          <div className="rounded-md border border-white/8 bg-panel-raised p-4 text-xs">
+            <div className="flex justify-between">
+              <span className="text-text-muted">Account context</span>
+              <span className="font-semibold uppercase text-on-surface">
+                {accountMode}
+              </span>
+            </div>
+            <div className="mt-2 flex justify-between">
+              <span className="text-text-muted">Illustrative notional</span>
+              <span className="tabular-figures font-semibold text-on-surface">
+                {selectedQuote?.currency ?? 'USD'} {estimatedNotional}
+              </span>
+            </div>
+            <div className="mt-2 flex justify-between">
+              <span className="text-text-muted">Estimated broker fee</span>
+              <span className="text-text-muted">
+                Pending broker integration
+              </span>
+            </div>
+          </div>
+
+          <Button
+            variant={side === 'buy' ? 'primary' : 'destructive'}
+            disabled={simulation ? !validSimulation : !validQty}
+            onClick={() => setConfirmOpen(true)}
+          >
+            Review {side.toUpperCase()} Order
+          </Button>
+
+          {submissionNote ? (
+            <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              {submissionNote}
+            </p>
+          ) : null}
+        </Card>
+      </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => void handleConfirmOrder()}
+        title={
+          simulation
+            ? 'Review Simulated Order'
+            : 'Order Review (Execution Disabled)'
+        }
+        message={
+          simulation
+            ? `Record a simulated ${orderType} order to ${side} ${quantity} units of ${symbol}?`
+            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Confirming tests the disabled tradingService safeguard and does not place a live or demo broker order.`
+        }
+        confirmLabel={
+          simulation ? 'Record Simulated Order' : 'Test Disabled Submit'
+        }
+      />
+    </div>
+  )
+}
+
+export function PortfolioPage() {
+  const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
+
+  const positionColumns: Column<PortfolioPosition>[] = [
+    {
+      key: 'symbol',
+      header: 'Asset',
+      render: (r) => `${r.symbol} · ${r.name}`,
+    },
+    {
+      key: 'category',
+      header: 'Category',
+      render: (r) => (
+        <span className="inline-flex items-center gap-2">
+          <span
+            className="h-2 w-2 rounded-full"
+            aria-hidden="true"
+            style={{ background: assetCategoryColors[r.category] }}
+          />
+          {r.category}
+        </span>
+      ),
+    },
+    { key: 'qty', header: 'Qty', align: 'right', render: (r) => r.quantity },
+    {
+      key: 'entry',
+      header: 'Avg Entry',
+      align: 'right',
+      render: (r) => r.avgEntryLabel,
+    },
+    {
+      key: 'value',
+      header: 'Value',
+      align: 'right',
+      render: (r) => r.currentValueLabel,
+    },
+    {
+      key: 'pnl',
+      header: 'PnL (Fictional)',
+      align: 'right',
+      render: (r) => (
+        <span className={r.pnlPercent >= 0 ? 'text-positive' : 'text-negative'}>
+          {r.pnlLabel} ({formatSignedPercent(r.pnlPercent)})
+        </span>
+      ),
+    },
+  ]
+
+  const txColumns: Column<TransactionRecord>[] = [
+    { key: 'date', header: 'Date', render: (r) => r.date },
+    { key: 'type', header: 'Type', render: (r) => r.type },
+    { key: 'asset', header: 'Instrument', render: (r) => r.assetOrMethod },
+    {
+      key: 'amount',
+      header: 'Amount',
+      align: 'right',
+      render: (r) => r.amountLabel,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => <Badge>{r.status}</Badge>,
+    },
+  ]
+
+  if (accountMode === 'live') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div>
+          <p className="label-micro text-warning">
+            Live portfolio · unconnected
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+            Live Portfolio
+          </h1>
+        </div>
+        <EmptyState
+          title="Live portfolio is unavailable"
+          description="Live holdings, valuations, and transaction histories remain isolated from Demo fixtures and will populate only after verified backend and broker integrations are connected."
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="label-micro text-primary">Demo portfolio · fictional</p>
+          <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+            Holdings &amp; Allocation
+          </h1>
+        </div>
+        <Badge tone="positive">Demo Mode Isolated</Badge>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-5">
+          <h2 className="text-lg font-semibold text-text-primary">
+            Demo Asset Allocation
+          </h2>
+          <p className="text-xs text-text-muted">
+            Fictional distribution across demo positions
+          </p>
+          <div
+            className="mt-4 h-52 w-full"
+            role="img"
+            aria-label={`Fictional demo allocation chart. ${demoPositions.map((pos) => `${pos.symbol}, ${pos.category}, ${pos.allocationPercent}%`).join('; ')}.`}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={demoPositions}
+                  dataKey="allocationPercent"
+                  nameKey="symbol"
+                  innerRadius={48}
+                  outerRadius={78}
+                  paddingAngle={3}
+                  stroke="var(--color-surface-low)"
+                  strokeWidth={2}
+                >
+                  {demoPositions.map((pos) => (
+                    <Cell
+                      key={pos.id}
+                      fill={assetCategoryColors[pos.category]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    background: 'var(--color-panel-raised)',
+                    border: '1px solid var(--color-outline-variant)',
+                    borderRadius: 8,
+                    color: 'var(--color-cloud-white)',
+                  }}
+                  formatter={(value) => [`${value}%`, 'Allocation']}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-2 flex flex-col gap-1 text-xs">
+            {demoPositions.map((pos) => (
+              <div
+                key={pos.id}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md bg-surface-mid/60 px-2 py-1.5"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-sm"
+                    aria-hidden="true"
+                    style={{ background: assetCategoryColors[pos.category] }}
+                  />
+                  <span className="font-semibold">{pos.symbol}</span>
+                  <span className="text-text-muted">{pos.category}</span>
+                </span>
+                <span className="tabular-figures font-semibold">
+                  {pos.allocationPercent}% allocation
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-7">
+          <MarketPriceChart
+            title="Demo Performance Curve"
+            series={[
+              { label: 'Mon', value: 98500 },
+              { label: 'Tue', value: 99200 },
+              { label: 'Wed', value: 99800 },
+              { label: 'Thu', value: 100400 },
+              { label: 'Fri', value: 101100 },
+              { label: 'Sat', value: 101900 },
+              { label: 'Sun', value: 102450 },
+            ]}
+            accentColor="var(--color-electric-blue)"
+          />
+        </Card>
+      </div>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xl font-semibold text-text-primary">
+          Demo Positions
+        </h2>
+        <DataTable
+          columns={positionColumns}
+          rows={demoPositions}
+          getKey={(r) => r.id}
+        />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xl font-semibold text-text-primary">
+          Demo Investment History
+        </h2>
+        <DataTable
+          columns={txColumns}
+          rows={demoTransactions}
+          getKey={(r) => r.id}
+        />
+      </section>
+    </div>
+  )
+}
+
+export function TransfersPage() {
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const { pushToast } = useToast()
+  const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit')
+  const [amount, setAmount] = useState('1000')
+  const [method, setMethod] = useState('eft-zar')
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  const currency = simulation && method === 'card-usd' ? 'USD' : 'ZAR'
+  const parsedAmount = Number(amount)
+  const validAmount = Number.isFinite(parsedAmount) && parsedAmount >= 50
+  const paymentLabel =
+    method === 'card-usd' ? 'Card settlement' : 'South African EFT'
+  const transferRows: TransactionRecord[] = (simulation?.transfers ?? []).map(
+    (record) => ({
+      id: record.reference,
+      date: record.dateTime.slice(0, 10),
+      type: record.transactionType,
+      assetOrMethod: record.asset,
+      amountLabel: new Intl.NumberFormat('en-ZA', {
+        style: 'currency',
+        currency: record.currency,
+      }).format(record.amount),
+      status: record.status,
+      mode: record.mode,
+      fictional: true,
+    }),
+  )
+
+  const columns: Column<TransactionRecord>[] = [
+    { key: 'date', header: 'Date', render: (r) => r.date },
+    { key: 'type', header: 'Type', render: (r) => r.type },
+    { key: 'method', header: 'Method', render: (r) => r.assetOrMethod },
+    {
+      key: 'amount',
+      header: 'Amount',
+      align: 'right',
+      render: (r) => r.amountLabel,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => <Badge>{r.status}</Badge>,
+    },
+  ]
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="label-micro text-primary">
+            Funding &amp; transfers · {accountMode.toUpperCase()}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+            Deposits &amp; Withdrawals
+          </h1>
+        </div>
+        <Badge tone="warning">Payment gateways disabled</Badge>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+          <Tabs
+            tabs={[
+              { id: 'deposit', label: 'Deposit' },
+              { id: 'withdraw', label: 'Withdraw' },
+            ]}
+            activeTab={tab}
+            onChange={(id) => setTab(id as 'deposit' | 'withdraw')}
+            label="Funding action"
+          />
+
+          <SelectField
+            label="Payment method (placeholder)"
+            value={method}
+            onChange={(e) => setMethod(e.target.value)}
+            options={[
+              { value: 'eft-zar', label: 'South African EFT (Placeholder)' },
+              { value: 'card-usd', label: 'Card Settlement (Placeholder)' },
+            ]}
+          />
+
+          <TextField
+            label={`Amount (${currency})`}
+            type="number"
+            min="50"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            hint="No real funds are processed in this frontend build."
+          />
+
+          <Button
+            disabled={Boolean(simulation && !validAmount)}
+            onClick={() => setConfirmOpen(true)}
+          >
+            Preview {tab === 'deposit' ? 'Deposit' : 'Withdrawal'}
+          </Button>
+        </Card>
+
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
+          <h2 className="text-xl font-semibold text-text-primary">
+            {accountMode === 'demo'
+              ? 'Demo Ledger (Fictional)'
+              : 'Live Transfer History'}
+          </h2>
+          {accountMode === 'demo' ? (
+            <DataTable
+              columns={columns}
+              rows={[...transferRows, ...demoTransactions]}
+              getKey={(r) => r.id}
+            />
+          ) : (
+            <EmptyState
+              title="Live transfer ledger unavailable"
+              description="Real deposits and withdrawals are disabled until payment provider integrations and backend verification are complete."
+            />
+          )}
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          if (simulation) {
+            if (!validAmount) return
+            simulation.addTransfer({
+              transactionType: tab === 'deposit' ? 'Deposit' : 'Withdrawal',
+              asset: paymentLabel,
+              amount: tab === 'withdraw' ? -parsedAmount : parsedAmount,
+              currency,
+            })
+            pushToast({ tone: 'success', title: 'Simulated transfer recorded' })
+            return
+          }
+          pushToast({
+            tone: 'warning',
+            title: 'Payment functionality unavailable',
+            message:
+              'Deposits and withdrawals are disabled in this frontend build.',
+          })
+        }}
+        title="Confirm Funding Preview"
+        message={`Previewing ${tab} of ${currency} ${amount} via ${paymentLabel}. ${simulation ? 'Confirmation adds a fictional history entry. Sample balances stay the same.' : 'Actual payment execution is disabled.'}`}
+        confirmLabel={
+          simulation ? 'Record Simulated Transfer' : 'Acknowledge Disabled'
+        }
+      />
+    </div>
+  )
+}
+
+export function CustomerSecurityPage() {
+  const { session } = useSession()
+  const { pushToast } = useToast()
+  const [tab, setTab] = useState('kyc')
+  const [currency, setCurrency] = useState('ZAR')
+  const [emailAlerts, setEmailAlerts] = useState(true)
+  const [securityAlerts, setSecurityAlerts] = useState(true)
+  const [mfaEnabled, setMfaEnabled] = useState(false)
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <p className="label-micro text-primary">Identity &amp; preferences</p>
+        <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+          KYC, Profile &amp; Security
+        </h1>
+      </div>
+
+      <Tabs
+        tabs={[
+          { id: 'kyc', label: 'KYC Verification' },
+          { id: 'profile', label: 'Profile & Currency' },
+          { id: 'notifications', label: 'Notifications' },
+          { id: 'security', label: '2FA & Sessions' },
+        ]}
+        activeTab={tab}
+        onChange={setTab}
+        label="Security sections"
+      />
+
+      {tab === 'kyc' ? (
+        <Card className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              KYC Verification Interface
+            </h2>
+            <Badge tone="warning">Backend unavailable</Badge>
+          </div>
+          <p className="text-sm text-text-muted">
+            Identity document collection is disabled in this frontend build. Do
+            not upload real ID documents or personal records here. Verification
+            status cannot be checked until a backend KYC service is connected.
+          </p>
+          <Button
+            variant="secondary"
+            className="w-fit"
+            onClick={() =>
+              pushToast({
+                tone: 'info',
+                title: 'KYC upload disabled',
+                message:
+                  'Document submission awaits encrypted backend storage.',
+              })
+            }
+          >
+            Preview Verification Step
+          </Button>
+        </Card>
+      ) : null}
+
+      {tab === 'profile' ? (
+        <Card className="flex max-w-xl flex-col gap-4">
+          <TextField
+            label="Account email (dev session)"
+            value={session?.displayName ?? ''}
+            readOnly
+          />
+          <SelectField
+            label="Preferred display currency"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+            options={[
+              { value: 'ZAR', label: 'South African Rand (ZAR)' },
+              { value: 'USD', label: 'US Dollar (USD)' },
+            ]}
+          />
+          <Button
+            className="w-fit"
+            onClick={() =>
+              pushToast({
+                tone: 'success',
+                title: 'Preference noted locally',
+                message: `Display currency set to ${currency} for this preview.`,
+              })
+            }
+          >
+            Save Preferences
+          </Button>
+        </Card>
+      ) : null}
+
+      {tab === 'notifications' ? (
+        <Card className="flex max-w-xl flex-col gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">
+              Notification preferences (Preview)
+            </h2>
+            <p className="mt-1 text-sm text-text-muted">
+              Changes are kept in this page only and do not update a server or
+              send email.
+            </p>
+          </div>
+          <Checkbox
+            label="Account & order status emails"
+            description="Receive summaries when order execution is connected."
+            checked={emailAlerts}
+            onChange={(e) => setEmailAlerts(e.target.checked)}
+          />
+          <Checkbox
+            label="Security & sign-in alerts"
+            description="Notify on new device sign-ins and 2FA updates."
+            checked={securityAlerts}
+            onChange={(e) => setSecurityAlerts(e.target.checked)}
+          />
+        </Card>
+      ) : null}
+
+      {tab === 'security' ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold">
+              Two-Factor Authentication (2FA)
+            </h2>
+            <p className="text-sm text-text-muted">
+              Authenticator enrollment UI preview. Real TOTP verification
+              requires backend support.
+            </p>
+            <Button
+              variant={mfaEnabled ? 'secondary' : 'primary'}
+              className="w-fit"
+              onClick={() => {
+                setMfaEnabled((prev) => !prev)
+                pushToast({
+                  tone: 'info',
+                  title: mfaEnabled
+                    ? '2FA preview toggled off'
+                    : '2FA preview toggled on',
+                })
+              }}
+            >
+              {mfaEnabled ? 'Disable 2FA Preview' : 'Enable 2FA Preview'}
+            </Button>
+          </Card>
+          <Card className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold">Active Sessions</h2>
+            <p className="text-sm text-text-muted">
+              Current browser session (`sessionStorage` dev token only).
+            </p>
+            <Badge tone="positive">1 local dev session active</Badge>
+          </Card>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export function CustomerSupportPage() {
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const { pushToast } = useToast()
+  const [tab, setTab] = useState('tickets')
+  const [tickets, setTickets] = useState<SupportTicket[]>(
+    fictionalSupportTickets,
+  )
+  const [subject, setSubject] = useState('')
+  const [subjectError, setSubjectError] = useState('')
+  const [chatInput, setChatInput] = useState('')
+  const [chatLog, setChatLog] = useState<string[]>([
+    'Support Preview: Ask a question about Demo vs Live accounts or platform onboarding.',
+  ])
+  const activeTab = accountMode === 'live' && tab === 'demo' ? 'tickets' : tab
+
+  const columns: Column<SupportTicket>[] = [
+    { key: 'id', header: 'Ticket', render: (r) => r.id },
+    { key: 'subject', header: 'Subject', render: (r) => r.subject },
+    { key: 'category', header: 'Category', render: (r) => r.category },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => <Badge>{r.status}</Badge>,
+    },
+    { key: 'updated', header: 'Updated', render: (r) => r.updatedAt },
+  ]
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <p className="label-micro text-primary">Help &amp; learning</p>
+        <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+          {accountMode === 'demo' && !simulation
+            ? 'Support, Learning & Demo Controls'
+            : 'Support & Learning'}
+        </h1>
+      </div>
+
+      <Tabs
+        tabs={[
+          { id: 'tickets', label: 'Support Tickets' },
+          {
+            id: 'chat',
+            label: simulation ? 'Chat Simulation' : 'Live Chat Preview',
+          },
+          { id: 'learning', label: 'Digital Learning' },
+          ...(accountMode === 'demo' && !simulation
+            ? [{ id: 'demo', label: 'Demo Management' }]
+            : []),
+        ]}
+        activeTab={activeTab}
+        onChange={setTab}
+        label="Support sections"
+      />
+
+      {activeTab === 'tickets' && accountMode === 'demo' ? (
+        <div className="flex flex-col gap-6">
+          <Card className="flex max-w-xl flex-col gap-4">
+            <h2 className="text-lg font-semibold">
+              Open a support ticket (local preview)
+            </h2>
+            <p className="text-sm text-text-muted">
+              Demo-only fictional examples. Tickets are local previews and are
+              not sent to a support service.
+            </p>
+            <form
+              className="flex flex-col gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const normalizedSubject = subject.trim()
+                if (normalizedSubject.length < 4) {
+                  setSubjectError(
+                    'Enter at least four non-whitespace characters.',
+                  )
+                  return
+                }
+                setTickets((prev) => [
+                  {
+                    id: `TKT-${1052 + prev.length}`,
+                    subject: normalizedSubject,
+                    category: 'General',
+                    status: 'Open',
+                    updatedAt: '2026-12-02',
+                    fictional: true,
+                  },
+                  ...prev,
+                ])
+                setSubject('')
+                setSubjectError('')
+                pushToast({
+                  tone: 'success',
+                  title: 'Preview ticket added locally',
+                })
+              }}
+            >
+              {simulation ? (
+                <SelectField
+                  label="Sample ticket subject"
+                  value={subject}
+                  onChange={(event) => setSubject(event.target.value)}
+                  options={[
+                    { value: '', label: 'Choose a sample subject' },
+                    {
+                      value: 'How do I read the portfolio chart?',
+                      label: 'How do I read the portfolio chart?',
+                    },
+                    {
+                      value: 'How do I add a market to my watchlist?',
+                      label: 'How do I add a market to my watchlist?',
+                    },
+                  ]}
+                />
+              ) : (
+                <TextField
+                  label="Subject"
+                  value={subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value)
+                    if (e.target.value.trim().length >= 4) {
+                      setSubjectError('')
+                    }
+                  }}
+                  placeholder="Describe your question…"
+                  required
+                  minLength={4}
+                  error={subjectError}
+                />
+              )}
+              <Button
+                type="submit"
+                className="w-fit"
+                disabled={Boolean(simulation && !subject)}
+              >
+                Add Preview Ticket
+              </Button>
+            </form>
+          </Card>
+          <DataTable columns={columns} rows={tickets} getKey={(r) => r.id} />
+        </div>
+      ) : null}
+      {activeTab === 'tickets' && accountMode === 'live' ? (
+        <EmptyState
+          title="Support ticket history unavailable"
+          description="Live support history is not connected. Demo examples and local preview tickets are hidden in Live mode."
+        />
+      ) : null}
+
+      {activeTab === 'chat' ? (
+        <Card className="flex max-w-2xl flex-col gap-4">
+          <div className="flex flex-col gap-2 rounded-md border border-white/8 bg-panel-raised p-4 text-sm">
+            {chatLog.map((line, i) => (
+              <p key={i} className="text-on-surface-variant">
+                {line}
+              </p>
+            ))}
+          </div>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!chatInput.trim()) return
+              setChatLog((prev) => [
+                ...prev,
+                `You: ${chatInput.trim()}`,
+                simulation
+                  ? 'Support Preview: You can review simulated orders and transfers in History.'
+                  : 'Support Preview: Live support agents will respond once backend messaging is connected.',
+              ])
+              setChatInput('')
+            }}
+          >
+            {simulation ? (
+              <SelectField
+                label="Sample chat message"
+                value={chatInput}
+                onChange={(event) => setChatInput(event.target.value)}
+                options={[
+                  { value: '', label: 'Choose a sample question' },
+                  {
+                    value: 'Where are my simulated orders?',
+                    label: 'Where are my simulated orders?',
+                  },
+                  {
+                    value: 'Where are my simulated transfers?',
+                    label: 'Where are my simulated transfers?',
+                  },
+                ]}
+              />
+            ) : (
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Type a preview message…"
+                aria-label="Live chat message"
+                className="flex-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface"
+              />
+            )}
+            <Button type="submit" disabled={Boolean(simulation && !chatInput)}>
+              Send
+            </Button>
+          </form>
+        </Card>
+      ) : null}
+
+      {activeTab === 'learning' ? (
+        <div className="grid gap-4 md:grid-cols-3">
+          {learningModules.map((mod) => (
+            <Card key={mod.id}>
+              <Badge>{mod.level}</Badge>
+              <h2 className="mt-3 text-base font-semibold">{mod.title}</h2>
+              <p className="mt-2 text-sm text-text-muted">{mod.summary}</p>
+            </Card>
+          ))}
+        </div>
+      ) : null}
+
+      {activeTab === 'demo' && accountMode === 'demo' ? (
+        <Card className="flex max-w-xl flex-col gap-4">
+          <h2 className="text-lg font-semibold">Demo Account Management</h2>
+          <p className="text-sm text-text-muted">
+            Demo balances (R 100,000.00 fictional) are strictly separated from
+            Live accounts and cannot be transferred or withdrawn.
+          </p>
+          <Button
+            variant="secondary"
+            className="w-fit"
+            onClick={() =>
+              pushToast({
+                tone: 'info',
+                title: 'Demo reset preview',
+                message:
+                  'Demo balance reset will sync with backend demo state once connected.',
+              })
+            }
+          >
+            Reset Demo Balance (Preview)
+          </Button>
+        </Card>
+      ) : null}
+    </div>
+  )
+}

@@ -1,0 +1,254 @@
+@import 'tailwindcss';
+
+/*
+  Obsidian Liquidity tokens.
+  Source of truth: design-reference/obsidian_liquidity/DESIGN.md
+  Semantic trading colours from the written design system sit alongside
+  the exported Material colour roles.
+*/
+@theme {
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
+  --font-label: 'Inter', ui-sans-serif, sans-serif;
+
+  --color-brand-emerald: #10b981;
+  --color-electric-blue: #3b82f6;
+  --color-brand-violet: #8b5cf6;
+  --color-amber-gold: #f59e0b;
+  --color-brand-cyan: #06b6d4;
+  --color-brand-pink: #ec4899;
+  --color-brand-rose: #f43f5e;
+  --color-brand-orange: #f97316;
+  --color-midnight-navy: #080d17;
+  --color-cloud-white: #f8fafc;
+
+  --color-asset-stocks: #60a5fa;
+  --color-asset-cryptocurrency: #a78bfa;
+  --color-asset-forex: var(--color-brand-emerald);
+  --color-asset-commodities: var(--color-amber-gold);
+  --color-asset-etfs: var(--color-brand-cyan);
+  --color-asset-indices: #f472b6;
+  --color-asset-real-estate: var(--color-brand-orange);
+  --color-asset-default: #94a3b8;
+
+  --color-canvas: var(--color-midnight-navy);
+  --color-surface: #0b1220;
+  --color-surface-dim: #0b1220;
+  --color-surface-bright: #263248;
+  --color-surface-lowest: var(--color-midnight-navy);
+  --color-surface-low: #0d1524;
+  --color-surface-mid: #121c2c;
+  --color-surface-high: #192538;
+  --color-surface-highest: #243248;
+  --color-on-surface: #e2e8f0;
+  --color-on-surface-variant: #cbd5e1;
+  --color-outline: #94a3b8;
+  --color-outline-variant: #334155;
+  --color-primary: #60a5fa;
+  --color-primary-container: var(--color-electric-blue);
+  --color-on-primary: #061427;
+  --color-on-primary-container: #061427;
+  --color-primary-fixed: #bfdbfe;
+  --color-secondary: #a78bfa;
+  --color-secondary-container: #7c3aed;
+  --color-on-secondary: var(--color-cloud-white);
+  --color-tertiary: #22d3ee;
+  --color-tertiary-container: #0891b2;
+  --color-on-tertiary: #082f49;
+  --color-negative: #fb7185;
+  --color-negative-container: #be123c;
+  --color-on-negative-container: var(--color-cloud-white);
+  --color-warning: #fbbf24;
+  --color-positive: var(--color-brand-emerald);
+  --color-text-primary: var(--color-cloud-white);
+  --color-text-muted: #a8b4c5;
+  --color-panel: #0d1524;
+  --color-panel-raised: #121c2c;
+  --color-panel-hover: #1b2940;
+  --color-brand-forest: #1e3a34;
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+
+  --color-action: var(--color-electric-blue);
+  --color-action-hover: #60a5fa;
+  --color-info: #22d3ee;
+  --color-neutral: #94a3b8;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --spacing-gutter: 1rem;
+  --spacing-gutter-desktop: 1.5rem;
+  --spacing-page: 1rem;
+  --spacing-page-desktop: 2.5rem;
+  --shadow-glow: 0 8px 24px -10px
+    color-mix(in srgb, var(--color-electric-blue) 24%, transparent);
+  --shadow-danger: 0 8px 20px -8px
+    color-mix(in srgb, var(--color-negative) 22%, transparent);
+  --shadow-float: 0 20px 40px -10px rgb(0 0 0 / 0.65);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-canvas);
+    color: var(--color-on-surface);
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: var(--color-brand-emerald);
+    color: var(--color-on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-electric-blue);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility glass-panel {
+  background: rgb(13 21 36 / 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 12px 32px rgb(0 0 0 / 0.14);
+}
+
+@utility luminescent-border {
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(var(--color-panel), var(--color-panel)),
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--color-electric-blue) 28%, transparent),
+      color-mix(in srgb, var(--color-brand-violet) 20%, transparent)
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+@layer components {
+  .gth-button {
+    transition:
+      color 180ms ease-out,
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      box-shadow 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .gth-button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .gth-button:not(:disabled):active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .gth-interactive-card {
+    transition:
+      border-color 220ms ease-out,
+      box-shadow 220ms ease-out,
+      transform 220ms ease-out;
+  }
+
+  .gth-interactive-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(
+      in srgb,
+      var(--color-electric-blue) 32%,
+      transparent
+    );
+    box-shadow: 0 14px 32px rgb(0 0 0 / 0.2);
+  }
+
+  .gth-dropdown-enter {
+    animation: gth-dropdown-enter 160ms ease-out both;
+    transform-origin: top right;
+  }
+
+  .gth-page-enter {
+    animation: gth-page-enter 220ms ease-out both;
+  }
+
+  .gth-section-enter {
+    animation: gth-section-enter 240ms ease-out both;
+  }
+
+  @keyframes gth-dropdown-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes gth-page-enter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes gth-section-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@utility tabular-figures {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 1;
+}
+
+@utility label-micro {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
