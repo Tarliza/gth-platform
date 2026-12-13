@@ -47,17 +47,8 @@ const ResetPasswordPage = lazy(() =>
 const RecoverPage = lazy(() =>
   import('../pages/authPages').then((m) => ({ default: m.RecoverPage })),
 )
-const TwoFactorPage = lazy(() =>
-  import('../pages/authPages').then((m) => ({ default: m.TwoFactorPage })),
-)
-const RecoveryCodesPage = lazy(() =>
-  import('../pages/authPages').then((m) => ({ default: m.RecoveryCodesPage })),
-)
 const AdminLoginPage = lazy(() =>
   import('../pages/authPages').then((m) => ({ default: m.AdminLoginPage })),
-)
-const AdminMfaPage = lazy(() =>
-  import('../pages/authPages').then((m) => ({ default: m.AdminMfaPage })),
 )
 
 // Customer pages
@@ -263,13 +254,7 @@ export function AppRoutes() {
               element={<ResetPasswordPage />}
             />
             <Route path={routes.recover} element={<RecoverPage />} />
-            <Route path={routes.twoFactor} element={<TwoFactorPage />} />
-            <Route
-              path={routes.recoveryCodes}
-              element={<RecoveryCodesPage />}
-            />
             <Route path={routes.admin.login} element={<AdminLoginPage />} />
-            <Route path={routes.admin.mfa} element={<AdminMfaPage />} />
           </Route>
           <Route element={<RequireRole role="customer" />}>
             <Route element={<CustomerLayout />}>

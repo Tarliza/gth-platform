@@ -14,7 +14,6 @@ import { TextField } from '../components/ui/TextField'
 function returnPath(from: unknown, prefix: string, fallback: string) {
   return typeof from === 'string' && from.startsWith(prefix) ? from : fallback
 }
-
 function AuthPreviewUnavailable({ description }: { description: string }) {
   return (
     <div className="flex flex-col gap-3">
@@ -73,9 +72,6 @@ export function LoginPage() {
         </Link>
         <Link to={routes.forgotPassword} className="hover:text-primary">
           Forgot password?
-        </Link>
-        <Link to={routes.twoFactor} className="hover:text-primary">
-          2FA preview
         </Link>
       </div>
     </div>
@@ -196,38 +192,6 @@ export function RecoverPage() {
       <p className="label-micro text-primary">Account recovery</p>
       <h1 className="text-2xl font-semibold">Recover account access</h1>
       <AuthPreviewUnavailable description="Account recovery is not available until a verified backend identity service is connected." />
-      <Link
-        to={routes.recoveryCodes}
-        className="text-xs text-primary hover:underline"
-      >
-        Use a recovery code →
-      </Link>
-    </div>
-  )
-}
-
-export function TwoFactorPage() {
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="label-micro text-primary">Two-factor authentication</p>
-      <h1 className="text-2xl font-semibold">Enter 2FA code</h1>
-      <AuthPreviewUnavailable description="Two-factor verification is not connected to a backend identity service." />
-      <Link
-        to={routes.recoveryCodes}
-        className="text-xs text-primary hover:underline"
-      >
-        Use backup recovery code →
-      </Link>
-    </div>
-  )
-}
-
-export function RecoveryCodesPage() {
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="label-micro text-primary">Backup access</p>
-      <h1 className="text-2xl font-semibold">Recovery code verification</h1>
-      <AuthPreviewUnavailable description="Recovery code verification is unavailable; this build does not issue or verify codes." />
     </div>
   )
 }
@@ -245,9 +209,9 @@ export function AdminLoginPage() {
         <h1 className="mt-2 text-2xl font-semibold">Administrator sign-in</h1>
         <p className="mt-2 text-sm text-text-muted">
           {backendAuthEnabled
-            ? 'Only provisioned administrators can continue. You can manage MFA separately after signing in.'
+            ? 'Only provisioned administrators can continue with standard email and password sign-in.'
             : devAuthEnabled
-            ? 'Local development session only. MFA is available separately for administrator accounts.'
+            ? 'Local development session only.'
             : 'Administrator development sign-in is disabled in production builds.'}
         </p>
       </div>
@@ -268,32 +232,6 @@ export function AdminLoginPage() {
           Production fail-closed: operator login disabled
         </Badge>
       )}
-      <Link
-        to={routes.admin.mfa}
-        className="text-xs text-secondary hover:underline"
-      >
-        Preview Administrator MFA screen →
-      </Link>
-    </div>
-  )
-}
-
-export function AdminMfaPage() {
-  const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
-  const [status, setStatus] = useState<{ enabled: boolean; factorId: string | null } | null>(null)
-  const [factor, setFactor] = useState<{ factorId: string; uri: string; secret: string } | null>(null)
-  const [code, setCode] = useState('')
-  const [message, setMessage] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
-
-  if (backendAuthEnabled) {
-    return <div className="flex flex-col gap-4"><div><p className="label-micro text-secondary">Operator security</p><h1 className="text-2xl font-semibold">Administrator MFA</h1><p className="mt-2 text-sm text-text-muted">MFA enrollment is optional and can be managed for additional account security.</p></div><Button type="button" disabled={pending} onClick={() => { setPending(true); void backendAuthService.getMfaStatus().then((next) => setStatus(next)).catch((caught) => setMessage(caught instanceof Error ? caught.message : 'MFA status unavailable.')).finally(() => setPending(false)) }}>{pending ? 'Checking…' : 'Check authenticator status'}</Button>{status?.enabled ? <form className="flex flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); if (!status.factorId) return; setPending(true); try { await backendAuthService.verifyMfa(status.factorId, code); setMessage('MFA verified. Return to the administrator console.'); } catch (caught) { setMessage(caught instanceof Error ? caught.message : 'MFA verification failed.') } finally { setPending(false) } }}><TextField label="Authenticator code" inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} minLength={6} maxLength={8} required /><Button type="submit" disabled={pending}>Verify MFA</Button></form> : <Button type="button" onClick={async () => { setPending(true); try { setFactor(await backendAuthService.enrollMfa()); setMessage('Scan the URI with an authenticator, then verify the generated code.') } catch (caught) { setMessage(caught instanceof Error ? caught.message : 'MFA enrollment failed.') } finally { setPending(false) } }}>Enroll authenticator</Button>}{factor ? <div className="rounded-lg border border-white/10 p-3 text-xs text-text-muted"><p>Authenticator URI</p><p className="mt-1 break-all text-on-surface">{factor.uri}</p><p className="mt-3">Manual secret</p><p className="mt-1 break-all text-on-surface">{factor.secret}</p><form className="mt-4 flex flex-col gap-3" onSubmit={async (event) => { event.preventDefault(); setPending(true); try { await backendAuthService.verifyMfa(factor.factorId, code); setStatus({ enabled: true, factorId: factor.factorId }); setMessage('MFA enrolled and verified.') } catch (caught) { setMessage(caught instanceof Error ? caught.message : 'MFA verification failed.') } finally { setPending(false) } }}><TextField label="Verification code" inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} required /><Button type="submit" disabled={pending}>Verify enrollment</Button></form></div> : null}{message ? <p className="text-sm text-text-muted">{message}</p> : null}</div>
-  }
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="label-micro text-secondary">Operator security</p>
-      <h1 className="text-2xl font-semibold">Administrator MFA</h1>
-      <AuthPreviewUnavailable description="Administrator MFA is unavailable until a verified backend authentication service is connected." />
     </div>
   )
 }

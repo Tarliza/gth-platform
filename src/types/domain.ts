@@ -18,7 +18,6 @@ export interface DevSession {
   displayName: string
   fictional: boolean
   userId?: string
-  assuranceLevel?: 'aal1' | 'aal2'
 }
 
 export interface SignInInput {

@@ -27,10 +27,7 @@ Defined in `src/config/routes.ts` and wired in `src/routes/AppRoutes.tsx`.
 | `/forgot-password`   | `AuthLayout`   | `ForgotPasswordPage` (preview; no email is sent)                      |
 | `/reset-password`    | `AuthLayout`   | `ResetPasswordPage` (preview; no password is changed)                 |
 | `/recover`           | `AuthLayout`   | `RecoverPage` (preview; no recovery request is sent)                  |
-| `/2fa`               | `AuthLayout`   | `TwoFactorPage` (preview; no code is verified)                        |
-| `/recovery-codes`    | `AuthLayout`   | `RecoveryCodesPage` (preview; no code is verified)                    |
 | `/admin/login`       | `AuthLayout`   | `AdminLoginPage` (fictional dev session only; disabled in production) |
-| `/admin/mfa`         | `AuthLayout`   | `AdminMfaPage` (preview; no code is verified)                         |
 | `/session-expired`   | `PublicLayout` | `SessionExpiredPage`                                                  |
 | `/account-suspended` | `PublicLayout` | `AccountSuspendedPage`                                                |
 | `/access-denied`     | `PublicLayout` | `AccessDeniedPage`                                                    |

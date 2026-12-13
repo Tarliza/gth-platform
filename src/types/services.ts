@@ -8,7 +8,7 @@ import type {
   ServiceHealth,
   SignInInput,
 } from './domain'
-import type { BackendSession, MfaStatus, PasswordCredentials } from './backendAuth'
+import type { BackendSession, PasswordCredentials } from './backendAuth'
 
 export interface AuthService {
   readSession(): DevSession | null
@@ -24,9 +24,6 @@ export interface BackendAuthService {
   requestPasswordRecovery(email: string): Promise<void>
   completePasswordRecovery(newPassword: string): Promise<void>
   signInAdministrator(credentials: PasswordCredentials): Promise<BackendSession>
-  getMfaStatus(): Promise<MfaStatus>
-  enrollMfa(): Promise<{ factorId: string; uri: string; secret: string }>
-  verifyMfa(factorId: string, code: string): Promise<BackendSession>
 }
 
 export interface MarketDataService {

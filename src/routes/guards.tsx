@@ -12,15 +12,12 @@ const publicExempt = new Set<string>([
   routes.forgotPassword,
   routes.resetPassword,
   routes.recover,
-  routes.twoFactor,
-  routes.recoveryCodes,
   routes.sessionExpired,
   routes.accountSuspended,
   routes.accessDenied,
   routes.maintenance,
   routes.unavailable,
   routes.admin.login,
-  routes.admin.mfa,
 ])
 
 export function ComingSoonGate() {

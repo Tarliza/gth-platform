@@ -1009,8 +1009,7 @@ export function HowItWorksPage() {
           <p className="label-micro text-primary">01 · Account setup</p>
           <h2 className="mt-2 text-lg font-bold">Register &amp; verify</h2>
           <p className="mt-2 text-sm text-on-surface-variant">
-            Complete email verification, KYC checks, and 2FA setup before live
-            access.
+            Complete email verification and KYC checks before live access.
           </p>
         </div>
         <div className="rounded-2xl bg-surface-low p-6">

@@ -646,7 +646,6 @@ export function CustomerSecurityPage() {
   const [currency, setCurrency] = useState('ZAR')
   const [emailAlerts, setEmailAlerts] = useState(true)
   const [securityAlerts, setSecurityAlerts] = useState(true)
-  const [mfaEnabled, setMfaEnabled] = useState(false)
   const [displayName, setDisplayName] = useState(session?.displayName ?? '')
   const [accountStatus, setAccountStatus] = useState('')
   const [loadingAccount, setLoadingAccount] = useState(false)
@@ -676,7 +675,7 @@ export function CustomerSecurityPage() {
           { id: 'kyc', label: 'KYC Verification' },
           { id: 'profile', label: 'Profile & Currency' },
           { id: 'notifications', label: 'Notifications' },
-          { id: 'security', label: '2FA & Sessions' },
+          { id: 'security', label: 'Security & Sessions' },
         ]}
         activeTab={tab}
         onChange={setTab}
@@ -755,7 +754,7 @@ export function CustomerSecurityPage() {
           />
           <Checkbox
             label="Security & sign-in alerts"
-            description="Notify on new device sign-ins and 2FA updates."
+            description="Notify on new device sign-ins."
             checked={securityAlerts}
             onChange={(e) => setSecurityAlerts(e.target.checked)}
           />
@@ -763,31 +762,7 @@ export function CustomerSecurityPage() {
       ) : null}
 
       {tab === 'security' ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">
-              Two-Factor Authentication (2FA)
-            </h2>
-            <p className="text-sm text-text-muted">
-              Authenticator enrollment UI preview. Real TOTP verification
-              requires backend support.
-            </p>
-            <Button
-              variant={mfaEnabled ? 'secondary' : 'primary'}
-              className="w-fit"
-              onClick={() => {
-                setMfaEnabled((prev) => !prev)
-                pushToast({
-                  tone: 'info',
-                  title: mfaEnabled
-                    ? '2FA preview toggled off'
-                    : '2FA preview toggled on',
-                })
-              }}
-            >
-              {mfaEnabled ? 'Disable 2FA Preview' : 'Enable 2FA Preview'}
-            </Button>
-          </Card>
+        <div className="grid gap-4">
           <Card className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">Active Sessions</h2>
             <p className="text-sm text-text-muted">

@@ -25,8 +25,6 @@ export const routes = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   recover: '/recover',
-  twoFactor: '/2fa',
-  recoveryCodes: '/recovery-codes',
   sessionExpired: '/session-expired',
   accountSuspended: '/account-suspended',
   accessDenied: '/access-denied',
@@ -36,7 +34,6 @@ export const routes = {
   demo: customerPaths('/demo'),
   admin: {
     login: '/admin/login',
-    mfa: '/admin/mfa',
     root: '/admin',
     customers: '/admin/customers',
     kyc: '/admin/kyc',
