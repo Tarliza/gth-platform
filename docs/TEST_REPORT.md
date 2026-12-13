@@ -1,14 +1,14 @@
 # Global Trade Hyperliquid — Test & Verification Report
 
-## GTH-014A Automated Checks
+## Current Automated Checks
 
-| Check            | Command                | Result                             |
-| :--------------- | :--------------------- | :--------------------------------- |
-| TypeScript       | `npm run typecheck`    | Passed (0 errors)                  |
-| ESLint           | `npm run lint`         | Passed (0 errors, 0 warnings)      |
-| Prettier         | `npm run format:check` | Passed                             |
-| Unit Tests       | `npm test`             | Passed (2 files, 11/11 tests)      |
-| Production Build | `npm run build`        | Passed (2,867 modules transformed) |
+| Check            | Command                | Result                        |
+| :--------------- | :--------------------- | :---------------------------- |
+| TypeScript       | `npm run typecheck`    | Passed (0 errors)             |
+| ESLint           | `npm run lint`         | Passed (0 errors, 0 warnings) |
+| Prettier         | `npm run format:check` | Passed                        |
+| Unit Tests       | `npm test`             | Passed (5 files, 28/28 tests) |
+| Production Build | `npm run build`        | Passed                        |
 
 ## Browser and Responsive Verification
 
@@ -17,8 +17,8 @@ Browser checks were performed against the running frontend at these viewport wid
 - Customer and administrator routes: 360px, 390px, 768px, 1024px, and 1440px.
 - Public homepage, investment discovery, and contact: 360px, 390px, 768px, 1024px, and 1440px.
 - Login and registration: all five widths above.
-- Password recovery, email verification, 2FA, administrator login, system, access-denied, and error interfaces: 360px and 1440px.
-- Production build preview: `/login` was opened after `npm run build`; it displayed the production fail-closed state and no development sign-in form.
+- Password recovery, email-related, administrator login, system, access-denied, and error interfaces: 360px and 1440px.
+- Production build preview: `/login` must be checked with the intended Supabase environment; without configuration it remains fail-closed, while configured builds render standard authentication.
 
 Measured layout outcomes:
 

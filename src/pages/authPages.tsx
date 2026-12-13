@@ -1,6 +1,7 @@
 import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { type FormEvent, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { SignInForm } from '../components/auth/SignInForm'
 import { Badge } from '../components/ui/Badge'
 import { routes } from '../config/routes'
@@ -28,36 +29,83 @@ function AuthPreviewUnavailable({ description }: { description: string }) {
 }
 
 export function LoginPage() {
-  const { signIn } = useSession()
+  const { signIn, signInAdministrator } = useSession()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
   const devAuthEnabled = canUseDevAuth()
   const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
+  const [userType, setUserType] = useState<'customer' | 'administrator'>(
+    'customer',
+  )
 
   return (
     <div className="flex flex-col gap-4">
       <div>
         <p className="label-micro text-primary">Customer access</p>
         <h1 className="mt-2 text-2xl font-semibold">
-          {backendAuthEnabled ? 'Sign in to GTH' : devAuthEnabled ? 'Development sign-in' : 'Authentication required'}
+          {userType === 'administrator'
+            ? 'Administrator sign-in'
+            : backendAuthEnabled
+              ? 'Sign in to GTH'
+              : devAuthEnabled
+                ? 'Development sign-in'
+                : 'Authentication required'}
         </h1>
         <p className="mt-2 text-sm text-text-muted">
           {backendAuthEnabled
             ? 'Use your verified GTH account credentials.'
             : devAuthEnabled
-            ? 'Creates a local fictional session in sessionStorage for navigation testing only.'
-            : 'Development authentication is disabled in production builds. Backend authentication is not yet connected.'}
+              ? 'Creates a local fictional session in sessionStorage for navigation testing only.'
+              : 'Development authentication is disabled in production builds. Backend authentication is not yet connected.'}
         </p>
       </div>
       {devAuthEnabled || backendAuthEnabled ? (
-        <SignInForm
-          role="customer"
-          onSubmit={async (input) => {
-            await signIn({ ...input, role: 'customer' })
-            navigate(returnPath(from, '/app', routes.customer.root))
-          }}
-        />
+        <>
+          <fieldset className="flex gap-4 text-sm">
+            <legend className="mb-2 font-label text-sm font-semibold">
+              Account type
+            </legend>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="login-user-type"
+                checked={userType === 'customer'}
+                onChange={() => setUserType('customer')}
+              />
+              Customer
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="login-user-type"
+                checked={userType === 'administrator'}
+                onChange={() => setUserType('administrator')}
+              />
+              Administrator
+            </label>
+          </fieldset>
+          <SignInForm
+            role={userType}
+            onSubmit={async (input) => {
+              if (userType === 'administrator') {
+                await signInAdministrator({
+                  ...input,
+                  role: 'administrator',
+                  accountMode: 'live',
+                })
+                navigate(routes.admin.root)
+              } else {
+                await signIn({ ...input, role: 'customer' })
+                navigate(
+                  backendAuthEnabled
+                    ? returnPath(from, '/app', routes.customer.root)
+                    : routes.demo.root,
+                )
+              }
+            }}
+          />
+        </>
       ) : (
         <>
           <Badge tone="warning">
@@ -82,6 +130,7 @@ export function RegisterPage() {
   const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [displayName, setDisplayName] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -93,10 +142,22 @@ export function RegisterPage() {
     setMessage(null)
     setError(null)
     try {
-      const result = await backendAuthService.register({ email, password, displayName })
-      setMessage(result === 'signed_in' ? 'Account created. You can continue to sign in.' : 'Check your email to verify your account.')
+      const result = await backendAuthService.register({
+        email,
+        password,
+        displayName,
+      })
+      setMessage(
+        result === 'signed_in'
+          ? 'Account created. You can sign in now.'
+          : 'Account request received. You can sign in once the account is enabled.',
+      )
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Registration could not continue.')
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : 'Registration could not continue.',
+      )
     } finally {
       setPending(false)
     }
@@ -105,14 +166,58 @@ export function RegisterPage() {
   if (backendAuthEnabled) {
     return (
       <form className="flex flex-col gap-4" onSubmit={submit}>
-        <div><p className="label-micro text-primary">Account opening</p><h1 className="mt-2 text-2xl font-semibold">Create GTH Account</h1><p className="mt-2 text-sm text-text-muted">Create an email-verified customer account. Financial operations remain disabled.</p></div>
-        <TextField label="Display name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} required />
-        <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        <TextField label="Password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required />
+        <div>
+          <p className="label-micro text-primary">Account opening</p>
+          <h1 className="mt-2 text-2xl font-semibold">Create GTH Account</h1>
+          <p className="mt-2 text-sm text-text-muted">
+            Create a standard customer account. Financial operations remain
+            disabled.
+          </p>
+        </div>
+        <TextField
+          label="Display name"
+          value={displayName}
+          onChange={(event) => setDisplayName(event.target.value)}
+          required
+        />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+        <TextField
+          label="Password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          minLength={8}
+          required
+          endAdornment={
+            <button
+              type="button"
+              className="rounded p-1 text-text-muted hover:text-on-surface"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((visible) => !visible)}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          }
+        />
         {message ? <p className="text-sm text-primary">{message}</p> : null}
         {error ? <p className="text-sm text-negative">{error}</p> : null}
-        <Button type="submit" disabled={pending}>{pending ? 'Creating…' : 'Create account'}</Button>
-        <Link to={routes.login} className="text-xs text-on-surface-variant hover:text-primary">Already have an account? Sign in</Link>
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Creating…' : 'Create account'}
+        </Button>
+        <Link
+          to={routes.login}
+          className="text-xs text-on-surface-variant hover:text-primary"
+        >
+          Already have an account? Sign in
+        </Link>
       </form>
     )
   }
@@ -155,7 +260,45 @@ export function ForgotPasswordPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   if (backendAuthEnabled) {
-    return <form className="flex flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); setError(null); try { await backendAuthService.requestPasswordRecovery(email); setMessage('If the account exists, a recovery email has been sent.') } catch (caught) { setError(caught instanceof Error ? caught.message : 'Recovery could not continue.') } }}><p className="label-micro text-primary">Password recovery</p><h1 className="text-2xl font-semibold">Forgot password</h1><TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />{message ? <p className="text-sm text-primary">{message}</p> : null}{error ? <p className="text-sm text-negative">{error}</p> : null}<Button type="submit">Send recovery email</Button></form>
+    return (
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={async (event) => {
+          event.preventDefault()
+          setError(null)
+          try {
+            await backendAuthService.requestPasswordRecovery(email)
+            setMessage(
+              'If the account exists, a recovery code has been requested.',
+            )
+          } catch (caught) {
+            const detail =
+              caught instanceof Error ? caught.message.toLowerCase() : ''
+            setError(
+              detail.includes('rate limit')
+                ? 'Too many recovery requests. Please wait a few minutes and try again, or ask the Supabase project administrator to configure production SMTP.'
+                : caught instanceof Error
+                  ? caught.message
+                  : 'Recovery could not continue.',
+            )
+          }
+        }}
+      >
+        <p className="label-micro text-primary">Password recovery</p>
+        <h1 className="text-2xl font-semibold">Forgot password</h1>
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+        {message ? <p className="text-sm text-primary">{message}</p> : null}
+        {error ? <p className="text-sm text-negative">{error}</p> : null}
+        <Button type="submit">Send code</Button>
+      </form>
+    )
   }
   return (
     <div className="flex flex-col gap-4">
@@ -176,7 +319,39 @@ export function ResetPasswordPage() {
   const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState<string | null>(null)
-  if (backendAuthEnabled) return <form className="flex flex-col gap-4" onSubmit={async (event) => { event.preventDefault(); try { await backendAuthService.completePasswordRecovery(password); setMessage('Your password has been updated.') } catch (caught) { setMessage(caught instanceof Error ? caught.message : 'Password update could not continue.') } }}><p className="label-micro text-primary">Password reset</p><h1 className="text-2xl font-semibold">Set a new password</h1><TextField label="New password" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />{message ? <p className="text-sm text-primary">{message}</p> : null}<Button type="submit">Update password</Button></form>
+  if (backendAuthEnabled)
+    return (
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={async (event) => {
+          event.preventDefault()
+          try {
+            await backendAuthService.completePasswordRecovery(password)
+            setMessage('Your password has been updated.')
+          } catch (caught) {
+            setMessage(
+              caught instanceof Error
+                ? caught.message
+                : 'Password update could not continue.',
+            )
+          }
+        }}
+      >
+        <p className="label-micro text-primary">Password reset</p>
+        <h1 className="text-2xl font-semibold">Set a new password</h1>
+        <TextField
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
+        {message ? <p className="text-sm text-primary">{message}</p> : null}
+        <Button type="submit">Update password</Button>
+      </form>
+    )
   return (
     <div className="flex flex-col gap-4">
       <p className="label-micro text-primary">Password reset</p>
@@ -211,8 +386,8 @@ export function AdminLoginPage() {
           {backendAuthEnabled
             ? 'Only provisioned administrators can continue with standard email and password sign-in.'
             : devAuthEnabled
-            ? 'Local development session only.'
-            : 'Administrator development sign-in is disabled in production builds.'}
+              ? 'Local development session only.'
+              : 'Administrator development sign-in is disabled in production builds.'}
         </p>
       </div>
       {devAuthEnabled || backendAuthEnabled ? (

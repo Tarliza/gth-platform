@@ -23,7 +23,8 @@ function mapSession(user: User, role: string | null): BackendSession {
 
 async function requireAuthResponse(response: AuthResponse) {
   if (response.error) throw new Error(response.error.message)
-  if (!response.data.user) throw new Error('Authentication did not return a user.')
+  if (!response.data.user)
+    throw new Error('Authentication did not return a user.')
   return response.data
 }
 
@@ -39,15 +40,17 @@ export const backendAuthService: BackendAuthService = {
   },
   async register(credentials) {
     const client = requireClient()
-    const result = await requireAuthResponse(await client.auth.signUp({
-      email: credentials.email.trim(),
-      password: credentials.password,
-      options: {
-        data: credentials.displayName?.trim()
-          ? { display_name: credentials.displayName.trim() }
-          : undefined,
-      },
-    }))
+    const result = await requireAuthResponse(
+      await client.auth.signUp({
+        email: credentials.email.trim(),
+        password: credentials.password,
+        options: {
+          data: credentials.displayName?.trim()
+            ? { display_name: credentials.displayName.trim() }
+            : undefined,
+        },
+      }),
+    )
     if (result.session) {
       const provision = await client.rpc('provision_my_account', {
         display_name: credentials.displayName?.trim() || null,
@@ -58,10 +61,12 @@ export const backendAuthService: BackendAuthService = {
   },
   async signIn(credentials) {
     const client = requireClient()
-    const result = await requireAuthResponse(await client.auth.signInWithPassword({
-      email: credentials.email.trim(),
-      password: credentials.password,
-    }))
+    const result = await requireAuthResponse(
+      await client.auth.signInWithPassword({
+        email: credentials.email.trim(),
+        password: credentials.password,
+      }),
+    )
     const provision = await client.rpc('provision_my_account', {
       display_name: null,
     })
@@ -75,27 +80,36 @@ export const backendAuthService: BackendAuthService = {
     if (error) throw new Error(error.message)
   },
   async requestPasswordRecovery(email) {
-    const { error } = await requireClient().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    })
+    const { error } = await requireClient().auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo: `${window.location.origin}/reset-password`,
+      },
+    )
     if (error) throw new Error(error.message)
   },
   async completePasswordRecovery(newPassword) {
-    const { error } = await requireClient().auth.updateUser({ password: newPassword })
+    const { error } = await requireClient().auth.updateUser({
+      password: newPassword,
+    })
     if (error) throw new Error(error.message)
   },
   async signInAdministrator(credentials) {
     const client = requireClient()
-    const result = await requireAuthResponse(await client.auth.signInWithPassword({
-      email: credentials.email.trim(),
-      password: credentials.password,
-    }))
+    const result = await requireAuthResponse(
+      await client.auth.signInWithPassword({
+        email: credentials.email.trim(),
+        password: credentials.password,
+      }),
+    )
     const role = await client.rpc('current_user_role')
     if (role.error) throw new Error(role.error.message)
     const session = mapSession(result.user, role.data)
     if (session.role !== 'administrator') {
       await this.signOut()
-      throw new Error('Administrator access is restricted to provisioned operator accounts.')
+      throw new Error(
+        'Administrator access is restricted to provisioned operator accounts.',
+      )
     }
     return session
   },

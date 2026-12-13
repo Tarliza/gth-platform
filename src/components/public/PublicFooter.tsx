@@ -37,11 +37,6 @@ export function PublicFooter() {
                   Digital Learning
                 </Link>
               </li>
-              <li>
-                <Link to={routes.comingSoon} className="hover:text-on-surface">
-                  Coming Soon
-                </Link>
-              </li>
             </ul>
           </div>
           <div>

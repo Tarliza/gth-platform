@@ -6,7 +6,7 @@ change. Those actions require an approved operator.
 
 ## Current release boundary
 
-The customer and administrator authentication, MFA, account-management, RLS,
+The customer and administrator authentication, account-management, RLS,
 authorization, and audit foundations are present. `/demo` remains fictional
 and isolated. Trading, broker execution, payments, transfers, KYC uploads, and
 real-money ledger operations remain disabled and must not be enabled as part of
@@ -24,7 +24,7 @@ normal migration mechanism:
    adds customer self-provisioning, role lookup, administrator checks, and the
    service-role-only administrator provisioning function.
 3. `20261212193000_admin_operations.sql` depends on both earlier migrations. It
-   adds MFA-assured administrator RPCs for customer listing, account-status
+   adds administrator RPCs for customer listing, account-status
    changes, and audit-event viewing. Status changes write an audit event.
 
 Do not cherry-pick or run the third migration before the first two. Do not edit
@@ -77,7 +77,7 @@ Because the application exposes registration and recovery flows, hosted
 `enable_signup` must be deliberately enabled or the product must be released
 with registration disabled and an approved invitation process. Anonymous sign-in
 must remain disabled. Enable and verify TOTP enrollment/verification for the
-administrator MFA policy. Test redirect allow-list behavior from a clean
+administrator access policy. Test redirect allow-list behavior from a clean
 browser; do not use wildcard redirect URLs.
 
 ## First administrator provisioning (operator-only)
@@ -97,8 +97,9 @@ browser; do not use wildcard redirect URLs.
    This function is not granted to `anon` or `authenticated`; it is intended
    for trusted service-role/operator execution and writes the provisioning
    audit event.
+
 4. Sign in at the approved admin URL, enroll a TOTP authenticator, verify it,
-   and confirm the session reaches `aal2` before testing `/admin`.
+   and confirm the administrator can use `/admin` with the standard authenticated session.
 5. Remove the temporary password through the normal password-change flow and
    store recovery material in the organization's approved secret manager.
 
@@ -114,9 +115,9 @@ browser; do not use wildcard redirect URLs.
 5. Apply the three migrations in order using the approved Supabase workflow;
    do not use `db reset` or a local project against production.
 6. Verify hosted Auth URLs/settings, SMTP, signup policy, and administrator
-   MFA policy.
+   administrator role policy.
 7. Deploy Pages and verify public routes, auth redirects, customer isolation,
-   administrator MFA, status changes, audit visibility, and `/demo` isolation.
+   administrator access, status changes, audit visibility, and `/demo` isolation.
 8. Record deployment IDs, migration versions, test evidence, and operator
    approvals. Do not enable financial integrations.
 
@@ -127,17 +128,17 @@ deployment and invalidate any exposed build secrets. Do not roll back database
 migrations by deleting history. For a migration fault, stop the release, retain
 the snapshot, inspect the failing migration and issue a reviewed forward-fix
 migration or restore the snapshot under the database owner's incident plan.
-Re-test Auth redirects, RLS, admin MFA, audit logging, and `/demo` after any
+Re-test Auth redirects, RLS, administrator access, audit logging, and `/demo` after any
 rollback. Disable the affected hostname if unauthorized content is exposed.
 
 ## Operator approvals still required
 
 - Hosted Supabase project and production URLs/redirect allow-list.
-- Hosted Auth signup, email confirmation, SMTP, password, rate-limit, and TOTP
+- Hosted Auth signup, email confirmation, SMTP, password, and rate-limit
   settings.
 - Hosted migration execution and backup/restore plan.
 - Cloudflare Pages project, production branch, encrypted variables, hostname,
   and rollback authority.
-- Creation and MFA enrollment of the first administrator.
+- Creation and role provisioning of the first administrator.
 - Security/compliance approval before any future broker, payment, KYC, or
   real-money operation is enabled.

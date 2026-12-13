@@ -4,10 +4,9 @@ All frontend service interfaces live in `src/types/services.ts` and domain types
 
 ## 1. Authentication & Session (`AuthService`)
 
-- `POST /api/auth/login` — Customer sign-in (`SignInInput` → `Session` + MFA challenge).
+- `POST /api/auth/login` — Customer sign-in (`SignInInput` → `Session`).
 - `POST /api/auth/register` — Customer onboarding (email verification trigger).
-- `POST /api/auth/mfa/verify` — TOTP / backup recovery code verification.
-- `POST /api/admin/auth/login` & `POST /api/admin/auth/mfa` — Separate operator authentication.
+- `POST /api/admin/auth/login` — Separate operator authentication.
 - `POST /api/auth/logout` — Revoke server session.
 
 ## 2. Market Data (`MarketDataService`)

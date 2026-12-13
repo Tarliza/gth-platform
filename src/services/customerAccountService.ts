@@ -5,27 +5,51 @@ export async function readCustomerAccount(userId: string) {
   if (!client) throw new Error('Supabase is not configured')
   const [profile, status, preferences] = await Promise.all([
     client.from('customer_profiles').select('*').eq('user_id', userId).single(),
-    client.from('customer_account_status').select('*').eq('user_id', userId).single(),
+    client
+      .from('customer_account_status')
+      .select('*')
+      .eq('user_id', userId)
+      .single(),
     client.from('user_preferences').select('*').eq('user_id', userId).single(),
   ])
   if (profile.error) throw profile.error
   if (status.error) throw status.error
   if (preferences.error) throw preferences.error
-  return { profile: profile.data, status: status.data, preferences: preferences.data }
+  return {
+    profile: profile.data,
+    status: status.data,
+    preferences: preferences.data,
+  }
 }
 
-export async function updateCustomerProfile(userId: string, displayName: string) {
+export async function updateCustomerProfile(
+  userId: string,
+  displayName: string,
+) {
   const client = getSupabaseClient()
   if (!client) throw new Error('Supabase is not configured')
-  const { data, error } = await client.from('customer_profiles').update({ display_name: displayName.trim() }).eq('user_id', userId).select().single()
+  const { data, error } = await client
+    .from('customer_profiles')
+    .update({ display_name: displayName.trim() })
+    .eq('user_id', userId)
+    .select()
+    .single()
   if (error) throw error
   return data
 }
 
-export async function updateCustomerTheme(userId: string, theme: 'system' | 'light' | 'dark') {
+export async function updateCustomerTheme(
+  userId: string,
+  theme: 'system' | 'light' | 'dark',
+) {
   const client = getSupabaseClient()
   if (!client) throw new Error('Supabase is not configured')
-  const { data, error } = await client.from('user_preferences').update({ theme }).eq('user_id', userId).select().single()
+  const { data, error } = await client
+    .from('user_preferences')
+    .update({ theme })
+    .eq('user_id', userId)
+    .select()
+    .single()
   if (error) throw error
   return data
 }

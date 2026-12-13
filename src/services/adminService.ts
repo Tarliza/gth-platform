@@ -38,7 +38,9 @@ export async function setAccountStatus(userId: string, status: string) {
 }
 
 export async function listAuditEvents(limit = 50) {
-  const { data, error } = await client().rpc('admin_list_audit_events', { limit_count: limit })
+  const { data, error } = await client().rpc('admin_list_audit_events', {
+    limit_count: limit,
+  })
   if (error) throw error
   return data as AdminAuditEvent[]
 }

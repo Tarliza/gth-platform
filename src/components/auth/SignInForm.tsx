@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { readSupabaseConfiguration } from '../../config/supabase'
 import type { AccountMode, UserRole } from '../../types/domain'
 import { Button } from '../ui/Button'
@@ -17,6 +18,7 @@ export function SignInForm({
 }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [accountMode, setAccountMode] = useState<AccountMode>('demo')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -56,10 +58,20 @@ export function SignInForm({
       />
       <TextField
         label="Password"
-        type="password"
+        type={showPassword ? 'text' : 'password'}
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
+        endAdornment={
+          <button
+            type="button"
+            className="rounded p-1 text-text-muted hover:text-on-surface"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            onClick={() => setShowPassword((visible) => !visible)}
+          >
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        }
         hint={
           backendAuthEnabled
             ? 'Enter your account password.'
@@ -95,7 +107,7 @@ export function SignInForm({
       ) : null}
       {error ? <p className="text-sm text-negative">{error}</p> : null}
       <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? 'Checking…' : 'Continue'}
+        {pending ? 'Signing in…' : 'Login'}
       </Button>
     </form>
   )

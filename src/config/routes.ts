@@ -50,7 +50,7 @@ export const routes = {
 
 export const publicNav = [
   { label: 'Home', to: routes.home },
-  { label: 'Invest', to: routes.invest },
+  { label: 'Invest', to: `${routes.invest}#asset-classes` },
   { label: 'Markets', to: routes.markets },
   { label: 'How It Works', to: routes.howItWorks },
   { label: 'Learn', to: routes.learn },

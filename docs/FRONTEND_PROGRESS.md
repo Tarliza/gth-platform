@@ -36,7 +36,7 @@
   - Improved support ticket validation, including a visible error for whitespace-only subjects. Demo-only fictional support examples and Demo Management are hidden in Live mode; Live support history now states that the backend service is unavailable. KYC status now reports backend unavailability instead of claiming the customer has not submitted documents.
   - Replaced administrator “no records” claims and zero-connected counts with unavailable/not-connected states. Disabled report export, broker connection tests, and payment sandbox checks until their data sources/adapters exist; renamed setup actions as configuration previews.
   - **Data integrity**: verified Live customer pages do not render demo balances, holdings, quotes, ledger records, watchlist records, or support examples. Administrator screens display no fabricated customer, KYC, transaction, alert, support, audit, broker, or payment-provider records. Demo figures remain explicitly labeled as fictional/simulated.
-  - **Browser checks**: customer routes and administrator routes were measured at 360px, 390px, 768px, 1024px, and 1440px. Public homepage, investment discovery, and contact were checked at the same widths. Authentication, verification, recovery, MFA, Coming Soon, maintenance, access-denied, service-error, session, suspension, and not-found screens were checked at 360px and 1440px; login and registration were also measured at all five widths. No page-level horizontal overflow remained; tables use contained horizontal scrolling where needed.
+  - **Browser checks**: customer routes and administrator routes were measured at 360px, 390px, 768px, 1024px, and 1440px. Public homepage, investment discovery, and contact were checked at the same widths. Authentication, verification, recovery, Coming Soon, maintenance, access-denied, service-error, session, suspension, and not-found screens were checked at 360px and 1440px; login and registration were also measured at all five widths. No page-level horizontal overflow remained; tables use contained horizontal scrolling where needed.
   - **Interactions**: verified market search/categories, demo watchlist add/remove across routes, order preview and disabled-submit safeguard, disabled funding confirmation, support ticket validation/preview, Demo/Live separation, administrator tabs, and disabled financial export/connection-test actions. No real financial or identity service was called.
   - **Screenshots captured**: approved public homepage at 1440px, customer overview at 360px, and administrator overview at 1440px.
 
@@ -51,7 +51,7 @@
   - Added a responsive development-preview notice above all routed pages.
   - Removed registration form fields so the preview does not solicit names,
     email addresses, or passwords. Production sign-in remains unavailable.
-    Password recovery, verification, MFA, and recovery-code views also no
+    Password recovery and verification views also had no
     longer accept credentials or codes in the production preview.
   - Removed the client-configurable live-trading and API-base-URL flags. Live
     balances and all financial integrations remain unavailable regardless of

@@ -73,8 +73,8 @@ headers and `robots.txt` are crawler directives, **not access controls**.
   provider is configured or called.
 - Registration fields are not rendered. Production sign-in is unavailable;
   development authentication is disabled in production builds.
-- Password recovery/reset, email-verification, MFA, and recovery-code screens
-  do not render credential or code entry fields in the production preview.
+- Password recovery/reset and email-related screens do not render credential or
+  code entry fields in the production preview.
 - KYC document collection is not implemented. Do not request or upload real
   identity documents.
 - Live balances, market quotes, transactions, and operational records remain

@@ -2,7 +2,6 @@ import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
   Building2,
   Coins,
   Globe2,
@@ -14,7 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { SearchFilterBar } from '../components/ui/SearchFilterBar'
@@ -22,6 +21,7 @@ import { TextField } from '../components/ui/TextField'
 import { useToast } from '../components/ui/useToast'
 import { routes } from '../config/routes'
 import { learningModules } from '../mock/accounts'
+import { fictionalQuotes } from '../mock/markets'
 import type { AssetCategory } from '../types/domain'
 import { assetCategoryColors } from '../utils/assetColors'
 
@@ -378,7 +378,7 @@ export function HomePage() {
               return (
                 <Link
                   key={cat.name}
-                  to={`${routes.invest}?category=${encodeURIComponent(cat.name)}`}
+                  to={`${routes.markets}?category=${encodeURIComponent(cat.name)}`}
                   className="gth-section-enter gth-interactive-card group flex flex-col justify-between rounded-xl border border-white/5 bg-surface-low p-6 shadow-float hover:bg-surface-mid"
                   style={{
                     borderColor: `color-mix(in srgb, ${assetCategoryColors[cat.name]} 24%, transparent)`,
@@ -517,7 +517,7 @@ export function HomePage() {
 
             <div className="flex flex-col justify-between rounded-xl bg-surface-mid p-4 lg:col-span-4">
               <div className="space-y-2">
-                <Badge tone="positive">Digital Learning</Badge>
+                <Badge tone="warning">Coming Soon</Badge>
                 <h3 className="text-xl font-bold text-on-surface">
                   Structured Education Before Capital
                 </h3>
@@ -566,13 +566,13 @@ export function HomePage() {
               },
               {
                 num: '02',
-                title: 'Complete Verification & Learning',
-                body: 'Review investment education modules, risk disclosures, and KYC compliance requirements.',
+                title: 'Explore the Demo',
+                body: 'Review illustrative asset classes and practice with clearly labelled fictional fixtures.',
               },
               {
                 num: '03',
-                title: 'Monitor & Manage Portfolios',
-                body: 'Track holdings, watchlists, and order reviews across six asset classes once backend brokers connect.',
+                title: 'Connect Live Services Later',
+                body: 'Licensed market feeds, broker execution, funding, and live account records remain pending integration.',
               },
             ].map((step) => (
               <div
@@ -639,9 +639,16 @@ export function HomePage() {
 
           <div className="lg:col-span-5">
             <div className="relative flex h-72 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-surface-low via-panel to-surface-lowest p-6 shadow-float">
+              <img
+                src="/sandton-headquarters.svg"
+                alt="Illustrative Sandton headquarters image slot"
+                className="absolute inset-0 h-full w-full object-cover opacity-45"
+              />
               <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-primary/15 blur-2xl" />
-              <Badge tone="positive">GTH Headquarters</Badge>
-              <div className="flex items-center justify-between rounded-xl bg-surface-lowest/90 p-2 backdrop-blur-md">
+              <div className="relative z-10">
+                <Badge tone="positive">GTH Headquarters</Badge>
+              </div>
+              <div className="relative z-10 flex items-center justify-between rounded-xl bg-surface-lowest/90 p-2 backdrop-blur-md">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-container/20 text-primary">
                     <MapPin size={18} />
@@ -731,9 +738,9 @@ export function HomePage() {
                 }
                 pushToast({
                   tone: 'info',
-                  title: 'Preview only',
+                  title: 'Inquiry recorded locally',
                   message:
-                    'Inquiry submission is disabled until backend endpoints are connected.',
+                    'Thanks. This preview cleared the form locally; no message was sent.',
                 })
                 setContactEmail('')
                 setContactMessage('')
@@ -755,7 +762,7 @@ export function HomePage() {
                 required
               />
               <Button type="submit" className="w-full">
-                Preview Inquiry
+                Submit
               </Button>
             </form>
           </div>
@@ -766,8 +773,13 @@ export function HomePage() {
 }
 
 export function InvestPage() {
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const isMarkets = location.pathname === routes.markets
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<string>('All')
+  const [category, setCategory] = useState<string>(
+    () => searchParams.get('category') ?? 'All',
+  )
   const [timeframe, setTimeframe] =
     useState<(typeof chartTimeframes)[number]>('1W')
 
@@ -793,7 +805,9 @@ export function InvestPage() {
           <div className="inline-flex items-center gap-2 rounded-full bg-surface-high/80 px-3.5 py-1.5">
             <span className="h-2 w-2 rounded-full bg-primary-container" />
             <span className="label-micro font-semibold text-primary">
-              Multi-Asset Platform · Live Investing &amp; Optional Demo
+              {isMarkets
+                ? 'Market data & trends · fictional fixtures'
+                : 'Multi-Asset Platform · Live Investing & Optional Demo'}
             </span>
           </div>
           <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight text-on-surface md:text-5xl md:leading-[56px]">
@@ -803,9 +817,9 @@ export function InvestPage() {
             </span>
           </h1>
           <p className="mt-4 max-w-2xl text-base text-on-surface-variant md:text-lg">
-            Discover six core asset classes. Live market prices, broker
-            execution, and funding remain unavailable until licensed backend
-            integrations are connected.
+            {isMarkets
+              ? 'Review illustrative market data and trends while licensed provider feeds remain pending.'
+              : 'Discover six core asset classes. Live market prices, broker execution, and funding remain unavailable until licensed backend integrations are connected.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <Link to={routes.register}>
@@ -821,10 +835,12 @@ export function InvestPage() {
             <div className="flex flex-col justify-between rounded-xl bg-surface-low p-4 lg:col-span-5">
               <div>
                 <span className="label-micro text-on-surface-variant">
-                  Live Portfolio Status
+                  {isMarkets ? 'Market feed status' : 'Live Portfolio Status'}
                 </span>
                 <p className="mt-1 text-xl font-bold text-on-surface">
-                  Account verification required
+                  {isMarkets
+                    ? 'Provider connection pending'
+                    : 'Live account data unavailable'}
                 </p>
               </div>
               <div className="flex justify-center py-4">
@@ -945,48 +961,55 @@ export function InvestPage() {
           </div>
         </div>
       </section>
-
-      {/* Education, Risk & Broker Integration */}
-      <section className="w-full bg-gradient-to-br from-surface via-panel to-surface-lowest px-page py-10 md:px-page-desktop">
-        <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-3">
-          <div className="rounded-2xl bg-surface-low p-6">
-            <BookOpen size={22} className="text-primary" />
-            <h2 className="mt-3 text-lg font-bold text-on-surface">
-              Investment Education
-            </h2>
-            <p className="mt-2 text-sm text-on-surface-variant">
-              Learn asset fundamentals, order types, and diversification before
-              allocating capital.
-            </p>
-            <Link
-              to={routes.learn}
-              className="mt-4 inline-block text-xs font-semibold text-primary"
-            >
-              View Digital Learning →
-            </Link>
+      {isMarkets ? (
+        <section className="w-full bg-gradient-to-br from-surface via-panel to-surface-lowest px-page py-10 md:px-page-desktop">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="label-micro text-primary">Market data</p>
+                <h2 className="text-2xl font-bold text-on-surface">
+                  Illustrative market trends
+                </h2>
+              </div>
+              <Badge tone="warning">Licensed provider pending</Badge>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {fictionalQuotes.map((quote) => (
+                <div
+                  key={quote.symbol}
+                  className="rounded-2xl bg-surface-low p-5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-on-surface">
+                        {quote.symbol}
+                      </p>
+                      <p className="text-xs text-text-muted">{quote.name}</p>
+                    </div>
+                    <Badge tone="neutral">Demo fixture</Badge>
+                  </div>
+                  <p className="mt-5 text-xl font-bold text-on-surface">
+                    {quote.priceLabel}
+                  </p>
+                  <p
+                    className={
+                      quote.changePercent >= 0
+                        ? 'mt-1 text-sm text-positive'
+                        : 'mt-1 text-sm text-negative'
+                    }
+                  >
+                    {quote.changePercent >= 0 ? '+' : ''}
+                    {quote.changePercent.toFixed(2)}% illustrative change
+                  </p>
+                  <p className="mt-3 text-xs text-text-muted">
+                    No live quote is being displayed.
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="rounded-2xl bg-surface-low p-6">
-            <ShieldCheck size={22} className="text-warning" />
-            <h2 className="mt-3 text-lg font-bold text-on-surface">
-              Risk Information
-            </h2>
-            <p className="mt-2 text-sm text-on-surface-variant">
-              Capital is at risk when investing real funds. Demo simulations do
-              not reflect live slippage or execution guarantees.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-surface-low p-6">
-            <Layers size={22} className="text-secondary" />
-            <h2 className="mt-3 text-lg font-bold text-on-surface">
-              Broker Integration
-            </h2>
-            <p className="mt-2 text-sm text-on-surface-variant">
-              Broker execution and live market feeds await client-selected
-              licensed broker onboarding.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
     </div>
   )
 }
@@ -1007,9 +1030,10 @@ export function HowItWorksPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl bg-surface-low p-6">
           <p className="label-micro text-primary">01 · Account setup</p>
-          <h2 className="mt-2 text-lg font-bold">Register &amp; verify</h2>
+          <h2 className="mt-2 text-lg font-bold">Choose your starting point</h2>
           <p className="mt-2 text-sm text-on-surface-variant">
-            Complete email verification and KYC checks before live access.
+            Use the standard account flow when enabled, or enter the isolated
+            Demo workspace.
           </p>
         </div>
         <div className="rounded-2xl bg-surface-low p-6">
@@ -1021,11 +1045,11 @@ export function HowItWorksPage() {
           </p>
         </div>
         <div className="rounded-2xl bg-surface-low p-6">
-          <p className="label-micro text-primary">03 · Multi-asset access</p>
-          <h2 className="mt-2 text-lg font-bold">Review &amp; monitor</h2>
+          <p className="label-micro text-primary">03 · Live readiness</p>
+          <h2 className="mt-2 text-lg font-bold">Connect licensed services</h2>
           <p className="mt-2 text-sm text-on-surface-variant">
-            Track holdings, allocation, and order reviews once licensed broker
-            adapters are active.
+            Live feeds, broker execution, funding, and account records remain
+            unavailable until approved integrations are connected.
           </p>
         </div>
       </div>
@@ -1037,7 +1061,7 @@ export function LearnPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-page py-10 md:px-page-desktop">
       <div>
-        <p className="label-micro text-primary">Digital learning</p>
+        <Badge tone="warning">Coming Soon</Badge>
         <h1 className="mt-2 text-4xl font-bold text-on-surface">
           Investment Education Hub
         </h1>
@@ -1046,23 +1070,11 @@ export function LearnPage() {
           is not financial advice.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {learningModules.map((mod) => (
-          <div key={mod.id} className="rounded-2xl bg-surface-low p-6">
-            <div className="flex items-center justify-between">
-              <Badge>{mod.level}</Badge>
-              <span className="text-xs text-on-surface-variant">
-                {mod.duration}
-              </span>
-            </div>
-            <h2 className="mt-3 text-lg font-bold text-on-surface">
-              {mod.title}
-            </h2>
-            <p className="mt-2 text-sm text-on-surface-variant">
-              {mod.summary}
-            </p>
-          </div>
-        ))}
+      <div className="rounded-2xl bg-surface-low p-8">
+        <p className="text-sm text-on-surface-variant">
+          Learning materials are being prepared and are not currently presented
+          as complete financial guidance.
+        </p>
       </div>
     </div>
   )

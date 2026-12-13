@@ -21,7 +21,6 @@ import {
   demoPositions,
   demoTransactions,
   fictionalSupportTickets,
-  learningModules,
 } from '../../mock/accounts'
 import {
   fictionalCandleDisclosure,
@@ -29,7 +28,10 @@ import {
 } from '../../mock/marketCandles'
 import { marketDataService } from '../../services/marketDataService'
 import { tradingService } from '../../services/tradingService'
-import { readCustomerAccount, updateCustomerProfile } from '../../services/customerAccountService'
+import {
+  readCustomerAccount,
+  updateCustomerProfile,
+} from '../../services/customerAccountService'
 import type {
   AccountMode,
   MarketQuote,
@@ -655,10 +657,15 @@ export function CustomerSecurityPage() {
   useEffect(() => {
     if (!backendAccount || !session?.userId) return
     queueMicrotask(() => setLoadingAccount(true))
-    readCustomerAccount(session.userId).then((account) => {
-      setDisplayName(account.profile.display_name ?? '')
-      setAccountStatus(account.status.status)
-    }).catch(() => pushToast({ tone: 'warning', title: 'Account details unavailable' })).finally(() => setLoadingAccount(false))
+    readCustomerAccount(session.userId)
+      .then((account) => {
+        setDisplayName(account.profile.display_name ?? '')
+        setAccountStatus(account.status.status)
+      })
+      .catch(() =>
+        pushToast({ tone: 'warning', title: 'Account details unavailable' }),
+      )
+      .finally(() => setLoadingAccount(false))
   }, [backendAccount, session?.userId, pushToast])
 
   return (
@@ -714,8 +721,17 @@ export function CustomerSecurityPage() {
 
       {tab === 'profile' ? (
         <Card className="flex max-w-xl flex-col gap-4">
-          <TextField label="Display name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} disabled={loadingAccount} />
-          {accountStatus ? <Badge tone={accountStatus === 'active' ? 'positive' : 'warning'}>Account: {accountStatus}</Badge> : null}
+          <TextField
+            label="Display name"
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            disabled={loadingAccount}
+          />
+          {accountStatus ? (
+            <Badge tone={accountStatus === 'active' ? 'positive' : 'warning'}>
+              Account: {accountStatus}
+            </Badge>
+          ) : null}
           <SelectField
             label="Preferred display currency"
             value={currency}
@@ -725,11 +741,40 @@ export function CustomerSecurityPage() {
               { value: 'USD', label: 'US Dollar (USD)' },
             ]}
           />
-          <Button className="w-fit" disabled={savingProfile || !displayName.trim()} onClick={async () => {
-            if (!backendAccount || !session?.userId) { pushToast({ tone: 'info', title: 'Preference noted locally', message: `Display currency set to ${currency} for this preview.` }); return }
-            setSavingProfile(true)
-            try { await updateCustomerProfile(session.userId, displayName); pushToast({ tone: 'success', title: 'Profile saved', message: `Display currency remains ${currency}.` }) } catch (cause) { pushToast({ tone: 'warning', title: 'Unable to save profile', message: cause instanceof Error ? cause.message : 'Please try again.' }) } finally { setSavingProfile(false) }
-          }}>
+          <Button
+            className="w-fit"
+            disabled={savingProfile || !displayName.trim()}
+            onClick={async () => {
+              if (!backendAccount || !session?.userId) {
+                pushToast({
+                  tone: 'info',
+                  title: 'Preference noted locally',
+                  message: `Display currency set to ${currency} for this preview.`,
+                })
+                return
+              }
+              setSavingProfile(true)
+              try {
+                await updateCustomerProfile(session.userId, displayName)
+                pushToast({
+                  tone: 'success',
+                  title: 'Profile saved',
+                  message: `Display currency remains ${currency}.`,
+                })
+              } catch (cause) {
+                pushToast({
+                  tone: 'warning',
+                  title: 'Unable to save profile',
+                  message:
+                    cause instanceof Error
+                      ? cause.message
+                      : 'Please try again.',
+                })
+              } finally {
+                setSavingProfile(false)
+              }
+            }}
+          >
             Save Preferences
           </Button>
         </Card>
@@ -982,14 +1027,13 @@ export function CustomerSupportPage() {
       ) : null}
 
       {activeTab === 'learning' ? (
-        <div className="grid gap-4 md:grid-cols-3">
-          {learningModules.map((mod) => (
-            <Card key={mod.id}>
-              <Badge>{mod.level}</Badge>
-              <h2 className="mt-3 text-base font-semibold">{mod.title}</h2>
-              <p className="mt-2 text-sm text-text-muted">{mod.summary}</p>
-            </Card>
-          ))}
+        <div className="rounded-2xl bg-surface-low p-8">
+          <Badge tone="warning">Coming Soon</Badge>
+          <h2 className="mt-3 text-lg font-semibold">Digital Learning</h2>
+          <p className="mt-2 text-sm text-text-muted">
+            Learning materials are being prepared and are not currently
+            available in the Demo workspace.
+          </p>
         </div>
       ) : null}
 

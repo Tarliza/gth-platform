@@ -7,7 +7,7 @@
 ## Architecture Overview
 
 - **Public Website** (`src/pages/PublicPages.tsx`): Unified homepage (`/`), multi-asset investment discovery (`/invest`, `/markets`), plus `/how-it-works`, `/learn`, `/about`, `/contact`.
-- **Authentication & System** (`src/pages/authPages.tsx`, `src/pages/systemPages.tsx`): Customer login, registration, email verification, password reset/recovery, 2FA & backup codes, separate administrator login & MFA, plus Coming Soon (`/coming-soon`), session expired, suspended, access denied, maintenance, 500, and 404 views.
+- **Authentication & System** (`src/pages/authPages.tsx`, `src/pages/systemPages.tsx`): Customer login, registration, password reset/recovery, separate administrator login, plus Coming Soon (`/coming-soon`), session expired, suspended, access denied, maintenance, 500, and 404 views.
 - **Customer Workspace** (`src/pages/customer/`): Account overview, Markets discovery, Trade order review, Portfolio & allocation, Deposits & withdrawals, transaction/order history, Watchlist, KYC/Profile/Security, Support/Learning/Demo management. Demo history fixtures are fictional and isolated; Live data is unavailable until backend integrations exist.
 - **Administrator Workspace** (`src/pages/admin/`): Operations overview, read-only Customer directory, KYC/compliance, Financial operations, read-only trading activity and reporting, Content/category/learning, Support, Security/RBAC/audit, Broker and Payment configuration previews, Integration status. Operational records are unavailable; financial exports, broker tests, and payment tests are disabled.
 - **Route count**: 43 explicit paths plus one wildcard not-found route (44 route entries total); see `docs/ROUTE_INVENTORY.md`.
@@ -21,11 +21,11 @@
 
 ## Authentication & Security Safeguards
 
-- `authService` (`src/services/authService.ts`) uses `canUseDevAuth()` (`!import.meta.env.PROD`). Production builds fail closed (`readSession()` returns `null`; `signIn()` throws).
+- `authService` (`src/services/authService.ts`) is development-only and fails closed in production. `backendAuthService` provides the standard Supabase email/password path when valid public project configuration is supplied.
 - `tradingService` (`src/services/tradingService.ts`) hard-disables `previewOrder` and `submitOrder`.
 - Frontend `RequireRole` (`src/routes/guards.tsx`) is a UI navigation guard only; server-side RBAC and RLS are required for production.
 - Administrators have no arbitrary balance, profit, return, or transaction manipulation controls.
-- Email verification, password reset/recovery, MFA, registration, KYC, support, notification preferences, and administrator role actions are UI previews only; no real messages, identity files, or credentials are transmitted.
+- Password reset/recovery, registration, KYC, support, notification preferences, and administrator role actions remain preview or pending integrations. Supabase Auth credentials are sent only to the configured Supabase project; no financial requests or identity files are transmitted.
 
 ## Responsive & Functional Verification
 

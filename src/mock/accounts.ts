@@ -289,15 +289,6 @@ export const fictionalSupportTickets: SupportTicket[] = [
     customerEmail: 'demo.investor@example.com',
     fictional: true,
   },
-  {
-    id: 'TKT-1051',
-    subject: 'KYC Verification Requirements Overview',
-    category: 'Compliance',
-    status: 'In review',
-    updatedAt: '2026-12-01',
-    customerEmail: 'demo.investor@example.com',
-    fictional: true,
-  },
 ]
 
 export const learningModules: LearningModule[] = [

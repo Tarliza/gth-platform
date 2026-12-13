@@ -4,7 +4,7 @@ Real-money multi-asset investment and trading platform frontend with a strictly 
 
 > **Safety Notice**: Live order execution, deposits, withdrawals, broker APIs, payment gateways, and identity-document collection are disabled in this frontend build. Production builds fail closed for development authentication.
 
-This repository contains the frontend and a local Supabase backend foundation. The app still uses fictional data and development-only auth. Service routes listed in [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) are proposals. Demo data is fictional and must never be presented as live account or market information.
+This repository contains the frontend and a local Supabase backend foundation. The app uses fictional data for Demo and market previews, while standard Supabase email/password authentication is available when a valid project configuration is supplied. Service routes listed in [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) are proposals. Demo data is fictional and must never be presented as live account or market information.
 
 The route inventory contains 43 explicit paths plus a wildcard not-found route. Responsive browser results, known limitations, and the backend handover are recorded in [docs/FRONTEND_PROGRESS.md](docs/FRONTEND_PROGRESS.md), [docs/FRONTEND_HANDOVER.md](docs/FRONTEND_HANDOVER.md), and [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 

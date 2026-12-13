@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Logo } from '../components/ui/Logo'
 import { routes } from '../config/routes'
@@ -44,13 +43,6 @@ export function AuthLayout() {
           className={`glass-panel w-full ${formWidth} border border-white/10 bg-surface-low/95 p-6 shadow-float`}
         >
           <Outlet />
-        </div>
-        <div className="mt-4 flex items-center gap-2 text-xs text-on-surface-variant">
-          <ShieldCheck size={14} className="text-primary" />
-          <span>
-            Production authentication awaits verified backend identity
-            integration.
-          </span>
         </div>
       </main>
 

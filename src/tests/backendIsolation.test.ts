@@ -58,6 +58,17 @@ it('keeps the public demo accessible without auth, storage or backend requests',
   expect(setItem).not.toHaveBeenCalled()
 }, 10_000)
 
+it.each([routes.login, routes.admin.login])(
+  'renders the standard login route %s without a silent no-op',
+  async (path) => {
+    const rendered = await renderRoute(path)
+    expect(rendered).toContain(
+      path === routes.login ? 'Account type' : 'Administrator sign-in',
+    )
+    expect(rendered).toContain('Login')
+  },
+)
+
 it.each([routes.customer.root, routes.admin.root])(
   'blocks protected production route %s even with a fictional session',
   async (path) => {
@@ -72,10 +83,10 @@ it.each([routes.customer.root, routes.admin.root])(
     )
     vi.stubGlobal('sessionStorage', { getItem })
 
-    // Navigate renders no protected markup during server-side rendering.
-    expect(await renderRoute(path)).toMatch(
-      /^<!--\$--><!--\/\$--><div[^>]+aria-live="polite"><\/div>$/,
-    )
+    // Protected routes wait for backend session restoration before redirecting.
+    const rendered = await renderRoute(path)
+    expect(rendered).toContain('Restoring session')
+    expect(rendered).not.toContain('Administrator Overview')
     expect(authService.readSession()).toBeNull()
     expect(getItem).not.toHaveBeenCalled()
   },

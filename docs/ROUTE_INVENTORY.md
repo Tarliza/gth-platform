@@ -19,21 +19,21 @@ Defined in `src/config/routes.ts` and wired in `src/routes/AppRoutes.tsx`.
 
 ## Authentication & System Routes
 
-| Path                 | Layout         | Component                                                             |
-| :------------------- | :------------- | :-------------------------------------------------------------------- |
-| `/login`             | `AuthLayout`   | `LoginPage` (fictional dev session only; disabled in production)      |
-| `/register`          | `AuthLayout`   | `RegisterPage` (preview; no account is created)                       |
-| `/verify-email`      | `AuthLayout`   | `VerifyEmailPage` (preview; no email is sent)                         |
-| `/forgot-password`   | `AuthLayout`   | `ForgotPasswordPage` (preview; no email is sent)                      |
-| `/reset-password`    | `AuthLayout`   | `ResetPasswordPage` (preview; no password is changed)                 |
-| `/recover`           | `AuthLayout`   | `RecoverPage` (preview; no recovery request is sent)                  |
-| `/admin/login`       | `AuthLayout`   | `AdminLoginPage` (fictional dev session only; disabled in production) |
-| `/session-expired`   | `PublicLayout` | `SessionExpiredPage`                                                  |
-| `/account-suspended` | `PublicLayout` | `AccountSuspendedPage`                                                |
-| `/access-denied`     | `PublicLayout` | `AccessDeniedPage`                                                    |
-| `/maintenance`       | `PublicLayout` | `MaintenancePage`                                                     |
-| `/unavailable`       | `PublicLayout` | `UnavailablePage` (500)                                               |
-| `*`                  | `PublicLayout` | `NotFoundPage` (404)                                                  |
+| Path                 | Layout         | Component                                                          |
+| :------------------- | :------------- | :----------------------------------------------------------------- |
+| `/login`             | `AuthLayout`   | `LoginPage` (Supabase Auth when configured; dev session otherwise) |
+| `/register`          | `AuthLayout`   | `RegisterPage` (Supabase Auth when configured)                     |
+| `/verify-email`      | `AuthLayout`   | `VerifyEmailPage` (preview; no email is sent)                      |
+| `/forgot-password`   | `AuthLayout`   | `ForgotPasswordPage` (preview; no email is sent)                   |
+| `/reset-password`    | `AuthLayout`   | `ResetPasswordPage` (preview; no password is changed)              |
+| `/recover`           | `AuthLayout`   | `RecoverPage` (preview; no recovery request is sent)               |
+| `/admin/login`       | `AuthLayout`   | `AdminLoginPage` (provisioned administrator Supabase Auth)         |
+| `/session-expired`   | `PublicLayout` | `SessionExpiredPage`                                               |
+| `/account-suspended` | `PublicLayout` | `AccountSuspendedPage`                                             |
+| `/access-denied`     | `PublicLayout` | `AccessDeniedPage`                                                 |
+| `/maintenance`       | `PublicLayout` | `MaintenancePage`                                                  |
+| `/unavailable`       | `PublicLayout` | `UnavailablePage` (500)                                            |
+| `*`                  | `PublicLayout` | `NotFoundPage` (404)                                               |
 
 ## Customer Workspace (`RequireRole role="customer"` + `CustomerLayout`)
 
