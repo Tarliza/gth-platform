@@ -44,12 +44,5 @@ export function RequireRole({ role }: { role: UserRole }) {
     const target = role === 'administrator' ? routes.admin.login : routes.login
     return <Navigate to={target} replace state={{ from: location.pathname }} />
   }
-  if (
-    role === 'administrator' &&
-    session.fictional === false &&
-    session.assuranceLevel !== 'aal2'
-  ) {
-    return <Navigate to={routes.admin.mfa} replace state={{ from: location.pathname }} />
-  }
   return <Outlet />
 }

@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { readSupabaseConfiguration } from '../../config/supabase'
 import type { AccountMode, UserRole } from '../../types/domain'
 import { Button } from '../ui/Button'
 import { TextField } from '../ui/TextField'
@@ -19,6 +20,7 @@ export function SignInForm({
   const [accountMode, setAccountMode] = useState<AccountMode>('demo')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -40,12 +42,16 @@ export function SignInForm({
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
       <TextField
-        label="Fictional email"
+        label={backendAuthEnabled ? 'Email' : 'Fictional email'}
         type="email"
         autoComplete="username"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        hint="Do not enter a real customer email during foundation testing."
+        hint={
+          backendAuthEnabled
+            ? 'Use the email address associated with your account.'
+            : 'Do not enter a real customer email during foundation testing.'
+        }
         required
       />
       <TextField
@@ -54,7 +60,11 @@ export function SignInForm({
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        hint="Checked only for length. It is not stored or sent to a server."
+        hint={
+          backendAuthEnabled
+            ? 'Enter your account password.'
+            : 'Checked only for length. It is not stored or sent to a server.'
+        }
         required
         minLength={8}
       />
