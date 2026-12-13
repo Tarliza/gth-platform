@@ -4,7 +4,7 @@ Real-money multi-asset investment and trading platform frontend with a strictly 
 
 > **Safety Notice**: Live order execution, deposits, withdrawals, broker APIs, payment gateways, and identity-document collection are disabled in this frontend build. Production builds fail closed for development authentication.
 
-This repository currently contains a frontend foundation only. Service routes listed in [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) are proposals; no backend endpoints are implemented or called. Demo data is fictional and must never be presented as live account or market information.
+This repository contains the frontend and a local Supabase backend foundation. The app still uses fictional data and development-only auth. Service routes listed in [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) are proposals. Demo data is fictional and must never be presented as live account or market information.
 
 The route inventory contains 43 explicit paths plus a wildcard not-found route. Responsive browser results, known limitations, and the backend handover are recorded in [docs/FRONTEND_PROGRESS.md](docs/FRONTEND_PROGRESS.md), [docs/FRONTEND_HANDOVER.md](docs/FRONTEND_HANDOVER.md), and [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
@@ -18,9 +18,11 @@ npm run dev
 Local development server: `http://localhost:5173`
 
 No environment variables are required for a preview deployment. For local UI
-development only, `.env.example` contains optional non-secret values:
+development, `.env.example` lists optional public configuration:
 
 - `VITE_COMING_SOON=false` (set `true` to route public marketing pages to `/coming-soon`)
+
+For backend development, configure the Supabase project URL and publishable key in ignored `.env.local`. Run `npm run check:supabase` to verify connectivity. The Supabase SDK requires Node 22 or newer.
 
 Vite environment values are embedded in public client assets and must never be
 used for secrets or access control. Financial integrations have no configurable
@@ -37,6 +39,8 @@ npm run build
 ```
 
 ## Documentation
+
+- [docs/BACKEND_PROGRESS.md](docs/BACKEND_PROGRESS.md)
 
 - [docs/FRONTEND_PROGRESS.md](docs/FRONTEND_PROGRESS.md)
 - [docs/FRONTEND_HANDOVER.md](docs/FRONTEND_HANDOVER.md)

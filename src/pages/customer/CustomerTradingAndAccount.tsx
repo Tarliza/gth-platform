@@ -29,6 +29,7 @@ import {
 } from '../../mock/marketCandles'
 import { marketDataService } from '../../services/marketDataService'
 import { tradingService } from '../../services/tradingService'
+import { readCustomerAccount, updateCustomerProfile } from '../../services/customerAccountService'
 import type {
   AccountMode,
   MarketQuote,
@@ -646,6 +647,20 @@ export function CustomerSecurityPage() {
   const [emailAlerts, setEmailAlerts] = useState(true)
   const [securityAlerts, setSecurityAlerts] = useState(true)
   const [mfaEnabled, setMfaEnabled] = useState(false)
+  const [displayName, setDisplayName] = useState(session?.displayName ?? '')
+  const [accountStatus, setAccountStatus] = useState('')
+  const [loadingAccount, setLoadingAccount] = useState(false)
+  const [savingProfile, setSavingProfile] = useState(false)
+  const backendAccount = session?.fictional === false && Boolean(session.userId)
+
+  useEffect(() => {
+    if (!backendAccount || !session?.userId) return
+    queueMicrotask(() => setLoadingAccount(true))
+    readCustomerAccount(session.userId).then((account) => {
+      setDisplayName(account.profile.display_name ?? '')
+      setAccountStatus(account.status.status)
+    }).catch(() => pushToast({ tone: 'warning', title: 'Account details unavailable' })).finally(() => setLoadingAccount(false))
+  }, [backendAccount, session?.userId, pushToast])
 
   return (
     <div className="flex flex-col gap-6">
@@ -700,11 +715,8 @@ export function CustomerSecurityPage() {
 
       {tab === 'profile' ? (
         <Card className="flex max-w-xl flex-col gap-4">
-          <TextField
-            label="Account email (dev session)"
-            value={session?.displayName ?? ''}
-            readOnly
-          />
+          <TextField label="Display name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} disabled={loadingAccount} />
+          {accountStatus ? <Badge tone={accountStatus === 'active' ? 'positive' : 'warning'}>Account: {accountStatus}</Badge> : null}
           <SelectField
             label="Preferred display currency"
             value={currency}
@@ -714,16 +726,11 @@ export function CustomerSecurityPage() {
               { value: 'USD', label: 'US Dollar (USD)' },
             ]}
           />
-          <Button
-            className="w-fit"
-            onClick={() =>
-              pushToast({
-                tone: 'success',
-                title: 'Preference noted locally',
-                message: `Display currency set to ${currency} for this preview.`,
-              })
-            }
-          >
+          <Button className="w-fit" disabled={savingProfile || !displayName.trim()} onClick={async () => {
+            if (!backendAccount || !session?.userId) { pushToast({ tone: 'info', title: 'Preference noted locally', message: `Display currency set to ${currency} for this preview.` }); return }
+            setSavingProfile(true)
+            try { await updateCustomerProfile(session.userId, displayName); pushToast({ tone: 'success', title: 'Profile saved', message: `Display currency remains ${currency}.` }) } catch (cause) { pushToast({ tone: 'warning', title: 'Unable to save profile', message: cause instanceof Error ? cause.message : 'Please try again.' }) } finally { setSavingProfile(false) }
+          }}>
             Save Preferences
           </Button>
         </Card>

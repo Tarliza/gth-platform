@@ -1,35 +1,65 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { authService } from '../services/authService'
+import { backendAuthService } from '../services/backendAuthService'
+import { readSupabaseConfiguration } from '../config/supabase'
 import type { SignInInput } from '../types/domain'
-
-const listeners = new Set<() => void>()
-
-function emit() {
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+import type { BackendSession } from '../types/backendAuth'
 
 export function useSession() {
-  const session = useSyncExternalStore(
-    subscribe,
-    () => authService.readSession(),
-    () => null,
+  const location = useLocation()
+  const backendEnabled = readSupabaseConfiguration().status === 'configured' && !location.pathname.startsWith('/demo')
+  const [session, setSession] = useState<ReturnType<typeof authService.readSession> | BackendSession | null>(() =>
+    backendEnabled ? null : authService.readSession(),
   )
 
+  useEffect(() => {
+    let active = true
+    if (!backendEnabled) {
+      queueMicrotask(() => {
+        if (active) setSession(authService.readSession())
+      })
+      return () => {
+        active = false
+      }
+    }
+    void backendAuthService.readSession().then((next) => {
+      if (active) setSession(next)
+    }).catch(() => {
+      if (active) setSession(null)
+    })
+    return () => {
+      active = false
+    }
+  }, [backendEnabled, location.pathname])
+
   const signIn = useCallback(async (input: SignInInput) => {
+    if (backendEnabled) {
+      const next = await backendAuthService.signIn(input)
+      setSession(next)
+      return next
+    }
     const next = await authService.signIn(input)
-    emit()
+    setSession(next)
     return next
-  }, [])
+  }, [backendEnabled])
+
+  const signInAdministrator = useCallback(async (input: SignInInput) => {
+    if (!backendEnabled) {
+      const next = await authService.signIn(input)
+      setSession(next)
+      return next
+    }
+    const next = await backendAuthService.signInAdministrator(input)
+    setSession(next)
+    return next
+  }, [backendEnabled])
 
   const signOut = useCallback(async () => {
-    await authService.signOut()
-    emit()
-  }, [])
+    if (backendEnabled) await backendAuthService.signOut()
+    else await authService.signOut()
+    setSession(null)
+  }, [backendEnabled])
 
-  return { session, signIn, signOut }
+  return { session, signIn, signInAdministrator, signOut }
 }

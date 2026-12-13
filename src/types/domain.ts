@@ -16,7 +16,9 @@ export interface DevSession {
   role: UserRole
   accountMode: AccountMode
   displayName: string
-  fictional: true
+  fictional: boolean
+  userId?: string
+  assuranceLevel?: 'aal1' | 'aal2'
 }
 
 export interface SignInInput {
