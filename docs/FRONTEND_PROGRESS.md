@@ -9,7 +9,7 @@
 - **GTH-010A / GTH-010B**: Initial audit, TypeScript/Prettier cleanup, and safety baseline.
 - **GTH-011 MASTER**: Full route architecture, reusable UI library, auth/system views, and handover docs.
 - **GTH-012 (Design Fidelity & Data Integrity Correction)**:
-  - Rebuilt `PublicLayout`, `PublicHeader`, `PublicFooter`, `HomePage`, and `InvestPage` to match `gth_unified_homepage_desktop` and `gth_public_investment_page_desktop` (full-bleed alternating Obsidian Liquidity surfaces, Hero Terminal HUD with glowing SVG trajectory, 6 asset class cards, 3-step onboarding, Sandton desk card, inquiry form, risk disclosure).
+  - Rebuilt `PublicLayout`, `PublicHeader`, `PublicFooter`, `HomePage`, and `InvestPage` to match `gth_unified_homepage_desktop` and `gth_public_investment_page_desktop` (full-bleed alternating Obsidian Liquidity surfaces, Hero Terminal HUD with glowing SVG trajectory, 6 asset class cards, 3-step onboarding, Sandton desk card, enquiry form, risk disclosure).
   - Rebuilt `AuthLayout` to match `gth_customer_login` (radial emerald glow, top access pill, clean glass card, footer disclosure).
   - Rebuilt `CustomerLayout` and `AdminLayout` sidebars and status bars to match `gth_customer_dashboard_overview` and `gth_administrator_overview`.
   - **Removed inappropriate dummy data**:
@@ -19,7 +19,7 @@
 - **GTH-013A (Critical Responsive Layout Repair)**:
   - **Confirmed root cause**: Tailwind v4 `--spacing-xs` through `--spacing-xl` tokens collided with width utility names. The generated `.max-w-md` and `.max-w-xl` rules referenced `--spacing-md` and `--spacing-xl`, producing maximum widths of 16px and 40px respectively. This collapsed auth panels and constrained public copy despite full-width parent layouts. Removed the conflicting named spacing tokens and migrated their spacing utilities to numerically equivalent Tailwind spacing classes.
   - Set the auth panel to `w-full` with a 440px login cap and a 560px registration cap. Text fields and primary form actions now fill their available form width. Existing page padding is 16px on mobile and 40px on desktop; public content remains capped at 1280px.
-  - Reduced homepage congestion: removed the top status strip, redundant preview/status chips and grids, extra hero metrics, and competing hero/section actions; retained an explicit notice that the visual is illustrative and live data/execution are not connected. Increased section and category-card spacing and reduced the inquiry form to email and message.
+  - Reduced homepage congestion: removed the top status strip, redundant preview/status chips and grids, extra hero metrics, and competing hero/section actions; retained an explicit notice that the visual is illustrative and live data/execution are not connected. Increased section and category-card spacing and reduced the enquiry form to email and message.
   - Fixed ESLint warnings by moving `useToast` out of the component-export module and using a stable empty quotes array for the markets memo dependency. No lint rules were suppressed.
   - **Browser measurements (CSS pixels; page/document content width can be 15px narrower than the 360px/768px outer viewport when a vertical scrollbar is present):**
     - Before: homepage `max-w-xl` copy was 40px at all three widths; public container measured 345px / 753px / 1280px at 360px / 768px / 1440px.

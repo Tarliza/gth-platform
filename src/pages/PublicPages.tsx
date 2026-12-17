@@ -715,7 +715,7 @@ export function HomePage() {
 
           <div className="rounded-2xl bg-surface-low p-6 lg:col-span-7">
             <h3 className="text-xl font-bold text-on-surface">
-              Send an Inquiry
+              Send an Enquiry
             </h3>
             <p className="mt-1 text-xs text-text-muted">
               Frontend preview: validates locally and does not transmit
@@ -731,14 +731,14 @@ export function HomePage() {
                 ) {
                   pushToast({
                     tone: 'warning',
-                    title: 'Check inquiry fields',
+                    title: 'Check enquiry fields',
                     message: 'Enter a valid email and short message.',
                   })
                   return
                 }
                 pushToast({
                   tone: 'info',
-                  title: 'Inquiry recorded locally',
+                  title: 'Enquiry recorded locally',
                   message:
                     'Thanks. This preview cleared the form locally; no message was sent.',
                 })
