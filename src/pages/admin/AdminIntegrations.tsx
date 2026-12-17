@@ -57,11 +57,6 @@ export function AdminBrokersPage() {
       <EmptyState
         title="Broker integration pending"
         description="Client-approved licensed broker details and API credentials will be configured here during the broker integration phase. No broker is selected on the client's behalf."
-        action={
-          <Button variant="secondary" onClick={() => setConfigOpen(true)}>
-            Preview broker configuration form
-          </Button>
-        }
       />
 
       <Dialog
@@ -166,11 +161,6 @@ export function AdminPaymentsPage() {
       <EmptyState
         title="Payment services unavailable"
         description="Payment gateway registration, webhook verification, and deposit/withdrawal settlement await backend and provider onboarding."
-        action={
-          <Button variant="secondary" onClick={() => setConfigOpen(true)}>
-            Preview gateway configuration form
-          </Button>
-        }
       />
 
       <Dialog

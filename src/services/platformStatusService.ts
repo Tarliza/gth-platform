@@ -18,11 +18,6 @@ export const platformStatusService: PlatformStatusService = {
         configured: false,
         note: 'Not configured. Deposits and withdrawals are disabled.',
       },
-      {
-        name: 'Identity document collection',
-        configured: false,
-        note: 'Not implemented. This frontend does not accept identity files.',
-      },
     ]
   },
 }

@@ -16,12 +16,29 @@ export type Database = {
   public: {
     Tables: {
       customer_profiles: {
-        Row: Timestamps & { user_id: string; display_name: string | null }
+        Row: Timestamps & {
+          user_id: string
+          display_name: string | null
+          full_name: string | null
+          id_number: string | null
+          country: string | null
+          cellphone_number: string | null
+        }
         Insert: Partial<Timestamps> & {
           user_id: string
           display_name?: string | null
+          full_name?: string | null
+          id_number?: string | null
+          country?: string | null
+          cellphone_number?: string | null
         }
-        Update: { display_name?: string | null }
+        Update: {
+          display_name?: string | null
+          full_name?: string
+          id_number?: string
+          country?: string
+          cellphone_number?: string
+        }
         Relationships: []
       }
       customer_account_status: {
@@ -69,7 +86,13 @@ export type Database = {
         Returns: string | null
       }
       provision_my_account: {
-        Args: { display_name?: string | null }
+        Args: {
+          display_name?: string | null
+          full_name?: string | null
+          id_number?: string | null
+          country?: string | null
+          cellphone_number?: string | null
+        }
         Returns: undefined
       }
       is_current_user_administrator: {

@@ -36,7 +36,6 @@ export const routes = {
     login: '/admin/login',
     root: '/admin',
     customers: '/admin/customers',
-    kyc: '/admin/kyc',
     finance: '/admin/finance',
     tradingActivity: '/admin/trading-activity',
     brokers: '/admin/brokers',
@@ -119,7 +118,6 @@ export const adminNav: NavItem[] = [
     description: 'Operations summary',
   },
   { label: 'Customers', to: routes.admin.customers, description: 'Directory' },
-  { label: 'KYC', to: routes.admin.kyc, description: 'Compliance queue' },
   { label: 'Finance', to: routes.admin.finance, description: 'Reports' },
   {
     label: 'Trading Activity',
@@ -135,11 +133,6 @@ export const adminNav: NavItem[] = [
     label: 'Payments',
     to: routes.admin.payments,
     description: 'Gateway status',
-  },
-  {
-    label: 'Security',
-    to: routes.admin.security,
-    description: 'Roles and access',
   },
   { label: 'Content', to: routes.admin.content, description: 'Website copy' },
   { label: 'Support', to: routes.admin.support, description: 'Tickets' },

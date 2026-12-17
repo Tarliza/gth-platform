@@ -644,7 +644,7 @@ export function TransfersPage() {
 export function CustomerSecurityPage() {
   const { session } = useSession()
   const { pushToast } = useToast()
-  const [tab, setTab] = useState('kyc')
+  const [tab, setTab] = useState('profile')
   const [currency, setCurrency] = useState('ZAR')
   const [emailAlerts, setEmailAlerts] = useState(true)
   const [securityAlerts, setSecurityAlerts] = useState(true)
@@ -673,13 +673,12 @@ export function CustomerSecurityPage() {
       <div>
         <p className="label-micro text-primary">Identity &amp; preferences</p>
         <h1 className="mt-1 text-3xl font-semibold text-text-primary">
-          KYC, Profile &amp; Security
+          Profile &amp; Security
         </h1>
       </div>
 
       <Tabs
         tabs={[
-          { id: 'kyc', label: 'KYC Verification' },
           { id: 'profile', label: 'Profile & Currency' },
           { id: 'notifications', label: 'Notifications' },
           { id: 'security', label: 'Security & Sessions' },
@@ -688,36 +687,6 @@ export function CustomerSecurityPage() {
         onChange={setTab}
         label="Security sections"
       />
-
-      {tab === 'kyc' ? (
-        <Card className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              KYC Verification Interface
-            </h2>
-            <Badge tone="warning">Backend unavailable</Badge>
-          </div>
-          <p className="text-sm text-text-muted">
-            Identity document collection is disabled in this frontend build. Do
-            not upload real ID documents or personal records here. Verification
-            status cannot be checked until a backend KYC service is connected.
-          </p>
-          <Button
-            variant="secondary"
-            className="w-fit"
-            onClick={() =>
-              pushToast({
-                tone: 'info',
-                title: 'KYC upload disabled',
-                message:
-                  'Document submission awaits encrypted backend storage.',
-              })
-            }
-          >
-            Preview Verification Step
-          </Button>
-        </Card>
-      ) : null}
 
       {tab === 'profile' ? (
         <Card className="flex max-w-xl flex-col gap-4">

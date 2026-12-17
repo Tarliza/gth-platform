@@ -119,7 +119,7 @@ export function CustomerOverviewPage() {
           {!simulation && (
             <Link to={paths.security}>
               <Button variant="secondary">
-                <ShieldCheck size={16} /> KYC &amp; Security
+                <ShieldCheck size={16} /> Profile &amp; Security
               </Button>
             </Link>
           )}

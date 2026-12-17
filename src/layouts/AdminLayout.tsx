@@ -12,11 +12,11 @@ import {
   Users,
 } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
-import { OperatorNotice } from '../components/admin/OperatorNotice'
 import { Logo } from '../components/ui/Logo'
 import { SideNav } from '../components/ui/SideNav'
 import { adminNav, routes } from '../config/routes'
 import { useSession } from '../hooks/useSession'
+import { readSupabaseConfiguration } from '../config/supabase'
 
 const adminIcons = [
   LayoutDashboard,
@@ -34,6 +34,7 @@ const adminIcons = [
 
 export function AdminLayout() {
   const { session, signOut } = useSession()
+  const backendConfigured = readSupabaseConfiguration().status === 'configured'
 
   const navWithIcons = adminNav.map((item, idx) => ({
     ...item,
@@ -65,10 +66,14 @@ export function AdminLayout() {
         <div className="mt-6 hidden rounded-xl border border-white/8 bg-surface-low p-2 text-xs lg:block">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-on-surface">Ops Status</span>
-            <span className="label-micro text-warning">Disconnected</span>
+            <span className="label-micro text-warning">
+              {backendConfigured ? 'Database connected' : 'Not configured'}
+            </span>
           </div>
           <p className="mt-1 text-[11px] text-text-muted">
-            No backend database, broker feed, or payment gateway connected.
+            {backendConfigured
+              ? 'Backend database is configured. Broker feeds and payment gateways remain pending.'
+              : 'Backend database, broker feed, and payment gateway are not configured.'}
           </p>
         </div>
       </aside>
@@ -93,7 +98,6 @@ export function AdminLayout() {
         </header>
 
         <main className="gth-page-enter flex flex-1 flex-col gap-6 bg-surface px-page py-6 md:px-page-desktop">
-          <OperatorNotice />
           <Outlet />
         </main>
       </div>

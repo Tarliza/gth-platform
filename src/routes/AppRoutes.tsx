@@ -109,11 +109,6 @@ const AdminCustomersPage = lazy(() =>
     default: m.AdminCustomersPage,
   })),
 )
-const AdminKycPage = lazy(() =>
-  import('../pages/admin/AdminCorePages').then((m) => ({
-    default: m.AdminKycPage,
-  })),
-)
 const AdminFinancePage = lazy(() =>
   import('../pages/admin/AdminCorePages').then((m) => ({
     default: m.AdminFinancePage,
@@ -137,11 +132,6 @@ const AdminContentPage = lazy(() =>
 const AdminSupportPage = lazy(() =>
   import('../pages/admin/AdminPlatformAndSecurity').then((m) => ({
     default: m.AdminSupportPage,
-  })),
-)
-const AdminSecurityPage = lazy(() =>
-  import('../pages/admin/AdminPlatformAndSecurity').then((m) => ({
-    default: m.AdminSecurityPage,
   })),
 )
 const StatusListPage = lazy(() =>
@@ -272,7 +262,6 @@ export function AppRoutes() {
                 path={routes.admin.customers}
                 element={<AdminCustomersPage />}
               />
-              <Route path={routes.admin.kyc} element={<AdminKycPage />} />
               <Route
                 path={routes.admin.finance}
                 element={<AdminFinancePage />}
@@ -291,7 +280,7 @@ export function AppRoutes() {
               />
               <Route
                 path={routes.admin.security}
-                element={<AdminSecurityPage />}
+                element={<Navigate to={routes.admin.root} replace />}
               />
               <Route
                 path={routes.admin.content}

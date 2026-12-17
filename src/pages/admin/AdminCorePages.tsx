@@ -56,18 +56,6 @@ export function AdminOverviewPage() {
             Customer directory →
           </Link>
         </Card>
-        <Card className="border-t-2 border-t-brand-violet">
-          <p className="label-micro text-text-muted">Verification Requests</p>
-          <p className="mt-2 text-lg font-bold text-text-primary">
-            Data unavailable
-          </p>
-          <Link
-            to={routes.admin.kyc}
-            className="mt-2 inline-block text-xs text-primary"
-          >
-            KYC queue →
-          </Link>
-        </Card>
         <Card className="border-t-2 border-t-warning">
           <p className="label-micro text-text-muted">Broker Connectivity</p>
           <p className="mt-2 text-lg font-bold text-warning">
@@ -309,28 +297,6 @@ function SelectStatus({
       <option value="suspended">Suspended</option>
       <option value="closed">Closed</option>
     </select>
-  )
-}
-
-export function AdminKycPage() {
-  return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="label-micro text-secondary">Compliance queue</p>
-        <h1 className="mt-1 text-3xl font-bold text-text-primary">
-          KYC &amp; Compliance
-        </h1>
-        <p className="mt-1 text-sm text-text-muted">
-          Identity document collection and verification are disabled until
-          encrypted backend storage is configured.
-        </p>
-      </div>
-
-      <EmptyState
-        title="Verification data unavailable"
-        description="KYC submissions and review history cannot be queried until encrypted backend storage and verification services are connected."
-      />
-    </div>
   )
 }
 

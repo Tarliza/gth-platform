@@ -19,7 +19,13 @@ export interface AuthService {
 export interface BackendAuthService {
   readSession(): Promise<BackendSession | null>
   register(
-    credentials: PasswordCredentials & { displayName?: string },
+    credentials: PasswordCredentials & {
+      fullName: string
+      idNumber: string
+      country: string
+      cellphoneNumber: string
+      displayName?: string
+    },
   ): Promise<'verification_required' | 'signed_in'>
   signIn(credentials: PasswordCredentials): Promise<BackendSession>
   signOut(): Promise<void>

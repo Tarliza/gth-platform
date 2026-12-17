@@ -17,7 +17,7 @@ export function SearchFilterBar({
   onCategoryChange?: (category: string) => void
 }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <label className="relative flex w-full max-w-md items-center">
         <Search
           size={16}
@@ -34,7 +34,7 @@ export function SearchFilterBar({
       </label>
       {categories && categories.length > 0 && onCategoryChange ? (
         <div
-          className="flex flex-wrap gap-2"
+          className="flex max-w-full flex-wrap gap-2"
           role="group"
           aria-label="Category filter"
         >

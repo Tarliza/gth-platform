@@ -89,7 +89,7 @@ describe('GTH frontend foundation & safety safeguards', () => {
 
   it('reports all external financial integrations as unconfigured', () => {
     const items = platformStatusService.describeIntegrations()
-    expect(items.length).toBeGreaterThanOrEqual(4)
+    expect(items).toHaveLength(3)
     expect(items.every((item) => item.configured === false)).toBe(true)
   })
 

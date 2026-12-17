@@ -10,12 +10,20 @@ function requireClient() {
 }
 
 function mapSession(user: User, role: string | null): BackendSession {
+  const metadata = user.user_metadata as {
+    display_name?: string
+    full_name?: string
+  }
   return {
     userId: user.id,
     email: user.email ?? null,
     role: role === 'administrator' ? 'administrator' : 'customer',
     accountMode: 'live',
-    displayName: user.email ?? 'GTH customer',
+    displayName:
+      metadata.display_name?.trim() ||
+      metadata.full_name?.trim() ||
+      user.email ||
+      'GTH customer',
     fictional: false,
     roles: role === 'administrator' ? ['administrator'] : ['customer'],
   }
@@ -40,20 +48,33 @@ export const backendAuthService: BackendAuthService = {
   },
   async register(credentials) {
     const client = requireClient()
+    const fullName = credentials.fullName.trim()
+    const idNumber = credentials.idNumber.trim()
+    const country = credentials.country.trim()
+    const cellphoneNumber = credentials.cellphoneNumber.trim()
+    const displayName = credentials.displayName?.trim() || fullName
     const result = await requireAuthResponse(
       await client.auth.signUp({
         email: credentials.email.trim(),
         password: credentials.password,
         options: {
-          data: credentials.displayName?.trim()
-            ? { display_name: credentials.displayName.trim() }
-            : undefined,
+          data: {
+            display_name: displayName,
+            full_name: fullName,
+            id_number: idNumber,
+            country,
+            cellphone_number: cellphoneNumber,
+          },
         },
       }),
     )
     if (result.session) {
       const provision = await client.rpc('provision_my_account', {
-        display_name: credentials.displayName?.trim() || null,
+        display_name: displayName,
+        full_name: fullName,
+        id_number: idNumber,
+        country,
+        cellphone_number: cellphoneNumber,
       })
       if (provision.error) throw new Error(provision.error.message)
     }
@@ -67,8 +88,21 @@ export const backendAuthService: BackendAuthService = {
         password: credentials.password,
       }),
     )
+    const metadata = result.user.user_metadata as Record<string, unknown>
     const provision = await client.rpc('provision_my_account', {
-      display_name: null,
+      display_name:
+        typeof metadata.display_name === 'string'
+          ? metadata.display_name
+          : null,
+      full_name:
+        typeof metadata.full_name === 'string' ? metadata.full_name : null,
+      id_number:
+        typeof metadata.id_number === 'string' ? metadata.id_number : null,
+      country: typeof metadata.country === 'string' ? metadata.country : null,
+      cellphone_number:
+        typeof metadata.cellphone_number === 'string'
+          ? metadata.cellphone_number
+          : null,
     })
     if (provision.error) throw new Error(provision.error.message)
     const role = await client.rpc('current_user_role')

@@ -11,6 +11,21 @@ import { backendAuthService } from '../services/backendAuthService'
 import { readSupabaseConfiguration } from '../config/supabase'
 import { Button } from '../components/ui/Button'
 import { TextField } from '../components/ui/TextField'
+import { SelectField } from '../components/ui/SelectField'
+
+const registrationCountries = [
+  { value: 'South Africa', label: 'South Africa' },
+  { value: 'Botswana', label: 'Botswana' },
+  { value: 'Eswatini', label: 'Eswatini' },
+  { value: 'Lesotho', label: 'Lesotho' },
+  { value: 'Namibia', label: 'Namibia' },
+  { value: 'Nigeria', label: 'Nigeria' },
+  { value: 'Kenya', label: 'Kenya' },
+  { value: 'Ghana', label: 'Ghana' },
+  { value: 'United Kingdom', label: 'United Kingdom' },
+  { value: 'United States', label: 'United States' },
+  { value: 'Other', label: 'Other' },
+]
 
 function returnPath(from: unknown, prefix: string, fallback: string) {
   return typeof from === 'string' && from.startsWith(prefix) ? from : fallback
@@ -128,9 +143,14 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [fullName, setFullName] = useState('')
+  const [idNumber, setIdNumber] = useState('')
+  const [country, setCountry] = useState('South Africa')
+  const [cellphoneNumber, setCellphoneNumber] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -142,16 +162,26 @@ export function RegisterPage() {
     setMessage(null)
     setError(null)
     try {
+      if (!fullName.trim() || !idNumber.trim() || !country || !cellphoneNumber.trim()) {
+        throw new Error('Please complete your name, ID number, country, and cellphone number.')
+      }
+      if (!/^[+\d][\d\s().-]{6,19}$/.test(cellphoneNumber.trim())) {
+        throw new Error('Enter a valid cellphone number, including the country code when possible.')
+      }
       const result = await backendAuthService.register({
         email,
         password,
+        fullName,
+        idNumber,
+        country,
+        cellphoneNumber,
         displayName,
       })
-      setMessage(
-        result === 'signed_in'
-          ? 'Account created. You can sign in now.'
-          : 'Account request received. You can sign in once the account is enabled.',
-      )
+      if (result === 'signed_in') {
+        navigate(routes.customer.root, { replace: true })
+        return
+      }
+      setMessage('Account created. Verify your email, then sign in to continue.')
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -174,11 +204,15 @@ export function RegisterPage() {
             disabled.
           </p>
         </div>
+        <TextField label="Name and surname" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} required />
+        <TextField label="ID number" value={idNumber} onChange={(event) => setIdNumber(event.target.value)} required />
+        <SelectField label="Country" value={country} onChange={(event) => setCountry(event.target.value)} options={registrationCountries} required />
+        <TextField label="Cellphone number" type="tel" autoComplete="tel" value={cellphoneNumber} onChange={(event) => setCellphoneNumber(event.target.value)} required />
         <TextField
           label="Display name"
+          hint="Optional. If blank, your name and surname will be used."
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
-          required
         />
         <TextField
           label="Email"
@@ -212,6 +246,9 @@ export function RegisterPage() {
         <Button type="submit" disabled={pending}>
           {pending ? 'Creating…' : 'Create account'}
         </Button>
+        <p className="text-xs text-text-muted">
+          No identity documents are collected during registration. Deposits, withdrawals, and trading remain disabled until the required services are connected.
+        </p>
         <Link
           to={routes.login}
           className="text-xs text-on-surface-variant hover:text-primary"

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { Checkbox } from '../../components/ui/Checkbox'
 import { ConfirmDialog } from '../../components/ui/Dialog'
 import { EmptyState } from '../../components/ui/FeedbackStates'
 import { SelectField } from '../../components/ui/SelectField'
@@ -43,7 +42,6 @@ export function AdminContentPage() {
           { id: 'website', label: 'Website & Announcements' },
           { id: 'categories', label: 'Investment Categories' },
           { id: 'learning', label: 'Digital Learning' },
-          { id: 'notifications', label: 'Notifications' },
         ]}
         activeTab={tab}
         onChange={setTab}
@@ -62,7 +60,7 @@ export function AdminContentPage() {
             onClick={() =>
               pushToast({
                 tone: 'info',
-                title: 'Draft saved locally (preview)',
+                title: 'Draft saved locally — not published',
               })
             }
           >
@@ -105,21 +103,6 @@ export function AdminContentPage() {
         </div>
       ) : null}
 
-      {tab === 'notifications' ? (
-        <Card className="flex max-w-xl flex-col gap-4">
-          <div>
-            <h2 className="text-lg font-semibold">
-              Notification settings (Preview)
-            </h2>
-            <p className="mt-1 text-sm text-text-muted">
-              Changes are local to this screen; no customer notifications are
-              sent.
-            </p>
-          </div>
-          <Checkbox label="Maintenance window banners" defaultChecked />
-          <Checkbox label="KYC status update emails" defaultChecked />
-        </Card>
-      ) : null}
     </div>
   )
 }

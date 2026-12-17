@@ -28,8 +28,8 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="glass-panel overflow-x-auto">
-      <table className="w-full border-collapse text-left text-sm">
+    <div className="glass-panel max-w-full overflow-x-auto">
+      <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-white/8 bg-panel-raised/70 text-xs text-text-muted">
             {columns.map((col) => (
