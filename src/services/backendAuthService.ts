@@ -1,6 +1,6 @@
 import type { AuthResponse, User } from '@supabase/supabase-js'
 import { getSupabaseClient } from './supabaseClient'
-import type { BackendSession } from '../types/backendAuth'
+import type { AccountStatus, BackendSession } from '../types/backendAuth'
 import type { BackendAuthService } from '../types/services'
 
 function requireClient() {
@@ -9,7 +9,11 @@ function requireClient() {
   return client
 }
 
-function mapSession(user: User, role: string | null): BackendSession {
+function mapSession(
+  user: User,
+  role: string,
+  accountStatus: AccountStatus | null,
+): BackendSession {
   const metadata = user.user_metadata as {
     display_name?: string
     full_name?: string
@@ -26,7 +30,29 @@ function mapSession(user: User, role: string | null): BackendSession {
       'GTH customer',
     fictional: false,
     roles: role === 'administrator' ? ['administrator'] : ['customer'],
+    accountStatus,
   }
+}
+
+function requireTrustedRole(role: string | null): string {
+  if (role !== 'customer' && role !== 'administrator') {
+    throw new Error('Account onboarding is incomplete. Please sign in again.')
+  }
+  return role
+}
+
+async function readAccountStatus(
+  client: NonNullable<ReturnType<typeof getSupabaseClient>>,
+  role: string,
+): Promise<AccountStatus | null> {
+  if (role === 'administrator') return null
+  const result = await client
+    .from('customer_account_status')
+    .select('status')
+    .maybeSingle()
+  if (result.error) throw new Error(result.error.message)
+  if (!result.data) throw new Error('Account onboarding is incomplete. Please sign in again.')
+  return result.data.status as AccountStatus
 }
 
 async function requireAuthResponse(response: AuthResponse) {
@@ -44,7 +70,12 @@ export const backendAuthService: BackendAuthService = {
     if (!data.session?.user) return null
     const role = await client.rpc('current_user_role')
     if (role.error) throw new Error(role.error.message)
-    return mapSession(data.session.user, role.data)
+    const trustedRole = requireTrustedRole(role.data)
+    return mapSession(
+      data.session.user,
+      trustedRole,
+      await readAccountStatus(client, trustedRole),
+    )
   },
   async register(credentials) {
     const client = requireClient()
@@ -107,7 +138,12 @@ export const backendAuthService: BackendAuthService = {
     if (provision.error) throw new Error(provision.error.message)
     const role = await client.rpc('current_user_role')
     if (role.error) throw new Error(role.error.message)
-    return mapSession(result.user, role.data)
+    const trustedRole = requireTrustedRole(role.data)
+    return mapSession(
+      result.user,
+      trustedRole,
+      await readAccountStatus(client, trustedRole),
+    )
   },
   async signOut() {
     const { error } = await requireClient().auth.signOut()
@@ -138,7 +174,12 @@ export const backendAuthService: BackendAuthService = {
     )
     const role = await client.rpc('current_user_role')
     if (role.error) throw new Error(role.error.message)
-    const session = mapSession(result.user, role.data)
+    const trustedRole = requireTrustedRole(role.data)
+    const session = mapSession(
+      result.user,
+      trustedRole,
+      await readAccountStatus(client, trustedRole),
+    )
     if (session.role !== 'administrator') {
       await this.signOut()
       throw new Error(

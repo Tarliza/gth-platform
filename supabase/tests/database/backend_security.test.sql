@@ -44,6 +44,17 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000001","r
 
 do $$
 begin
+  if public.is_current_user_administrator() then
+    raise exception 'User metadata could spoof administrator authorization';
+  end if;
+  if (select status from public.customer_account_status where user_id = auth.uid()) <> 'active' then
+    raise exception 'Standard onboarding did not default the account to active';
+  end if;
+end;
+$$;
+
+do $$
+begin
   if (select array_agg(display_name) from public.customer_profiles) is distinct from array['First']
     or (select count(*) from public.customer_account_status where user_id = auth.uid()) <> 1
     or (select count(*) from public.user_preferences where user_id = auth.uid()) <> 1

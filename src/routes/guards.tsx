@@ -43,5 +43,12 @@ export function RequireRole({ role }: { role: UserRole }) {
     const target = role === 'administrator' ? routes.admin.login : routes.login
     return <Navigate to={target} replace state={{ from: location.pathname }} />
   }
+  if (
+    role === 'customer' &&
+    'accountStatus' in session &&
+    session.accountStatus !== 'active'
+  ) {
+    return <Navigate to={routes.accountSuspended} replace />
+  }
   return <Outlet />
 }

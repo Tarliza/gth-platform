@@ -34,10 +34,10 @@ export type Database = {
         }
         Update: {
           display_name?: string | null
-          full_name?: string
-          id_number?: string
-          country?: string
-          cellphone_number?: string
+          full_name?: string | null
+          id_number?: string | null
+          country?: string | null
+          cellphone_number?: string | null
         }
         Relationships: []
       }

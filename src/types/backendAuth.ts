@@ -1,5 +1,7 @@
 import type { UserRole } from './domain'
 
+export type AccountStatus = 'pending' | 'active' | 'suspended' | 'closed'
+
 export type PasswordCredentials = { email: string; password: string }
 
 // The next assignment must resolve roles via trusted server-side authorization.
@@ -11,6 +13,7 @@ export type BackendSession = {
   displayName: string
   fictional: false
   roles: readonly UserRole[]
+  accountStatus: AccountStatus | null
 }
 
 export interface BackendAuth {

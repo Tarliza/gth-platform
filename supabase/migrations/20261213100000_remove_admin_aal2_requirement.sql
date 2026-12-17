@@ -11,7 +11,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, gth_private
+set search_path = ''
 as $$
 begin
   if not public.is_current_user_administrator() then
@@ -29,7 +29,7 @@ create or replace function public.admin_set_account_status(target_user_id uuid, 
 returns public.customer_account_status
 language plpgsql
 security definer
-set search_path = public, gth_private
+set search_path = ''
 as $$
 declare result public.customer_account_status;
 begin
@@ -62,7 +62,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, gth_private
+set search_path = ''
 as $$
 begin
   if not public.is_current_user_administrator() then
