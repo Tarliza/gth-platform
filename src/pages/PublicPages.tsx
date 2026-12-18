@@ -12,13 +12,12 @@ import {
   Terminal,
   TrendingUp,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { SearchFilterBar } from '../components/ui/SearchFilterBar'
 import { TextField } from '../components/ui/TextField'
-import { useToast } from '../components/ui/useToast'
 import { routes } from '../config/routes'
 import { appEnvironment } from '../config/env'
 import { getSupabaseClient } from '../services/supabaseClient'
@@ -26,6 +25,8 @@ import { learningModules } from '../mock/accounts'
 import { fictionalQuotes } from '../mock/markets'
 import type { AssetCategory } from '../types/domain'
 import { assetCategoryColors } from '../utils/assetColors'
+
+const MAX_SUPPORT_MESSAGE_LENGTH = 4000
 
 const assetCategories: Array<{
   name: AssetCategory
@@ -737,11 +738,18 @@ export function HomePage() {
                 setContactSent(false)
                 const email = contactEmail.trim()
                 const message = contactMessage.trim()
-                if (
-                  !/^\S+@\S+\.\S+$/.test(email) ||
-                  message.length < 5
-                ) {
-                  setContactError('Enter a valid email and a message of at least 5 characters.')
+                if (!/^\S+@\S+\.\S+$/.test(email)) {
+                  setContactError('Enter a valid email address.')
+                  return
+                }
+                if (message.length < 5) {
+                  setContactError('Enter a message of at least 5 characters.')
+                  return
+                }
+                if (message.length > MAX_SUPPORT_MESSAGE_LENGTH) {
+                  setContactError(
+                    `Message must be ${MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()} characters or fewer.`,
+                  )
                   return
                 }
                 const client = getSupabaseClient()
@@ -753,7 +761,6 @@ export function HomePage() {
                 const { error } = await client.from('support_tickets').insert({
                   email,
                   message,
-                  source: 'public_web',
                 })
                 if (error) {
                   setContactError('Enquiry could not be sent. Please try again later.')
@@ -778,8 +785,12 @@ export function HomePage() {
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}
                 placeholder="How can we assist?"
+                maxLength={MAX_SUPPORT_MESSAGE_LENGTH}
                 required
               />
+              <p className="-mt-3 text-right text-xs text-text-muted" aria-live="polite">
+                {contactMessage.length.toLocaleString()} / {MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()}
+              </p>
               {contactError ? <p className="text-sm text-negative" role="alert">{contactError}</p> : null}
               {contactSent ? <p className="text-sm text-positive" role="status">Thanks — your enquiry has been sent to the GTH support desk.</p> : null}
               <Button type="submit" className="w-full" disabled={contactPending}>
@@ -1135,9 +1146,53 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
-  const { pushToast } = useToast()
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setSent(false)
+    const trimmedEmail = email.trim()
+    const trimmedMessage = message.trim()
+    if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      setError('Enter a valid email address.')
+      return
+    }
+    if (trimmedMessage.length < 5) {
+      setError('Enter a message of at least 5 characters.')
+      return
+    }
+    if (trimmedMessage.length > MAX_SUPPORT_MESSAGE_LENGTH) {
+      setError(
+        `Message must be ${MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()} characters or fewer.`,
+      )
+      return
+    }
+    const client = getSupabaseClient()
+    if (!client) {
+      setError(
+        'Enquiry service is temporarily unavailable. Please email support@globaltradehyperliquid.com.',
+      )
+      return
+    }
+    setPending(true)
+    const { error: insertError } = await client.from('support_tickets').insert({
+      email: trimmedEmail,
+      message: trimmedMessage,
+    })
+    if (insertError) {
+      setError('Enquiry could not be sent. Please try again later.')
+    } else {
+      setSent(true)
+      setEmail('')
+      setMessage('')
+    }
+    setPending(false)
+  }
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-page py-10 md:px-page-desktop">
@@ -1152,17 +1207,7 @@ export function ContactPage() {
       <div className="rounded-2xl bg-surface-low p-6">
         <form
           className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            pushToast({
-              tone: 'info',
-              title: 'Submission disabled in frontend preview',
-              message:
-                'Please email support@globaltradehyperliquid.com directly.',
-            })
-            setEmail('')
-            setMessage('')
-          }}
+          onSubmit={submit}
         >
           <TextField
             label="Your email"
@@ -1175,10 +1220,16 @@ export function ContactPage() {
             label="Enquiry"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            maxLength={MAX_SUPPORT_MESSAGE_LENGTH}
             required
           />
-          <Button type="submit" className="w-fit">
-            Preview Submit
+          <p className="-mt-3 text-right text-xs text-text-muted" aria-live="polite">
+            {message.length.toLocaleString()} / {MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()}
+          </p>
+          {error ? <p className="text-sm text-negative" role="alert">{error}</p> : null}
+          {sent ? <p className="text-sm text-positive" role="status">Thanks — your enquiry has been sent to the GTH support desk.</p> : null}
+          <Button type="submit" className="w-fit" disabled={pending}>
+            {pending ? 'Sending...' : 'Send enquiry'}
           </Button>
         </form>
       </div>
