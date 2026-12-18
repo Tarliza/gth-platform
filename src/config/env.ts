@@ -1,6 +1,7 @@
 export interface AppEnvironment {
   appName: string
   comingSoon: boolean
+  hqImageUrl: string | null
   externalTradeUrl: string | null
   supportEmail: string
   supportPhone: string | null
@@ -20,6 +21,7 @@ export function readEnvironment(
   return {
     appName: source.VITE_APP_NAME?.trim() || 'Global Trade Hyperliquid',
     comingSoon: readFlag(source.VITE_COMING_SOON, false),
+    hqImageUrl: source.VITE_HQ_IMAGE_URL?.trim() || null,
     externalTradeUrl: source.VITE_EXTERNAL_TRADE_URL?.trim() || null,
     supportEmail:
       source.VITE_SUPPORT_EMAIL?.trim() || 'support@globaltradehyperliquid.com',

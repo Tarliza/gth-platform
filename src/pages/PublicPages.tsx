@@ -20,6 +20,7 @@ import { SearchFilterBar } from '../components/ui/SearchFilterBar'
 import { TextField } from '../components/ui/TextField'
 import { useToast } from '../components/ui/useToast'
 import { routes } from '../config/routes'
+import { appEnvironment } from '../config/env'
 import { learningModules } from '../mock/accounts'
 import { fictionalQuotes } from '../mock/markets'
 import type { AssetCategory } from '../types/domain'
@@ -640,10 +641,15 @@ export function HomePage() {
           <div className="lg:col-span-5">
             <div className="relative flex h-72 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-surface-low via-panel to-surface-lowest p-6 shadow-float">
               <img
-                src="/sandton-headquarters.svg"
-                alt="Illustrative Sandton headquarters image slot"
-                className="absolute inset-0 h-full w-full object-cover opacity-45"
+                src={appEnvironment.hqImageUrl ?? '/sandton-headquarters.svg'}
+                alt="Sandton City skyline at sunset, Johannesburg"
+                className="absolute inset-0 h-full w-full object-cover"
+                onError={(event) => {
+                  event.currentTarget.onerror = null
+                  event.currentTarget.src = '/sandton-headquarters.svg'
+                }}
               />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface-lowest/45 via-transparent to-surface-lowest/80" />
               <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-primary/15 blur-2xl" />
               <div className="relative z-10">
                 <Badge tone="positive">GTH Headquarters</Badge>
