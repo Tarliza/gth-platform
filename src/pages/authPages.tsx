@@ -1,6 +1,6 @@
 import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { SignInForm } from '../components/auth/SignInForm'
 import { Badge } from '../components/ui/Badge'
@@ -12,6 +12,7 @@ import { readSupabaseConfiguration } from '../config/supabase'
 import { Button } from '../components/ui/Button'
 import { TextField } from '../components/ui/TextField'
 import { SelectField } from '../components/ui/SelectField'
+import { getSupabaseClient } from '../services/supabaseClient'
 
 const registrationCountries = [
   { value: 'South Africa', label: 'South Africa' },
@@ -296,28 +297,31 @@ export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
   if (backendAuthEnabled) {
     return (
       <form
         className="flex flex-col gap-4"
         onSubmit={async (event) => {
           event.preventDefault()
+          setPending(true)
+          setMessage(null)
           setError(null)
           try {
-            await backendAuthService.requestPasswordRecovery(email)
+            const client = getSupabaseClient()
+            if (!client) throw new Error('Supabase is not configured.')
+            const { error: resetError } = await client.auth.resetPasswordForEmail(
+              email.trim(),
+              { redirectTo: `${window.location.origin}/auth/reset-password` },
+            )
+            if (resetError) throw resetError
             setMessage(
-              'If the account exists, a recovery code has been requested.',
+              'If an account exists for that email, a password reset link has been sent.',
             )
-          } catch (caught) {
-            const detail =
-              caught instanceof Error ? caught.message.toLowerCase() : ''
-            setError(
-              detail.includes('rate limit')
-                ? 'Too many recovery requests. Please wait a few minutes and try again, or ask the Supabase project administrator to configure production SMTP.'
-                : caught instanceof Error
-                  ? caught.message
-                  : 'Recovery could not continue.',
-            )
+          } catch {
+            setError('Password reset could not be requested. Please try again later.')
+          } finally {
+            setPending(false)
           }
         }}
       >
@@ -333,7 +337,9 @@ export function ForgotPasswordPage() {
         />
         {message ? <p className="text-sm text-primary">{message}</p> : null}
         {error ? <p className="text-sm text-negative">{error}</p> : null}
-        <Button type="submit">Send code</Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Sending...' : 'Send reset link'}
+        </Button>
       </form>
     )
   }
@@ -355,46 +361,114 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage() {
   const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
   const [password, setPassword] = useState('')
-  const [message, setMessage] = useState<string | null>(null)
-  if (backendAuthEnabled)
+  const [confirmation, setConfirmation] = useState('')
+  const [status, setStatus] = useState<'verifying' | 'ready' | 'expired' | 'success'>(
+    backendAuthEnabled ? 'verifying' : 'expired',
+  )
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
+
+  useEffect(() => {
+    if (!backendAuthEnabled) {
+      return
+    }
+    const client = getSupabaseClient()
+    if (!client) {
+      queueMicrotask(() => setStatus('expired'))
+      return
+    }
+    let active = true
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined
+    const establishRecovery = () => {
+      if (!active) return
+      if (expiryTimer) clearTimeout(expiryTimer)
+      setStatus('ready')
+    }
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || session) establishRecovery()
+    })
+    void client.auth.getSession().then(({ data: sessionData }) => {
+      if (sessionData.session) establishRecovery()
+      else {
+        expiryTimer = setTimeout(() => {
+          if (active) setStatus('expired')
+        }, 1500)
+      }
+    })
+    return () => {
+      active = false
+      if (expiryTimer) clearTimeout(expiryTimer)
+      data.subscription.unsubscribe()
+    }
+  }, [backendAuthEnabled])
+
+  if (status === 'verifying') {
     return (
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={async (event) => {
-          event.preventDefault()
-          try {
-            await backendAuthService.completePasswordRecovery(password)
-            setMessage('Your password has been updated.')
-          } catch (caught) {
-            setMessage(
-              caught instanceof Error
-                ? caught.message
-                : 'Password update could not continue.',
-            )
-          }
-        }}
-      >
+      <div className="flex flex-col gap-4">
         <p className="label-micro text-primary">Password reset</p>
-        <h1 className="text-2xl font-semibold">Set a new password</h1>
-        <TextField
-          label="New password"
-          type="password"
-          autoComplete="new-password"
-          minLength={8}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-        {message ? <p className="text-sm text-primary">{message}</p> : null}
-        <Button type="submit">Update password</Button>
-      </form>
+        <h1 className="text-2xl font-semibold">Verifying reset link</h1>
+        <p className="text-sm text-text-muted">Checking your secure recovery session...</p>
+      </div>
     )
+  }
+  if (status === 'expired') {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="label-micro text-primary">Password reset</p>
+        <h1 className="text-2xl font-semibold">Reset link unavailable</h1>
+        <p className="text-sm text-text-muted">This reset link is expired or invalid. Request a new link to continue.</p>
+        <Link to={routes.forgotPassword} className="text-sm text-primary hover:underline">Return to forgot password</Link>
+      </div>
+    )
+  }
+  if (status === 'success') {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="label-micro text-primary">Password reset</p>
+        <h1 className="text-2xl font-semibold">Password updated</h1>
+        <p className="text-sm text-text-muted">Your password has been updated. Sign in with your new password.</p>
+        <Link to={routes.login} className="text-sm text-primary hover:underline">Return to login</Link>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex flex-col gap-4">
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={async (event) => {
+        event.preventDefault()
+        setError(null)
+        if (password.length < 10) {
+          setError('Password must be at least 10 characters.')
+          return
+        }
+        if (password !== confirmation) {
+          setError('Passwords do not match.')
+          return
+        }
+        const client = getSupabaseClient()
+        if (!client) {
+          setError('Password reset could not be completed. Please request a new link.')
+          return
+        }
+        setPending(true)
+        const { error: updateError } = await client.auth.updateUser({ password })
+        if (updateError) {
+          setError('Password reset could not be completed. Please request a new link.')
+        } else {
+          await client.auth.signOut()
+          setStatus('success')
+        }
+        setPending(false)
+      }}
+    >
       <p className="label-micro text-primary">Password reset</p>
       <h1 className="text-2xl font-semibold">Set a new password</h1>
-      <AuthPreviewUnavailable description="Password changes are unavailable until a verified backend identity service is connected." />
-    </div>
+      <TextField label="New password" type="password" autoComplete="new-password" minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} required />
+      <TextField label="Confirm password" type="password" autoComplete="new-password" minLength={10} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required />
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
+      <Button type="submit" disabled={pending}>{pending ? 'Updating...' : 'Update password'}</Button>
+    </form>
   )
 }
 

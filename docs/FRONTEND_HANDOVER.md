@@ -26,6 +26,7 @@
 - [ ] Obtain KYC and `id_number` sign-off before enabling account operations.
 - [ ] Apply and verify the `withdrawal_callback_requests` migration, including owner-only insert/read and admin/service status management.
 - [ ] Supply and verify `VITE_EXTERNAL_TRADE_URL` plus approved support contact values before production handoff.
+- [ ] In Supabase Auth → URL Configuration, allow-list `https://www.globaltradehyperliquid.com/auth/reset-password` and the Cloudflare Pages preview/staging URLs used for recovery testing.
 - Administrator records are not seeded with fictional live data. Unconnected data sources display unavailable/not-connected states.
 
 ## Authentication & Security Safeguards

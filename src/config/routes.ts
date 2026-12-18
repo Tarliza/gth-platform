@@ -23,7 +23,7 @@ export const routes = {
   register: '/register',
   verifyEmail: '/verify-email',
   forgotPassword: '/forgot-password',
-  resetPassword: '/reset-password',
+  resetPassword: '/auth/reset-password',
   recover: '/recover',
   sessionExpired: '/session-expired',
   accountSuspended: '/account-suspended',

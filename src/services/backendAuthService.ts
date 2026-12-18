@@ -153,7 +153,7 @@ export const backendAuthService: BackendAuthService = {
     const { error } = await requireClient().auth.resetPasswordForEmail(
       email.trim(),
       {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${window.location.origin}/auth/reset-password`,
       },
     )
     if (error) throw new Error(error.message)
