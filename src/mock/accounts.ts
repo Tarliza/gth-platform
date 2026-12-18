@@ -18,6 +18,7 @@ export const fictionalAccounts: Record<'live' | 'demo', AccountSnapshot> = {
     holderName: 'Demo Holder (fictional)',
     fictional: true,
     tradingEnabled: false,
+    balanceSource: 'demo',
   },
   live: {
     mode: 'live',
@@ -28,6 +29,7 @@ export const fictionalAccounts: Record<'live' | 'demo', AccountSnapshot> = {
     holderName: 'Live Account (unconnected)',
     fictional: true,
     tradingEnabled: false,
+    balanceSource: 'demo',
   },
 }
 
@@ -86,6 +88,7 @@ export const demoTransactions: TransactionRecord[] = [
     status: 'Simulated',
     mode: 'demo',
     fictional: true,
+    balanceSource: 'demo',
   },
   {
     id: 'tx-demo-2',
@@ -96,6 +99,7 @@ export const demoTransactions: TransactionRecord[] = [
     status: 'Simulated',
     mode: 'demo',
     fictional: true,
+    balanceSource: 'demo',
   },
   {
     id: 'tx-demo-3',
@@ -106,12 +110,14 @@ export const demoTransactions: TransactionRecord[] = [
     status: 'Simulated',
     mode: 'demo',
     fictional: true,
+    balanceSource: 'demo',
   },
 ]
 
 export const demoHistoryTransactions: DemoHistoryTransaction[] = [
   {
     reference: 'TX-DEMO-4101',
+    balanceSource: 'demo',
     transactionType: 'Deposit',
     asset: 'Demo allocation',
     dateTime: '2026-11-28T09:15:00+02:00',
@@ -123,6 +129,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
   },
   {
     reference: 'TX-DEMO-4102',
+    balanceSource: 'demo',
     transactionType: 'Buy',
     asset: 'BTC/USD',
     dateTime: '2026-11-29T11:40:00+02:00',
@@ -134,6 +141,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
   },
   {
     reference: 'TX-DEMO-4103',
+    balanceSource: 'demo',
     transactionType: 'Buy',
     asset: 'JSE40',
     dateTime: '2026-11-30T14:05:00+02:00',
@@ -145,6 +153,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
   },
   {
     reference: 'TX-DEMO-4104',
+    balanceSource: 'demo',
     transactionType: 'Withdrawal',
     asset: 'Demo practice funds',
     dateTime: '2026-12-01T08:30:00+02:00',
@@ -156,6 +165,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
   },
   {
     reference: 'TX-DEMO-4105',
+    balanceSource: 'demo',
     transactionType: 'Deposit',
     asset: 'Demo allocation',
     dateTime: '2026-12-01T12:20:00+02:00',
@@ -167,6 +177,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
   },
   {
     reference: 'TX-DEMO-4106',
+    balanceSource: 'demo',
     transactionType: 'Sell',
     asset: 'XAU/USD',
     dateTime: '2026-12-02T10:10:00+02:00',

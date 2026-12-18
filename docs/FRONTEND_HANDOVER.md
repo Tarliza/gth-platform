@@ -17,6 +17,15 @@
 - `AccountModeSwitch` in `src/layouts/CustomerLayout.tsx` toggles between `'demo'` and `'live'` contexts.
 - `accountService.getSnapshot('live')` always returns unavailable balance labels; client environment variables cannot enable live balances or trading.
 - Demo balances, holdings, transactions, quotes, watchlist items, and support examples are rendered only in Demo mode. The demo watchlist is shared across customer routes in local layout state only.
+
+## Client handover checklist
+
+- [ ] After credentials are supplied, smoke-test `/login`, `/app`, and `/admin`.
+- [ ] Verify admin MFA and administrator role/RLS behavior.
+- [ ] Swap the commercial market-data API key in server-side configuration and verify the licensed feed before changing any balance source from `demo`.
+- [ ] Obtain KYC and `id_number` sign-off before enabling account operations.
+- [ ] Apply and verify the `withdrawal_callback_requests` migration, including owner-only insert/read and admin/service status management.
+- [ ] Supply and verify `VITE_EXTERNAL_TRADE_URL` plus approved support contact values before production handoff.
 - Administrator records are not seeded with fictional live data. Unconnected data sources display unavailable/not-connected states.
 
 ## Authentication & Security Safeguards

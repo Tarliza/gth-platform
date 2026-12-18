@@ -1,4 +1,5 @@
 export type AccountMode = 'live' | 'demo'
+export type BalanceSource = 'demo' | 'ledger' | 'live_feed'
 
 export type UserRole = 'customer' | 'administrator'
 
@@ -60,6 +61,7 @@ export interface AccountSnapshot {
   holderName: string
   fictional: true
   tradingEnabled: false
+  balanceSource: BalanceSource
 }
 
 export interface OrderDraft {
@@ -106,6 +108,7 @@ export interface TransactionRecord {
   status: 'Completed' | 'Pending review' | 'Simulated' | 'Disabled'
   mode: AccountMode
   fictional: true
+  balanceSource: BalanceSource
 }
 
 export interface DemoHistoryTransaction {
@@ -118,6 +121,7 @@ export interface DemoHistoryTransaction {
   status: 'Simulated'
   mode: 'demo'
   fictional: true
+  balanceSource: 'demo'
 }
 
 export interface DemoOrderHistoryRecord {

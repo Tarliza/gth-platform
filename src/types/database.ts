@@ -78,6 +78,29 @@ export type Database = {
           false
         >
       }
+      withdrawal_callback_requests: {
+        Row: {
+          id: string
+          user_id: string
+          full_name: string
+          email: string
+          amount_zar: number | null
+          note: string | null
+          status: 'pending' | 'in_review' | 'resolved' | 'cancelled'
+          created_at: string
+        }
+        Insert: {
+          user_id?: string
+          full_name: string
+          email: string
+          amount_zar?: number | null
+          note?: string | null
+          status?: 'pending' | 'in_review' | 'resolved' | 'cancelled'
+          created_at?: string
+        }
+        Update: { status?: 'pending' | 'in_review' | 'resolved' | 'cancelled' }
+        Relationships: []
+      }
     }
     Views: Record<never, never>
     Functions: {

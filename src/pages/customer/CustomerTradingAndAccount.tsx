@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Badge } from '../../components/ui/Badge'
+import { ExternalTradeHandoff } from '../../components/customer/ExternalTradeHandoff'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Checkbox } from '../../components/ui/Checkbox'
@@ -14,6 +15,8 @@ import { SelectField } from '../../components/ui/SelectField'
 import { Tabs } from '../../components/ui/Tabs'
 import { TextField } from '../../components/ui/TextField'
 import { useToast } from '../../components/ui/useToast'
+import { appEnvironment } from '../../config/env'
+import { depositRails } from '../../config/funding'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { useSession } from '../../hooks/useSession'
 import { assetCategoryColors } from '../../utils/assetColors'
@@ -28,6 +31,7 @@ import {
 } from '../../mock/marketCandles'
 import { marketDataService } from '../../services/marketDataService'
 import { tradingService } from '../../services/tradingService'
+import { createWithdrawalCallbackRequest } from '../../services/withdrawalCallbackService'
 import {
   readCustomerAccount,
   updateCustomerProfile,
@@ -143,6 +147,14 @@ export function TradePage() {
         <Badge tone="warning">
           {simulation ? 'Simulated orders only' : 'Execution hard-disabled'}
         </Badge>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-warning/25 bg-warning/10 p-4">
+        <p className="max-w-2xl text-sm text-warning">
+          External trading is a separate venue. Balances and execution happen
+          outside Global Trade Hyperliquid.
+        </p>
+        <ExternalTradeHandoff label="Continue to external trading" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -491,17 +503,19 @@ export function PortfolioPage() {
 
 export function TransfersPage() {
   const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const { session } = useSession()
   const { pushToast } = useToast()
   const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit')
-  const [amount, setAmount] = useState('1000')
   const [method, setMethod] = useState('eft-zar')
-  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [callbackAmount, setCallbackAmount] = useState('')
+  const [callbackNote, setCallbackNote] = useState('')
+  const [callbackConfirmed, setCallbackConfirmed] = useState(false)
+  const [callbackSubmitting, setCallbackSubmitting] = useState(false)
+  const [callbackSubmitted, setCallbackSubmitted] = useState(false)
 
-  const currency = simulation && method === 'card-usd' ? 'USD' : 'ZAR'
-  const parsedAmount = Number(amount)
-  const validAmount = Number.isFinite(parsedAmount) && parsedAmount >= 50
-  const paymentLabel =
-    method === 'card-usd' ? 'Card settlement' : 'South African EFT'
+  const authenticatedEmail = session && 'email' in session ? session.email ?? '' : ''
+  const callbackName = session?.displayName ?? ''
+
   const transferRows: TransactionRecord[] = (simulation?.transfers ?? []).map(
     (record) => ({
       id: record.reference,
@@ -515,6 +529,7 @@ export function TransfersPage() {
       status: record.status,
       mode: record.mode,
       fictional: true,
+      balanceSource: 'demo',
     }),
   )
 
@@ -561,31 +576,94 @@ export function TransfersPage() {
             label="Funding action"
           />
 
-          <SelectField
-            label="Payment method (placeholder)"
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            options={[
-              { value: 'eft-zar', label: 'South African EFT (Placeholder)' },
-              { value: 'card-usd', label: 'Card Settlement (Placeholder)' },
-            ]}
-          />
-
-          <TextField
-            label={`Amount (${currency})`}
-            type="number"
-            min="50"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            hint="No real funds are processed in this frontend build."
-          />
-
-          <Button
-            disabled={Boolean(simulation && !validAmount)}
-            onClick={() => setConfirmOpen(true)}
-          >
-            Preview {tab === 'deposit' ? 'Deposit' : 'Withdrawal'}
-          </Button>
+          {tab === 'withdraw' ? (
+            <>
+              <p className="text-sm text-text-muted">
+                Withdrawals are assisted by Support. No funds are moved from
+                this screen.
+              </p>
+              <TextField label="Full name" value={callbackName} readOnly />
+              <TextField label="Email" value={authenticatedEmail} readOnly />
+              <TextField
+                label="Requested withdrawal amount (ZAR, optional)"
+                type="number"
+                min="0.01"
+                value={callbackAmount}
+                onChange={(e) => setCallbackAmount(e.target.value)}
+              />
+              <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">
+                Note (optional)
+                <textarea
+                  className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container"
+                  value={callbackNote}
+                  onChange={(e) => setCallbackNote(e.target.value)}
+                  maxLength={2000}
+                />
+              </label>
+              <Checkbox
+                label="I confirm Support may contact me about this request."
+                checked={callbackConfirmed}
+                onChange={(e) => setCallbackConfirmed(e.target.checked)}
+              />
+              <Button
+                disabled={
+                  callbackSubmitting ||
+                  callbackSubmitted ||
+                  !callbackName ||
+                  !authenticatedEmail ||
+                  !callbackConfirmed
+                }
+                onClick={() => {
+                  setCallbackSubmitting(true)
+                  void createWithdrawalCallbackRequest({
+                    fullName: callbackName,
+                    email: authenticatedEmail,
+                    amountZar: callbackAmount ? Number(callbackAmount) : null,
+                    note: callbackNote.trim() || null,
+                  })
+                    .then(() => {
+                      setCallbackSubmitted(true)
+                      pushToast({ tone: 'success', title: 'Callback request sent' })
+                    })
+                    .catch((error: unknown) =>
+                      pushToast({
+                        tone: 'warning',
+                        title: 'Callback request unavailable',
+                        message: error instanceof Error ? error.message : 'Try again later.',
+                      }),
+                    )
+                    .finally(() => setCallbackSubmitting(false))
+                }}
+              >
+                {callbackSubmitted ? 'Callback requested' : 'Request a Callback'}
+              </Button>
+              <p className="text-xs text-text-muted">
+                Support: {appEnvironment.supportEmail}
+                {appEnvironment.supportPhone ? ` · ${appEnvironment.supportPhone}` : ' · Phone pending'}
+                {appEnvironment.supportWhatsapp ? ` · WhatsApp ${appEnvironment.supportWhatsapp}` : ' · WhatsApp pending'}
+              </p>
+            </>
+          ) : (
+            <>
+              <SelectField
+                label="Deposit rail (disabled pending PSP/custody/compliance)"
+                value={method}
+                onChange={(e) => setMethod(e.target.value)}
+                options={depositRails.map((rail) => ({
+                  value: rail.id,
+                  label: `${rail.label} (Pending)`,
+                }))}
+                disabled
+              />
+              <p className="text-xs text-text-muted">
+                No real funds are processed. PSP, custody, and compliance approval
+                are required before a deposit amount can be accepted.
+              </p>
+              <Button disabled>
+                Deposit rails pending
+              </Button>
+            </>
+          )}
         </Card>
 
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
@@ -606,37 +684,10 @@ export function TransfersPage() {
               description="Real deposits and withdrawals are disabled until payment provider integrations and backend verification are complete."
             />
           )}
+          <ExternalTradeHandoff label="Trade externally" />
         </div>
       </div>
 
-      <ConfirmDialog
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          if (simulation) {
-            if (!validAmount) return
-            simulation.addTransfer({
-              transactionType: tab === 'deposit' ? 'Deposit' : 'Withdrawal',
-              asset: paymentLabel,
-              amount: tab === 'withdraw' ? -parsedAmount : parsedAmount,
-              currency,
-            })
-            pushToast({ tone: 'success', title: 'Simulated transfer recorded' })
-            return
-          }
-          pushToast({
-            tone: 'warning',
-            title: 'Payment functionality unavailable',
-            message:
-              'Deposits and withdrawals are disabled in this frontend build.',
-          })
-        }}
-        title="Confirm Funding Preview"
-        message={`Previewing ${tab} of ${currency} ${amount} via ${paymentLabel}. ${simulation ? 'Confirmation adds a fictional history entry. Sample balances stay the same.' : 'Actual payment execution is disabled.'}`}
-        confirmLabel={
-          simulation ? 'Record Simulated Transfer' : 'Acknowledge Disabled'
-        }
-      />
     </div>
   )
 }

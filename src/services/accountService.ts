@@ -6,6 +6,7 @@ export const accountService: AccountService = {
     return {
       ...fictionalAccounts[mode],
       tradingEnabled: false,
+      balanceSource: 'demo',
     }
   },
 }

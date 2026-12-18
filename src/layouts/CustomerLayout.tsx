@@ -124,6 +124,7 @@ export function PublicDemoLayout() {
           status: 'Simulated',
           mode: 'demo',
           fictional: true,
+          balanceSource: 'demo',
         },
         ...previous,
       ])

@@ -106,6 +106,9 @@ export function CustomerOverviewPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          {snapshot?.balanceSource === 'demo' ? (
+            <Badge tone="warning">DEMO · FICTIONAL FUNDS</Badge>
+          ) : null}
           <Link to={paths.trade}>
             <Button>
               Trade Desk <ArrowUpRight size={16} />

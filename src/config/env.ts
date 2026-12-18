@@ -1,6 +1,10 @@
 export interface AppEnvironment {
   appName: string
   comingSoon: boolean
+  externalTradeUrl: string | null
+  supportEmail: string
+  supportPhone: string | null
+  supportWhatsapp: string | null
 }
 
 function readFlag(value: string | undefined, fallback: boolean): boolean {
@@ -16,6 +20,11 @@ export function readEnvironment(
   return {
     appName: source.VITE_APP_NAME?.trim() || 'Global Trade Hyperliquid',
     comingSoon: readFlag(source.VITE_COMING_SOON, false),
+    externalTradeUrl: source.VITE_EXTERNAL_TRADE_URL?.trim() || null,
+    supportEmail:
+      source.VITE_SUPPORT_EMAIL?.trim() || 'support@globaltradehyperliquid.com',
+    supportPhone: source.VITE_SUPPORT_PHONE?.trim() || null,
+    supportWhatsapp: source.VITE_SUPPORT_WHATSAPP?.trim() || null,
   }
 }
 
