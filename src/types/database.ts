@@ -101,6 +101,34 @@ export type Database = {
         Update: { status?: 'pending' | 'in_review' | 'resolved' | 'cancelled' }
         Relationships: []
       }
+      support_tickets: {
+        Row: {
+          id: string
+          email: string
+          message: string
+          source: string
+          status: 'open' | 'in_progress' | 'resolved' | 'closed'
+          admin_notes: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          email: string
+          message: string
+          source?: string
+          status?: 'open' | 'in_progress' | 'resolved' | 'closed'
+          admin_notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          status?: 'open' | 'in_progress' | 'resolved' | 'closed'
+          admin_notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: Record<never, never>
     Functions: {

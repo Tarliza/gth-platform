@@ -21,6 +21,7 @@ import { TextField } from '../components/ui/TextField'
 import { useToast } from '../components/ui/useToast'
 import { routes } from '../config/routes'
 import { appEnvironment } from '../config/env'
+import { getSupabaseClient } from '../services/supabaseClient'
 import { learningModules } from '../mock/accounts'
 import { fictionalQuotes } from '../mock/markets'
 import type { AssetCategory } from '../types/domain'
@@ -259,7 +260,9 @@ export function HomePage() {
     useState<(typeof chartTimeframes)[number]>('1W')
   const [contactEmail, setContactEmail] = useState('')
   const [contactMessage, setContactMessage] = useState('')
-  const { pushToast } = useToast()
+  const [contactPending, setContactPending] = useState(false)
+  const [contactError, setContactError] = useState<string | null>(null)
+  const [contactSent, setContactSent] = useState(false)
 
   return (
     <div className="flex w-full flex-col">
@@ -724,32 +727,42 @@ export function HomePage() {
               Send an Enquiry
             </h3>
             <p className="mt-1 text-xs text-text-muted">
-              Frontend preview: validates locally and does not transmit
-              messages.
+              Send a message directly to the GTH support desk.
             </p>
             <form
               className="mt-4 flex flex-col gap-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault()
+                setContactError(null)
+                setContactSent(false)
+                const email = contactEmail.trim()
+                const message = contactMessage.trim()
                 if (
-                  !contactEmail.includes('@') ||
-                  contactMessage.trim().length < 5
+                  !/^\S+@\S+\.\S+$/.test(email) ||
+                  message.length < 5
                 ) {
-                  pushToast({
-                    tone: 'warning',
-                    title: 'Check enquiry fields',
-                    message: 'Enter a valid email and short message.',
-                  })
+                  setContactError('Enter a valid email and a message of at least 5 characters.')
                   return
                 }
-                pushToast({
-                  tone: 'info',
-                  title: 'Enquiry recorded locally',
-                  message:
-                    'Thanks. This preview cleared the form locally; no message was sent.',
+                const client = getSupabaseClient()
+                if (!client) {
+                  setContactError('Enquiry service is temporarily unavailable. Please email support@globaltradehyperliquid.com.')
+                  return
+                }
+                setContactPending(true)
+                const { error } = await client.from('support_tickets').insert({
+                  email,
+                  message,
+                  source: 'public_web',
                 })
-                setContactEmail('')
-                setContactMessage('')
+                if (error) {
+                  setContactError('Enquiry could not be sent. Please try again later.')
+                } else {
+                  setContactSent(true)
+                  setContactEmail('')
+                  setContactMessage('')
+                }
+                setContactPending(false)
               }}
             >
               <TextField
@@ -767,8 +780,10 @@ export function HomePage() {
                 placeholder="How can we assist?"
                 required
               />
-              <Button type="submit" className="w-full">
-                Submit
+              {contactError ? <p className="text-sm text-negative" role="alert">{contactError}</p> : null}
+              {contactSent ? <p className="text-sm text-positive" role="status">Thanks — your enquiry has been sent to the GTH support desk.</p> : null}
+              <Button type="submit" className="w-full" disabled={contactPending}>
+                {contactPending ? 'Sending...' : 'Submit'}
               </Button>
             </form>
           </div>
