@@ -1,44 +1,71 @@
 # Global Trade Hyperliquid — Route Inventory
 
 Defined in `src/config/routes.ts` and wired in `src/routes/AppRoutes.tsx`.
-
-**Inventory count:** 43 explicit URL paths across public/system (13), authentication (10), customer (9), and administrator (11) routes, plus one wildcard not-found route (44 route entries total). `/invest` and `/markets` are distinct paths that render the same discovery page.
+This inventory was refreshed against the current route configuration and page implementations.
 
 ## Public Routes (`PublicLayout`)
 
-| Path            | Component        | Notes                                                                   |
-| :-------------- | :--------------- | :---------------------------------------------------------------------- |
-| `/`             | `HomePage`       | Unified hero, categories, services, learning, about, contact            |
-| `/invest`       | `InvestPage`     | 6 asset classes, search/filters, illustrative chart, risk & broker info |
-| `/markets`      | `InvestPage`     | Alias to public investment discovery                                    |
-| `/how-it-works` | `HowItWorksPage` | Onboarding & Live/Demo separation overview                              |
-| `/learn`        | `LearnPage`      | Digital learning modules                                                |
-| `/about`        | `AboutPage`      | Company overview & principles                                           |
-| `/contact`      | `ContactPage`    | Contact information & local-only, non-submitting preview form           |
-| `/coming-soon`  | `ComingSoonPage` | Pre-launch page (`VITE_COMING_SOON=true` target)                        |
+| Path | Component | Current behavior / notes |
+| :--- | :--- | :--- |
+| `/` | `HomePage` | Public landing page with platform overview, services, learning and enquiry links. |
+| `/invest` | `InvestPage` | Public asset discovery across six classes; charts and quotes are illustrative pending licensed market-data integration. |
+| `/markets` | `InvestPage` | Alias displaying the same public investment discovery page as `/invest`. |
+| `/how-it-works` | `HowItWorksPage` | Explains account onboarding and Live/Demo separation. |
+| `/learn` | `LearnPage` | Public learning modules. |
+| `/about` | `AboutPage` | Company overview and platform principles. |
+| `/contact` | `ContactPage` | Enquiry form submits support tickets to the backend; includes validation, character limit, loading, error and confirmation states. |
+| `/coming-soon` | `ComingSoonPage` | Coming-soon screen; public routes can be gated by `VITE_COMING_SOON=true`. |
+| `/session-expired` | `SessionExpiredPage` | Session expiry information. |
+| `/account-suspended` | `AccountSuspendedPage` | Suspended account information. |
+| `/access-denied` | `AccessDeniedPage` | Access denied information. |
+| `/maintenance` | `MaintenancePage` | Maintenance notice. |
+| `/unavailable` | `UnavailablePage` | Service unavailable / error state. |
+| `*` | `NotFoundPage` | Public not-found route. |
 
-## Authentication & System Routes
+## Authentication Routes (`AuthLayout`)
 
-| Path                 | Layout         | Component                                                          |
-| :------------------- | :------------- | :----------------------------------------------------------------- |
-| `/login`             | `AuthLayout`   | `LoginPage` (Supabase Auth when configured; dev session otherwise) |
-| `/register`          | `AuthLayout`   | `RegisterPage` (Supabase Auth when configured)                     |
-| `/verify-email`      | `AuthLayout`   | `VerifyEmailPage` (preview; no email is sent)                      |
-| `/forgot-password`   | `AuthLayout`   | `ForgotPasswordPage` (preview; no email is sent)                   |
-| `/reset-password`    | `AuthLayout`   | `ResetPasswordPage` (preview; no password is changed)              |
-| `/recover`           | `AuthLayout`   | `RecoverPage` (preview; no recovery request is sent)               |
-| `/admin/login`       | `AuthLayout`   | `AdminLoginPage` (provisioned administrator Supabase Auth)         |
-| `/session-expired`   | `PublicLayout` | `SessionExpiredPage`                                               |
-| `/account-suspended` | `PublicLayout` | `AccountSuspendedPage`                                             |
-| `/access-denied`     | `PublicLayout` | `AccessDeniedPage`                                                 |
-| `/maintenance`       | `PublicLayout` | `MaintenancePage`                                                  |
-| `/unavailable`       | `PublicLayout` | `UnavailablePage` (500)                                            |
-| `*`                  | `PublicLayout` | `NotFoundPage` (404)                                               |
+| Path | Component | Current behavior / notes |
+| :--- | :--- | :--- |
+| `/login` | `LoginPage` | Supabase customer or provisioned administrator authentication when configured; fictional development auth only in permitted local development. |
+| `/register` | `RegisterPage` | Supabase-backed standard customer registration and account onboarding when configured. |
+| `/verify-email` | `VerifyEmailPage` | Static explanatory screen; not an independent resend/verification workflow. Supabase handles email confirmation. |
+| `/forgot-password` | `ForgotPasswordPage` | Sends Supabase password recovery email when configured; preview notice otherwise. |
+| `/auth/reset-password` | `ResetPasswordPage` | Validates recovery session and allows password update; route matches Supabase recovery redirect. |
+| `/recover` | `RecoverPage` | Separate recovery information/preview screen; not the active password-reset callback route. |
+| `/admin/login` | `AdminLoginPage` | Administrator login restricted to provisioned administrator accounts. |
 
 ## Customer Workspace (`RequireRole role="customer"` + `CustomerLayout`)
 
-- `/app` (`CustomerOverviewPage`), `/app/markets` (`CustomerMarketsPage`), `/app/trade` (`TradePage`), `/app/portfolio` (`PortfolioPage`), `/app/watchlist` (`WatchlistPage`), `/app/transfers` (`TransfersPage`), `/app/history` (`CustomerHistoryPage`), `/app/security` (`CustomerSecurityPage`), `/app/support` (`CustomerSupportPage`). Transaction and order history uses clearly labeled fictional Demo fixtures; Live history remains unavailable until backend integration.
+- `/app` — `CustomerOverviewPage`
+- `/app/markets` — `CustomerMarketsPage`
+- `/app/trade` — `TradePage` (trade UI only; live execution disabled)
+- `/app/portfolio` — `PortfolioPage` (live brokerage data not connected)
+- `/app/watchlist` — `WatchlistPage`
+- `/app/transfers` — `TransfersPage` (real transfers disabled; demo/preview content only)
+- `/app/history` — `CustomerHistoryPage` (live order/transaction history unavailable until backend integration)
+- `/app/security` — `CustomerSecurityPage` (backend-backed profile and account status; KYC uploads disabled)
+- `/app/support` — `CustomerSupportPage`
+
+The fictional `/demo` workspace uses `PublicDemoLayout` and remains separate from backend customer authentication/data.
 
 ## Administrator Workspace (`RequireRole role="administrator"` + `AdminLayout`)
 
-- `/admin` (`AdminOverviewPage`), `/admin/customers` (`AdminCustomersPage`), `/admin/finance` (`AdminFinancePage`), `/admin/trading-activity` (`AdminTradingActivityPage`), `/admin/brokers` (`AdminBrokersPage`), `/admin/payments` (`AdminPaymentsPage`), `/admin/content` (`AdminContentPage`), `/admin/support` (`AdminSupportPage`), `/admin/system` (`StatusListPage`). `/admin/security` is retained as a redirect alias to `/admin`. Trading activity, reports, and other administrative records remain unavailable until verified backend and broker sources exist; browser-side role checks do not authorize operational access.
+- `/admin` — `AdminOverviewPage`
+- `/admin/customers` — `AdminCustomersPage` (server-authorized customer directory and account status workflows)
+- `/admin/finance` — `AdminFinancePage` (live financial reporting unavailable without verified data sources)
+- `/admin/trading-activity` — `AdminTradingActivityPage` (live broker activity unavailable)
+- `/admin/brokers` — `AdminBrokersPage` (broker integration status/placeholder; execution not connected)
+- `/admin/payments` — `AdminPaymentsPage` (payment gateway not connected)
+- `/admin/security` — Redirect alias to `/admin`
+- `/admin/content` — `AdminContentPage`
+- `/admin/support` — `AdminSupportPage` (backend-backed support ticket queue and recent activity)
+- `/admin/system` — `StatusListPage` (integration status)
+
+Administrator customer-management and audit RPCs require server-side administrator authorization and MFA assurance (`aal2`). UI route guards are not a substitute for backend authorization.
+
+## Release and product limitations
+
+- Market quotes/charts remain illustrative until a licensed data provider is selected, contracted and integrated.
+- Live order execution, deposits, withdrawals, transfers, payment gateways, KYC document collection and live portfolio/order data are not enabled.
+- Public enquiry tickets persist in the backend; email notifications require SMTP configuration.
+- Authentication and recovery email delivery depend on hosted Supabase Auth and SMTP configuration.
