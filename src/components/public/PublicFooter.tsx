@@ -10,9 +10,9 @@ export function PublicFooter() {
           <div className="md:col-span-2">
             <Logo />
             <p className="mt-4 max-w-xl text-sm text-text-muted">
-              Global Trade Hyperliquid (GTH) is a real-money investment and
-              trading platform with an optional, strictly separated demo trading
-              environment.
+              Global Trade Hyperliquid (GTH) is the brokerage's digital customer
+              platform for onboarding, account access, market discovery, and
+              future trading services.
             </p>
             <p className="mt-2 text-xs text-on-surface-variant">
               Sandton, Johannesburg, South Africa · Fully remote operations ·

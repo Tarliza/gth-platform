@@ -72,8 +72,8 @@ export function AdminLayout() {
           </div>
           <p className="mt-1 text-[11px] text-text-muted">
             {backendConfigured
-              ? 'Backend database is configured. Broker feeds and payment gateways remain pending.'
-              : 'Backend database, broker feed, and payment gateway are not configured.'}
+              ? 'Backend database is configured. Brokerage execution infrastructure and payment gateways remain pending.'
+              : 'Backend database, brokerage execution infrastructure, and payment gateway are not configured.'}
           </p>
         </div>
       </aside>

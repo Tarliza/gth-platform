@@ -72,17 +72,17 @@ export const customerNav: NavItem[] = [
   {
     label: 'Markets',
     to: routes.customer.markets,
-    description: 'Asset discovery',
+    description: 'Market discovery',
   },
   {
     label: 'Trade',
     to: routes.customer.trade,
-    description: 'Order ticket preview',
+    description: 'Trading preview',
   },
   {
     label: 'Portfolio',
     to: routes.customer.portfolio,
-    description: 'Positions and PnL',
+    description: 'Account holdings',
   },
   {
     label: 'Watchlist',
@@ -92,7 +92,7 @@ export const customerNav: NavItem[] = [
   {
     label: 'Transfers',
     to: routes.customer.transfers,
-    description: 'Fictional ledger',
+    description: 'Funding status',
   },
   {
     label: 'History',
@@ -125,9 +125,9 @@ export const adminNav: NavItem[] = [
     description: 'Read-only order monitor',
   },
   {
-    label: 'Brokers',
+    label: 'Platform Integrations',
     to: routes.admin.brokers,
-    description: 'Liquidity links',
+    description: 'Service readiness',
   },
   {
     label: 'Payments',

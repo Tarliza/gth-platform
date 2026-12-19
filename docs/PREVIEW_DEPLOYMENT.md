@@ -47,7 +47,7 @@ met:
    do not expose the customer or administrator routes on the public website.
 2. Before publishing it, configure a Cloudflare Access self-hosted application
    for the entire dedicated hostname. Use an allowlist for the named client
-   reviewers and require an appropriate second factor. Do not rely on an
+   reviewers and use the access controls approved for that deployment. Do not rely on an
    unlisted URL, frontend password, browser storage, or a Vite environment
    variable.
 3. Ensure every alternate hostname/origin for that deployment is also protected

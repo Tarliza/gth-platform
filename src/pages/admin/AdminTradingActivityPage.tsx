@@ -106,7 +106,7 @@ function OrderDetailsUnavailable() {
         <h2 className="font-semibold text-text-primary">Order details</h2>
         <p className="mt-1 text-sm text-text-muted">
           Select an order from a verified monitoring feed to inspect its asset,
-          quantity, execution status, broker reference, and event timestamps.
+          quantity, execution status, execution reference, and event timestamps.
         </p>
       </div>
       <Button variant="secondary" disabled>
@@ -134,7 +134,7 @@ export function AdminTradingActivityPage() {
             balances, trade outcomes, returns, or transaction records.
           </p>
         </div>
-        <Badge tone="warning">Broker data unavailable</Badge>
+        <Badge tone="warning">Execution data unavailable</Badge>
       </div>
 
       <Tabs
@@ -159,12 +159,12 @@ export function AdminTradingActivityPage() {
               'Order type',
               'Quantity',
               'Execution status',
-              'Broker reference',
+              'Execution reference',
               'Date & time',
               'Details',
             ]}
             title="Customer order feed unavailable"
-            description="Order records will appear here only after verified backend and broker feeds are connected. No fictional customer or execution data is shown."
+            description="Order records will appear here only after the brokerage's verified backend and execution infrastructure are connected. No fictional customer or execution data is shown."
           />
           <OrderDetailsUnavailable />
         </div>
@@ -181,11 +181,11 @@ export function AdminTradingActivityPage() {
               'Asset / category',
               'Activity',
               'Execution status',
-              'Broker reference',
+              'Execution reference',
               'Date & time',
             ]}
             title="Trading activity history unavailable"
-            description="Immutable order and execution events require a connected backend audit stream and verified broker source."
+            description="Immutable order and execution events require a connected backend audit stream and verified execution source."
           />
         </div>
       ) : null}
@@ -227,7 +227,7 @@ export function AdminTradingActivityPage() {
           <div className="min-w-0">
             <EmptyState
               title="Reporting data unavailable"
-              description="Reports require verified customer order records, broker execution events, and an authorized backend reporting service. No sample financial report is generated."
+              description="Reports require verified customer order records, execution events from the brokerage infrastructure, and an authorized backend reporting service. No sample financial report is generated."
             />
           </div>
         </div>

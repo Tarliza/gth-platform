@@ -285,9 +285,10 @@ export function HomePage() {
                 <span className="text-brand-emerald">Made Approachable.</span>
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-on-surface-variant md:text-lg">
-                Global Trade Hyperliquid is built for real-money investing
-                across six global asset classes, paired with an optional,
-                strictly separated demo environment for practice.
+                Global Trade Hyperliquid is the brokerage business's digital
+                platform for customer onboarding, account access, market
+                discovery, and future trading services. A separate demo
+                environment is available for product familiarisation.
               </p>
             </div>
 
@@ -370,9 +371,9 @@ export function HomePage() {
                 Explore 6 Core Asset Classes
               </h2>
               <p className="max-w-2xl text-sm text-on-surface-variant">
-                Access structured multi-asset workflows across global markets.
-                Live market feeds connect once licensed data providers are
-                onboarded.
+                Explore the market areas the brokerage platform is being
+                prepared to support. Live prices and trading services will be
+                announced when the relevant infrastructure is operational.
               </p>
             </div>
           </div>
@@ -447,8 +448,8 @@ export function HomePage() {
                 Clean, Intuitive Account Control
               </h2>
               <p className="max-w-xl text-sm text-on-surface-variant">
-                Real-money portfolio oversight and optional demo practice are
-                engineered as separate environments from the ground up.
+                Customer account access, platform discovery, and support are
+                designed around the brokerage's own digital experience.
               </p>
             </div>
           </div>
@@ -500,14 +501,14 @@ export function HomePage() {
 
             <div className="flex flex-col justify-between rounded-xl bg-surface-mid p-4 lg:col-span-4">
               <div className="space-y-2">
-                <Badge tone="neutral">Brokers &amp; Execution</Badge>
+                <Badge tone="neutral">Platform Services</Badge>
                 <h3 className="text-xl font-bold text-on-surface">
-                  Modular Licensed Broker Integration
+                  One Brokerage Platform
                 </h3>
                 <p className="text-xs leading-relaxed text-on-surface-variant">
-                  GTH connects to client-selected licensed brokers and payment
-                  providers through isolated service adapters. No broker
-                  partnership or fee rate is assumed prior to formal onboarding.
+                  GTH is being developed as the brokerage's own customer
+                  platform. Customers can create an account, access their
+                  workspace, explore markets, and contact support in one place.
                 </p>
               </div>
               <div className="mt-4 rounded-lg bg-surface-low p-2 text-xs">
@@ -515,7 +516,7 @@ export function HomePage() {
                   Current Integration State
                 </p>
                 <p className="mt-1 text-warning">
-                  Broker integration pending · Payment services unavailable
+                  Trading and funding services are not yet available
                 </p>
               </div>
             </div>
@@ -567,7 +568,7 @@ export function HomePage() {
               {
                 num: '01',
                 title: 'Register & Choose Context',
-                body: 'Create an account profile and explore either an isolated Demo workspace or prepare for Live verification.',
+                body: 'Create a customer account profile and access the brokerage platform workspace.',
               },
               {
                 num: '02',
@@ -576,8 +577,8 @@ export function HomePage() {
               },
               {
                 num: '03',
-                title: 'Connect Live Services Later',
-                body: 'Licensed market feeds, broker execution, funding, and live account records remain pending integration.',
+                title: 'Services will follow activation',
+                body: 'Live market data, trading, and funding remain unavailable until the brokerage activates and verifies those services.',
               },
             ].map((step) => (
               <div
@@ -693,8 +694,8 @@ export function HomePage() {
                 Contact Our Desk
               </h2>
               <p className="text-sm text-on-surface-variant">
-                Questions about platform onboarding, broker integration
-                readiness, or demo access?
+                Questions about platform onboarding, account access, support, or
+                demo access?
               </p>
             </div>
             <div className="space-y-3">
@@ -754,7 +755,9 @@ export function HomePage() {
                 }
                 const client = getSupabaseClient()
                 if (!client) {
-                  setContactError('Enquiry service is temporarily unavailable. Please email support@globaltradehyperliquid.com.')
+                  setContactError(
+                    'Enquiry service is temporarily unavailable. Please email support@globaltradehyperliquid.com.',
+                  )
                   return
                 }
                 setContactPending(true)
@@ -763,7 +766,9 @@ export function HomePage() {
                   message,
                 })
                 if (error) {
-                  setContactError('Enquiry could not be sent. Please try again later.')
+                  setContactError(
+                    'Enquiry could not be sent. Please try again later.',
+                  )
                 } else {
                   setContactSent(true)
                   setContactEmail('')
@@ -788,12 +793,28 @@ export function HomePage() {
                 maxLength={MAX_SUPPORT_MESSAGE_LENGTH}
                 required
               />
-              <p className="-mt-3 text-right text-xs text-text-muted" aria-live="polite">
-                {contactMessage.length.toLocaleString()} / {MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()}
+              <p
+                className="-mt-3 text-right text-xs text-text-muted"
+                aria-live="polite"
+              >
+                {contactMessage.length.toLocaleString()} /{' '}
+                {MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()}
               </p>
-              {contactError ? <p className="text-sm text-negative" role="alert">{contactError}</p> : null}
-              {contactSent ? <p className="text-sm text-positive" role="status">Thanks — your enquiry has been sent to the GTH support desk.</p> : null}
-              <Button type="submit" className="w-full" disabled={contactPending}>
+              {contactError ? (
+                <p className="text-sm text-negative" role="alert">
+                  {contactError}
+                </p>
+              ) : null}
+              {contactSent ? (
+                <p className="text-sm text-positive" role="status">
+                  Thanks — your enquiry has been sent to the GTH support desk.
+                </p>
+              ) : null}
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={contactPending}
+              >
                 {contactPending ? 'Sending...' : 'Submit'}
               </Button>
             </form>
@@ -850,8 +871,8 @@ export function InvestPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-base text-on-surface-variant md:text-lg">
             {isMarkets
-              ? 'Review illustrative market data and trends while licensed provider feeds remain pending.'
-              : 'Discover six core asset classes. Live market prices, broker execution, and funding remain unavailable until licensed backend integrations are connected.'}
+              ? 'Review illustrative market data and trends while the brokerage prepares its market-data service.'
+              : 'Explore the platform market areas and customer workflow. Live prices, trading, and funding remain unavailable until the brokerage activates those services.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <Link to={routes.register}>
@@ -1055,8 +1076,8 @@ export function HowItWorksPage() {
           From onboarding to portfolio oversight
         </h1>
         <p className="mt-4 max-w-2xl text-base text-on-surface-variant">
-          GTH separates Live real-money accounts from fictional Demo accounts
-          across every layer.
+          GTH brings customer onboarding, account access, market discovery, and
+          support into the brokerage's own digital platform.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
@@ -1078,10 +1099,11 @@ export function HowItWorksPage() {
         </div>
         <div className="rounded-2xl bg-surface-low p-6">
           <p className="label-micro text-primary">03 · Live readiness</p>
-          <h2 className="mt-2 text-lg font-bold">Connect licensed services</h2>
+          <h2 className="mt-2 text-lg font-bold">Await platform activation</h2>
           <p className="mt-2 text-sm text-on-surface-variant">
-            Live feeds, broker execution, funding, and account records remain
-            unavailable until approved integrations are connected.
+            Live market data, trading, funding, and account services remain
+            unavailable until they are implemented and activated by the
+            brokerage.
           </p>
         </div>
       </div>
@@ -1121,9 +1143,9 @@ export function AboutPage() {
       </h1>
       <p className="text-base text-on-surface-variant">
         Global Trade Hyperliquid (GTH) operates from Sandton, Johannesburg,
-        South Africa with fully remote operations. Our platform brings
-        multi-asset discovery, real-money account workflows, and an optional
-        demo practice environment into one unified interface.
+        South Africa with fully remote operations. Our platform brings customer
+        onboarding, account access, market discovery, support, and future
+        trading services into one brokerage-owned digital platform.
       </p>
       <div className="rounded-2xl bg-surface-low p-6">
         <h2 className="text-lg font-bold text-on-surface">
@@ -1136,8 +1158,8 @@ export function AboutPage() {
           </li>
           <li>Explicit risk disclosures and transparent integration status.</li>
           <li>
-            No fabricated performance claims, testimonials, or unverified broker
-            partnerships.
+            No fabricated performance claims, testimonials, partnerships, or
+            claims that unavailable services are operational.
           </li>
         </ul>
       </div>
@@ -1205,10 +1227,7 @@ export function ContactPage() {
         </p>
       </div>
       <div className="rounded-2xl bg-surface-low p-6">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={submit}
-        >
+        <form className="flex flex-col gap-4" onSubmit={submit}>
           <TextField
             label="Your email"
             type="email"
@@ -1223,11 +1242,23 @@ export function ContactPage() {
             maxLength={MAX_SUPPORT_MESSAGE_LENGTH}
             required
           />
-          <p className="-mt-3 text-right text-xs text-text-muted" aria-live="polite">
-            {message.length.toLocaleString()} / {MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()}
+          <p
+            className="-mt-3 text-right text-xs text-text-muted"
+            aria-live="polite"
+          >
+            {message.length.toLocaleString()} /{' '}
+            {MAX_SUPPORT_MESSAGE_LENGTH.toLocaleString()}
           </p>
-          {error ? <p className="text-sm text-negative" role="alert">{error}</p> : null}
-          {sent ? <p className="text-sm text-positive" role="status">Thanks — your enquiry has been sent to the GTH support desk.</p> : null}
+          {error ? (
+            <p className="text-sm text-negative" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {sent ? (
+            <p className="text-sm text-positive" role="status">
+              Thanks — your enquiry has been sent to the GTH support desk.
+            </p>
+          ) : null}
           <Button type="submit" className="w-fit" disabled={pending}>
             {pending ? 'Sending...' : 'Send enquiry'}
           </Button>

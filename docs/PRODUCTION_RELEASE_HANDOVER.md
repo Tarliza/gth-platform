@@ -76,9 +76,9 @@ rotation, password policy, rate limits, and SMTP delivery are production-ready.
 Because the application exposes registration and recovery flows, hosted
 `enable_signup` must be deliberately enabled or the product must be released
 with registration disabled and an approved invitation process. Anonymous sign-in
-must remain disabled. Enable and verify TOTP enrollment/verification for the
-administrator access policy. Test redirect allow-list behavior from a clean
-browser; do not use wildcard redirect URLs.
+must remain disabled. Administrator access uses password authentication plus
+server-side role authorization; MFA is not required. Test redirect allow-list
+behavior from a clean browser; do not use wildcard redirect URLs.
 
 ## First administrator provisioning (operator-only)
 
@@ -98,8 +98,8 @@ browser; do not use wildcard redirect URLs.
    for trusted service-role/operator execution and writes the provisioning
    audit event.
 
-4. Sign in at the approved admin URL, enroll a TOTP authenticator, verify it,
-   and confirm the administrator can use `/admin` with the standard authenticated session.
+4. Sign in at the approved admin URL and confirm the provisioned administrator
+   can use `/admin` with the standard authenticated session.
 5. Remove the temporary password through the normal password-change flow and
    store recovery material in the organization's approved secret manager.
 

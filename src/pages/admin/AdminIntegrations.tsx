@@ -22,24 +22,26 @@ export function AdminBrokersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-secondary">
-            Modular execution architecture
+            Platform service readiness
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
-            Broker Management
+            Brokerage Infrastructure
           </h1>
           <p className="mt-1 text-sm text-text-muted">
-            Broker integration pending. No real broker has been selected or
-            connected yet.
+            The brokerage's own execution systems, market-data feed, and
+            required technical services are not yet configured or available.
           </p>
         </div>
         <Button variant="secondary" onClick={() => setConfigOpen(true)}>
-          Preview adapter configuration
+          Platform execution adapter configuration (Preview)
         </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="border-t-2 border-t-electric-blue">
-          <p className="label-micro text-text-muted">Broker connection</p>
+          <p className="label-micro text-text-muted">
+            Execution infrastructure
+          </p>
           <p className="mt-2 text-2xl font-bold text-warning">Not connected</p>
         </Card>
         <Card className="border-t-2 border-t-brand-violet">
@@ -55,8 +57,8 @@ export function AdminBrokersPage() {
       </div>
 
       <EmptyState
-        title="Broker integration pending"
-        description="Client-approved licensed broker details and API credentials will be configured here during the broker integration phase. No broker is selected on the client's behalf."
+        title="Brokerage execution infrastructure is awaiting the client's approved technical configuration."
+        description="The brokerage's own execution systems, market-data feed, and required technical services must be connected before live execution can be enabled. No live trading action is available."
       />
 
       <Dialog
@@ -65,7 +67,7 @@ export function AdminBrokersPage() {
           setConfigOpen(false)
           setMaskedKey('')
         }}
-        title="Broker Adapter Configuration (Preview)"
+        title="Platform execution adapter configuration (Preview)"
         description="Credential fields are masked and discarded on close. No external API calls are made."
       >
         <div className="flex flex-col gap-4">
@@ -84,7 +86,7 @@ export function AdminBrokersPage() {
             ]}
           />
           <TextField
-            label="API Key (Masked, not stored)"
+            label="Execution service credential (Masked, not stored)"
             type="password"
             value={maskedKey}
             onChange={(e) => setMaskedKey(e.target.value)}
@@ -92,7 +94,7 @@ export function AdminBrokersPage() {
           />
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" disabled>
-              Connection test unavailable
+              Infrastructure test unavailable
             </Button>
             <Button onClick={() => setConfirmProd(true)}>
               Review production requirements
@@ -105,7 +107,7 @@ export function AdminBrokersPage() {
         open={confirmProd}
         onClose={() => setConfirmProd(false)}
         title="Production Activation Locked"
-        message="Production broker activation requires verified licensing, backend secrets management, and compliance approval."
+        message="Production service activation requires the brokerage's approved infrastructure, backend secrets management, and operational approval."
         confirmLabel="Acknowledge"
         onConfirm={() =>
           pushToast({ tone: 'info', title: 'Production remains locked' })

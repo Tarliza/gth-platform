@@ -69,7 +69,7 @@ export function PublicHeader() {
           <div className="hidden items-center gap-2 rounded-full bg-surface-high/70 px-3 py-1 md:flex">
             <span className="h-2 w-2 rounded-full bg-primary-container" />
             <span className="label-micro font-semibold text-primary">
-              {appEnvironment.comingSoon ? 'Pre-launch' : 'Live & Demo'}
+              {appEnvironment.comingSoon ? 'Pre-launch' : 'Platform Preview'}
             </span>
           </div>
 

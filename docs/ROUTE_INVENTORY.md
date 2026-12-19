@@ -1,4 +1,4 @@
-# Global Trade Hyperliquid — Route Inventory
+﻿# Global Trade Hyperliquid — Route Inventory
 
 Defined in `src/config/routes.ts` and wired in `src/routes/AppRoutes.tsx`.
 This inventory was refreshed against the current route configuration and page implementations.
@@ -10,7 +10,7 @@ This inventory was refreshed against the current route configuration and page im
 | `/` | `HomePage` | Public landing page with platform overview, services, learning and enquiry links. |
 | `/invest` | `InvestPage` | Public asset discovery across six classes; charts and quotes are illustrative pending licensed market-data integration. |
 | `/markets` | `InvestPage` | Alias displaying the same public investment discovery page as `/invest`. |
-| `/how-it-works` | `HowItWorksPage` | Explains account onboarding and Live/Demo separation. |
+| `/how-it-works` | `HowItWorksPage` | Explains brokerage-platform onboarding, service availability, and Live/Demo separation. |
 | `/learn` | `LearnPage` | Public learning modules. |
 | `/about` | `AboutPage` | Company overview and platform principles. |
 | `/contact` | `ContactPage` | Enquiry form submits support tickets to the backend; includes validation, character limit, loading, error and confirmation states. |
@@ -50,18 +50,9 @@ The fictional `/demo` workspace uses `PublicDemoLayout` and remains separate fro
 
 ## Administrator Workspace (`RequireRole role="administrator"` + `AdminLayout`)
 
-- `/admin` — `AdminOverviewPage`
-- `/admin/customers` — `AdminCustomersPage` (server-authorized customer directory and account status workflows)
-- `/admin/finance` — `AdminFinancePage` (live financial reporting unavailable without verified data sources)
-- `/admin/trading-activity` — `AdminTradingActivityPage` (live broker activity unavailable)
-- `/admin/brokers` — `AdminBrokersPage` (broker integration status/placeholder; execution not connected)
-- `/admin/payments` — `AdminPaymentsPage` (payment gateway not connected)
-- `/admin/security` — Redirect alias to `/admin`
-- `/admin/content` — `AdminContentPage`
-- `/admin/support` — `AdminSupportPage` (backend-backed support ticket queue and recent activity)
-- `/admin/system` — `StatusListPage` (integration status)
+- `/admin` (`AdminOverviewPage`), `/admin/customers` (`AdminCustomersPage`), `/admin/finance` (`AdminFinancePage`), `/admin/trading-activity` (`AdminTradingActivityPage`), `/admin/brokers` (`AdminIntegrationsPage`), `/admin/payments` (`AdminPaymentsPage`), `/admin/content` (`AdminContentPage`), `/admin/support` (`AdminSupportPage`), `/admin/system` (`StatusListPage`). `/admin/security` is retained as a redirect alias to `/admin`. Trading activity, reports, and other administrative records remain unavailable until verified backend sources exist; browser-side role checks do not authorize operational access.
 
-Administrator customer-management and audit RPCs require server-side administrator authorization and MFA assurance (`aal2`). UI route guards are not a substitute for backend authorization.
+Administrator authentication uses Supabase email/password plus the server-side administrator role check. MFA enrollment, challenges, and `aal2` enforcement are not part of the current model.
 
 ## Release and product limitations
 

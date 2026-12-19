@@ -9,7 +9,7 @@
 - **Public Website** (`src/pages/PublicPages.tsx`): Unified homepage (`/`), multi-asset investment discovery (`/invest`, `/markets`), plus `/how-it-works`, `/learn`, `/about`, `/contact`.
 - **Authentication & System** (`src/pages/authPages.tsx`, `src/pages/systemPages.tsx`): Customer login, registration, password reset/recovery, separate administrator login, plus Coming Soon (`/coming-soon`), session expired, suspended, access denied, maintenance, 500, and 404 views.
 - **Customer Workspace** (`src/pages/customer/`): Account overview, Markets discovery, Trade order review, Portfolio & allocation, Deposits & withdrawals, transaction/order history, Watchlist, KYC/Profile/Security, Support/Learning/Demo management. Demo history fixtures are fictional and isolated; Live data is unavailable until backend integrations exist.
-- **Administrator Workspace** (`src/pages/admin/`): Operations overview, read-only Customer directory, KYC/compliance, Financial operations, read-only trading activity and reporting, Content/category/learning, Support, Security/RBAC/audit, Broker and Payment configuration previews, Integration status. Operational records are unavailable; financial exports, broker tests, and payment tests are disabled.
+- **Administrator Workspace** (`src/pages/admin/`): Operations overview, read-only Customer directory, KYC/compliance, Financial operations, read-only trading activity and reporting, Content/category/learning, Support, Security/RBAC/audit, brokerage execution-infrastructure and payment configuration previews, and integration status. Operational records are unavailable; financial exports, execution-infrastructure tests, and payment tests are disabled.
 - **Route count**: 43 explicit paths plus one wildcard not-found route (44 route entries total); see `docs/ROUTE_INVENTORY.md`.
 
 ## Live vs Demo Separation
@@ -21,11 +21,11 @@
 ## Client handover checklist
 
 - [ ] After credentials are supplied, smoke-test `/login`, `/app`, and `/admin`.
-- [ ] Verify admin MFA and administrator role/RLS behavior.
+- [ ] Verify administrator password authentication, server-side role checks, and RLS behavior.
 - [ ] Swap the commercial market-data API key in server-side configuration and verify the licensed feed before changing any balance source from `demo`.
 - [ ] Obtain KYC and `id_number` sign-off before enabling account operations.
 - [ ] Apply and verify the `withdrawal_callback_requests` migration, including owner-only insert/read and admin/service status management.
-- [ ] Supply and verify `VITE_EXTERNAL_TRADE_URL` plus approved support contact values before production handoff.
+- [ ] Supply approved support contact values before production handoff.
 - [ ] In Supabase Auth → URL Configuration, allow-list `https://www.globaltradehyperliquid.com/auth/reset-password` and the Cloudflare Pages preview/staging URLs used for recovery testing.
 - Administrator records are not seeded with fictional live data. Unconnected data sources display unavailable/not-connected states.
 
@@ -35,6 +35,7 @@
 - `tradingService` (`src/services/tradingService.ts`) hard-disables `previewOrder` and `submitOrder`.
 - Frontend `RequireRole` (`src/routes/guards.tsx`) is a UI navigation guard only; server-side RBAC and RLS are required for production.
 - Administrators have no arbitrary balance, profit, return, or transaction manipulation controls.
+- Administrator access uses password authentication and server-side role authorization without MFA. Customer/admin separation, RLS, and role checks must remain in place.
 - Password reset/recovery, registration, KYC, support, notification preferences, and administrator role actions remain preview or pending integrations. Supabase Auth credentials are sent only to the configured Supabase project; no financial requests or identity files are transmitted.
 
 ## Responsive & Functional Verification

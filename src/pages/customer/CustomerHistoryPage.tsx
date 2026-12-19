@@ -185,7 +185,7 @@ export function CustomerHistoryPage() {
     },
     {
       key: 'broker',
-      header: 'Broker reference',
+      header: 'Execution reference',
       render: (row) => row.brokerReference,
     },
     {
@@ -217,7 +217,7 @@ export function CustomerHistoryPage() {
         </div>
         <EmptyState
           title="Live history is unavailable"
-          description="Transaction, deposit, withdrawal, and order records will appear after verified account, payment, and broker data sources are connected. Demo fixtures are not shown in Live mode."
+          description="Transaction, deposit, withdrawal, and order records will appear after verified account, payment, and brokerage execution data sources are connected. Demo fixtures are not shown in Live mode."
         />
       </div>
     )
@@ -240,7 +240,7 @@ export function CustomerHistoryPage() {
             Transaction &amp; Order History
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-text-muted">
-            These local examples are simulated and are not payment or broker
+            These local examples are simulated and are not payment or execution
             records. No transactions or orders were executed.
           </p>
         </div>
@@ -446,7 +446,7 @@ export function CustomerHistoryPage() {
               value={selectedRecord.record.executionStatus}
             />
             <DetailItem
-              label="Broker reference"
+              label="Execution reference"
               value={selectedRecord.record.brokerReference}
             />
             <DetailItem

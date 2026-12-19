@@ -9,9 +9,9 @@ export const platformStatusService: PlatformStatusService = {
         note: 'Not connected. Quotes are fictional fixtures.',
       },
       {
-        name: 'Broker connectivity',
+        name: 'Execution infrastructure',
         configured: false,
-        note: 'Not configured. No broker credentials are stored.',
+        note: "Not connected. The brokerage's execution systems and required technical credentials are not configured.",
       },
       {
         name: 'Payment gateways',

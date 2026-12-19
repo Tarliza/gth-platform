@@ -38,8 +38,8 @@ export function AdminOverviewPage() {
           Administrator Overview
         </h1>
         <p className="mt-1 text-sm text-text-muted">
-          Live operational metrics await backend database, broker, and payment
-          provider integration.
+          Live operational metrics await the brokerage's backend, execution
+          infrastructure, and payment-service configuration.
         </p>
       </div>
 
@@ -57,15 +57,15 @@ export function AdminOverviewPage() {
           </Link>
         </Card>
         <Card className="border-t-2 border-t-warning">
-          <p className="label-micro text-text-muted">Broker Connectivity</p>
-          <p className="mt-2 text-lg font-bold text-warning">
-            Integration pending
+          <p className="label-micro text-text-muted">
+            Execution Infrastructure
           </p>
+          <p className="mt-2 text-lg font-bold text-warning">Not connected</p>
           <Link
             to={routes.admin.brokers}
             className="mt-2 inline-block text-xs text-primary"
           >
-            Broker management →
+            Brokerage infrastructure →
           </Link>
         </Card>
         <Card className="border-t-2 border-t-brand-cyan">
@@ -333,7 +333,7 @@ export function AdminFinancePage() {
       {tab === 'monitoring' ? (
         <EmptyState
           title="Transaction data unavailable"
-          description="Live deposits, withdrawals, and trade settlements are unavailable until payment providers and broker ledgers are connected."
+          description="Live deposits, withdrawals, and trade settlements are unavailable until payment services and the brokerage's execution infrastructure are connected."
         />
       ) : null}
 

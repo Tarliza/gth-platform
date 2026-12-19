@@ -33,7 +33,7 @@ All frontend service interfaces live in `src/types/services.ts` and domain types
 - `POST /api/transfers/deposit` & `POST /api/transfers/withdraw` — Payment provider integration (ZAR EFT / USD card).
 - `GET /api/admin/payments` & `POST /api/admin/payments/webhooks/test` — Gateway health & webhook monitoring.
 
-## 6. KYC, Admin & Broker Management
+## 6. KYC, Admin & Platform Operations
 
 - `POST /api/kyc/submissions` — Encrypted identity document upload (disabled in frontend).
 - `GET /api/admin/kyc` & `POST /api/admin/kyc/:id/decision` — Compliance approve/reject with logged reason.
@@ -42,7 +42,7 @@ All frontend service interfaces live in `src/types/services.ts` and domain types
 - `GET /api/admin/trading-activity/orders?q=&type=&status=&from=&to=&page=&pageSize=` — Read-only customer order monitoring, including broker references and execution status.
 - `GET /api/admin/trading-activity/events?q=&from=&to=&page=&pageSize=` — Immutable order and execution activity history.
 - `GET /api/admin/trading-activity/reports?from=&to=&format=` — Authorized read-only activity report. Report creation/export remains disabled in the frontend until this data source and its access controls are implemented.
-- `GET /api/admin/brokers` & `POST /api/admin/brokers/:id/test` — Client-selected broker adapters.
+- `GET /api/admin/platform-services` — Readiness status for the brokerage's own market-data, trading, funding, and account services. No third-party broker directory or selection flow is part of the product.
 
 ## 7. Support, Preferences & Platform Content
 

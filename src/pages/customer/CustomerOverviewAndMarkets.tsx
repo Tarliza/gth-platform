@@ -224,7 +224,7 @@ export function CustomerOverviewPage() {
           ) : (
             <EmptyState
               title="Market data & live trajectory unavailable"
-              description="Live portfolio charts and market prices will display once licensed market-data and broker integrations are connected."
+              description="Live portfolio charts and market prices will display once the brokerage activates its verified market-data and account services."
             />
           )}
         </Card>
@@ -306,7 +306,7 @@ export function CustomerOverviewPage() {
         ) : (
           <EmptyState
             title="Transaction history unavailable"
-            description="Live account balances, deposits, and order histories cannot be queried until verified backend, broker, and payment integrations are enabled."
+            description="Live account balances, deposits, and order histories cannot be queried until verified backend, brokerage execution, and payment services are enabled."
           />
         )}
       </section>

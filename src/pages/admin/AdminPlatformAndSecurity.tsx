@@ -104,7 +104,6 @@ export function AdminContentPage() {
           ))}
         </div>
       ) : null}
-
     </div>
   )
 }
@@ -112,7 +111,9 @@ export function AdminContentPage() {
 export function AdminSupportPage() {
   type SupportTicket = Database['public']['Tables']['support_tickets']['Row']
   const [tickets, setTickets] = useState<SupportTicket[]>([])
-  const [statusFilter, setStatusFilter] = useState<'all' | SupportTicket['status']>('all')
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | SupportTicket['status']
+  >('all')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
@@ -158,7 +159,10 @@ export function AdminSupportPage() {
       .select('*')
       .single()
     if (updateError) setError('Ticket update could not be saved.')
-    else if (data) setTickets((current) => current.map((ticket) => (ticket.id === id ? data : ticket)))
+    else if (data)
+      setTickets((current) =>
+        current.map((ticket) => (ticket.id === id ? data : ticket)),
+      )
     setSavingId(null)
   }
 
@@ -178,14 +182,21 @@ export function AdminSupportPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-text-muted">
-            Public enquiries are visible to administrators only. No financial balances are editable here.
+            Public enquiries are visible to administrators only. No financial
+            balances are editable here.
           </p>
-          {error ? <p className="mt-2 text-sm text-negative" role="alert">{error}</p> : null}
+          {error ? (
+            <p className="mt-2 text-sm text-negative" role="alert">
+              {error}
+            </p>
+          ) : null}
         </div>
         <SelectField
           label="Status filter"
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
+          onChange={(event) =>
+            setStatusFilter(event.target.value as typeof statusFilter)
+          }
           options={[
             { value: 'all', label: 'All statuses' },
             { value: 'open', label: 'Open' },
@@ -196,31 +207,54 @@ export function AdminSupportPage() {
         />
       </div>
       {loading ? (
-        <Card><p className="text-sm text-text-muted">Loading support tickets...</p></Card>
+        <Card>
+          <p className="text-sm text-text-muted">Loading support tickets...</p>
+        </Card>
       ) : visibleTickets.length === 0 ? (
-        <EmptyState title="No support tickets" description="No tickets match the selected status filter." />
+        <EmptyState
+          title="No support tickets"
+          description="No tickets match the selected status filter."
+        />
       ) : (
         <div className="grid gap-4">
           {visibleTickets.map((ticket) => (
             <Card key={ticket.id} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-on-surface">{ticket.email}</p>
+                  <p className="text-sm font-semibold text-on-surface">
+                    {ticket.email}
+                  </p>
                   <p className="text-xs text-text-muted">
-                    {new Date(ticket.created_at).toLocaleString('en-ZA')} · {ticket.source}
+                    {new Date(ticket.created_at).toLocaleString('en-ZA')} ·{' '}
+                    {ticket.source}
                   </p>
                 </div>
-                <Badge tone={ticket.status === 'open' ? 'warning' : ticket.status === 'resolved' || ticket.status === 'closed' ? 'positive' : 'neutral'}>
+                <Badge
+                  tone={
+                    ticket.status === 'open'
+                      ? 'warning'
+                      : ticket.status === 'resolved' ||
+                          ticket.status === 'closed'
+                        ? 'positive'
+                        : 'neutral'
+                  }
+                >
                   {ticket.status.replace('_', ' ')}
                 </Badge>
               </div>
-              <p className="whitespace-pre-wrap text-sm text-text-muted">{ticket.message}</p>
+              <p className="whitespace-pre-wrap text-sm text-text-muted">
+                {ticket.message}
+              </p>
               <div className="grid gap-3 md:grid-cols-[14rem_1fr_auto] md:items-end">
                 <SelectField
                   label="Status"
                   value={ticket.status}
                   disabled={savingId === ticket.id}
-                  onChange={(event) => void updateTicket(ticket.id, { status: event.target.value as SupportTicket['status'] })}
+                  onChange={(event) =>
+                    void updateTicket(ticket.id, {
+                      status: event.target.value as SupportTicket['status'],
+                    })
+                  }
                   options={[
                     { value: 'open', label: 'Open' },
                     { value: 'in_progress', label: 'In progress' },
@@ -241,8 +275,15 @@ export function AdminSupportPage() {
                   variant="secondary"
                   disabled={savingId === ticket.id}
                   onClick={() => {
-                    const field = document.getElementById(`admin-notes-${ticket.id}`)
-                    void updateTicket(ticket.id, { admin_notes: field instanceof HTMLTextAreaElement ? field.value : null })
+                    const field = document.getElementById(
+                      `admin-notes-${ticket.id}`,
+                    )
+                    void updateTicket(ticket.id, {
+                      admin_notes:
+                        field instanceof HTMLTextAreaElement
+                          ? field.value
+                          : null,
+                    })
                   }}
                 >
                   Save notes
@@ -326,8 +367,8 @@ export function AdminSecurityPage() {
               (no balance edits).
             </li>
             <li>
-              • Super Administrator: Manage RBAC, broker slots, and payment
-              slots (no arbitrary balance edits).
+              • Super Administrator: Manage RBAC, execution infrastructure, and
+              payment slots (no arbitrary balance edits).
             </li>
           </ul>
         </Card>

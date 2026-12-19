@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Badge } from '../../components/ui/Badge'
-import { ExternalTradeHandoff } from '../../components/customer/ExternalTradeHandoff'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Checkbox } from '../../components/ui/Checkbox'
@@ -151,10 +150,9 @@ export function TradePage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-warning/25 bg-warning/10 p-4">
         <p className="max-w-2xl text-sm text-warning">
-          External trading is a separate venue. Balances and execution happen
-          outside Global Trade Hyperliquid.
+          Trading is not yet available in the GTH platform. This interface is a
+          product preview and does not place orders.
         </p>
-        <ExternalTradeHandoff label="Continue to external trading" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -169,13 +167,13 @@ export function TradePage() {
           ) : (
             <EmptyState
               title="Market data unavailable"
-              description="Live market charts and orderbook feeds require a connected licensed broker. Switch to Demo mode to inspect fictional fixtures."
+              description="Live market charts and orderbook feeds are not yet available in the GTH platform. Switch to Demo mode to inspect fictional fixtures."
             />
           )}
           <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
             {simulation
               ? 'Order previews are recorded in this visit’s demo history.'
-              : 'Broker integration pending. Order execution is hard-disabled in this frontend build.'}
+              : 'Trading services are not yet activated. Order execution is hard-disabled in this frontend build.'}
           </div>
         </Card>
 
@@ -251,9 +249,9 @@ export function TradePage() {
               </span>
             </div>
             <div className="mt-2 flex justify-between">
-              <span className="text-text-muted">Estimated broker fee</span>
+              <span className="text-text-muted">Estimated platform fee</span>
               <span className="text-text-muted">
-                Pending broker integration
+                Fee information unavailable
               </span>
             </div>
           </div>
@@ -286,7 +284,7 @@ export function TradePage() {
         message={
           simulation
             ? `Record a simulated ${orderType} order to ${side} ${quantity} units of ${symbol}?`
-            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Confirming tests the disabled tradingService safeguard and does not place a live or demo broker order.`
+            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Confirming tests the disabled tradingService safeguard and does not place a live or demo execution order.`
         }
         confirmLabel={
           simulation ? 'Record Simulated Order' : 'Test Disabled Submit'
@@ -374,7 +372,7 @@ export function PortfolioPage() {
         </div>
         <EmptyState
           title="Live portfolio is unavailable"
-          description="Live holdings, valuations, and transaction histories remain isolated from Demo fixtures and will populate only after verified backend and broker integrations are connected."
+          description="Live holdings, valuations, and transaction histories remain isolated from Demo fixtures and will populate only after the brokerage's verified account services are activated."
         />
       </div>
     )
@@ -513,7 +511,8 @@ export function TransfersPage() {
   const [callbackSubmitting, setCallbackSubmitting] = useState(false)
   const [callbackSubmitted, setCallbackSubmitted] = useState(false)
 
-  const authenticatedEmail = session && 'email' in session ? session.email ?? '' : ''
+  const authenticatedEmail =
+    session && 'email' in session ? (session.email ?? '') : ''
   const callbackName = session?.displayName ?? ''
 
   const transferRows: TransactionRecord[] = (simulation?.transfers ?? []).map(
@@ -623,24 +622,36 @@ export function TransfersPage() {
                   })
                     .then(() => {
                       setCallbackSubmitted(true)
-                      pushToast({ tone: 'success', title: 'Callback request sent' })
+                      pushToast({
+                        tone: 'success',
+                        title: 'Callback request sent',
+                      })
                     })
                     .catch((error: unknown) =>
                       pushToast({
                         tone: 'warning',
                         title: 'Callback request unavailable',
-                        message: error instanceof Error ? error.message : 'Try again later.',
+                        message:
+                          error instanceof Error
+                            ? error.message
+                            : 'Try again later.',
                       }),
                     )
                     .finally(() => setCallbackSubmitting(false))
                 }}
               >
-                {callbackSubmitted ? 'Callback requested' : 'Request a Callback'}
+                {callbackSubmitted
+                  ? 'Callback requested'
+                  : 'Request a Callback'}
               </Button>
               <p className="text-xs text-text-muted">
                 Support: {appEnvironment.supportEmail}
-                {appEnvironment.supportPhone ? ` · ${appEnvironment.supportPhone}` : ' · Phone pending'}
-                {appEnvironment.supportWhatsapp ? ` · WhatsApp ${appEnvironment.supportWhatsapp}` : ' · WhatsApp pending'}
+                {appEnvironment.supportPhone
+                  ? ` · ${appEnvironment.supportPhone}`
+                  : ' · Phone pending'}
+                {appEnvironment.supportWhatsapp
+                  ? ` · WhatsApp ${appEnvironment.supportWhatsapp}`
+                  : ' · WhatsApp pending'}
               </p>
             </>
           ) : (
@@ -656,12 +667,10 @@ export function TransfersPage() {
                 disabled
               />
               <p className="text-xs text-text-muted">
-                No real funds are processed. PSP, custody, and compliance approval
-                are required before a deposit amount can be accepted.
+                No real funds are processed. PSP, custody, and compliance
+                approval are required before a deposit amount can be accepted.
               </p>
-              <Button disabled>
-                Deposit rails pending
-              </Button>
+              <Button disabled>Deposit rails pending</Button>
             </>
           )}
         </Card>
@@ -684,10 +693,8 @@ export function TransfersPage() {
               description="Real deposits and withdrawals are disabled until payment provider integrations and backend verification are complete."
             />
           )}
-          <ExternalTradeHandoff label="Trade externally" />
         </div>
       </div>
-
     </div>
   )
 }

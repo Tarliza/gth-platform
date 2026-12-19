@@ -177,8 +177,9 @@ export const AdminFinancePage = screen({
 export const AdminBrokersPage = screen({
   audience: 'Administrator',
   eyebrow: 'Operations',
-  title: 'Brokers',
-  summary: 'Reserved for future broker status. No broker API is configured.',
+  title: 'Brokerage Infrastructure',
+  summary:
+    "Reserved for the brokerage's execution infrastructure status. No execution API is configured.",
   designRef: 'gth_broker_management_system',
 })
 
