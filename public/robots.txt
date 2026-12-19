@@ -1,2 +1,15 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+# Keep authenticated workspaces and account flows out of crawler requests.
+Disallow: /app/
+Disallow: /admin/
+Disallow: /demo/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-email
+Disallow: /forgot-password
+Disallow: /auth/
+Disallow: /recover
+
+Sitemap: https://www.globaltradehyperliquid.com/sitemap.xml
