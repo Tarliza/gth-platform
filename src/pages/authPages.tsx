@@ -114,7 +114,7 @@ export function LoginPage() {
                   typeof from === 'string' &&
                   (from.startsWith('/app') || from.startsWith('/demo'))
                     ? from
-                    : routes.demo.root
+                    : routes.customer.root
                 navigate(destination)
               }
             }}
