@@ -1,4 +1,4 @@
-﻿import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
+import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
 import { HeroOrbit } from '../components/public/HeroOrbit'
 import { ContainerScroll } from '../components/public/ContainerScroll'
 import { MarketFeedBackground } from '../components/public/MarketFeedBackground'
@@ -59,7 +59,7 @@ const assetCategories: Array<{
   {
     name: 'Real estate',
     tag: 'Fractional Stakes',
-    risk: 'Low â€“ Moderate',
+    risk: 'Low – Moderate',
     summary:
       'Listed property vehicles and REIT exposures across commercial and residential developments.',
     icon: Building2,
@@ -83,7 +83,7 @@ const assetCategories: Array<{
   {
     name: 'Commodities',
     tag: 'Tangible Goods',
-    risk: 'Moderate â€“ High',
+    risk: 'Moderate – High',
     summary:
       'Precious metals and energy benchmarks driven by global supply, demand, and macro hedging.',
     icon: ShieldCheck,
@@ -294,7 +294,7 @@ export function HomePage() {
                 <p className="max-w-2xl text-base leading-relaxed text-on-surface-variant md:text-lg">
                   A modern brokerage experience for account access, market
                   discovery, account onboarding, and configured brokerage
-                  workflowsâ€”with a separate demo environment for product
+                  workflows—with a separate demo environment for product
                   familiarisation.
                 </p>
                 <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center">
@@ -313,7 +313,7 @@ export function HomePage() {
               <div className="mb-4 rounded-lg bg-surface-mid p-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
                   <span className="label-micro text-on-surface-variant">
-                    Simulated trajectory Â· Live feed pending
+                    Simulated trajectory · Live feed pending
                   </span>
                   <div
                     className="flex items-center gap-1"
@@ -533,7 +533,7 @@ export function HomePage() {
                         {mod.title}
                       </p>
                       <p className="text-[11px] text-on-surface-variant">
-                        {mod.level} Â· {mod.duration}
+                        {mod.level} · {mod.duration}
                       </p>
                     </div>
                   ))}
@@ -544,7 +544,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* How It Works â€” 3 Simple Steps */}
+      {/* How It Works — 3 Simple Steps */}
       <section
         data-reveal
         className="w-full bg-gradient-to-b from-surface-lowest via-surface-low to-surface px-page py-16 md:px-page-desktop md:py-20"
@@ -671,7 +671,7 @@ export function HomePage() {
                       Sandton, Johannesburg
                     </p>
                     <p className="text-[11px] text-on-surface-variant">
-                      South Africa Â· Fully remote operations
+                      South Africa · Fully remote operations
                     </p>
                   </div>
                 </div>
@@ -809,7 +809,7 @@ export function HomePage() {
               ) : null}
               {contactSent ? (
                 <p className="text-sm text-positive" role="status">
-                  Thanks â€” your enquiry has been sent to the GTH support desk.
+                  Thanks — your enquiry has been sent to the GTH support desk.
                 </p>
               ) : null}
               <Button
@@ -969,7 +969,7 @@ export function InvestPage() {
           <SearchFilterBar
             query={query}
             onQueryChange={setQuery}
-            placeholder="Search asset classes (Stocks, Crypto, Real estate, Forex, Indices, Commodities)â€¦"
+            placeholder="Search asset classes (Stocks, Crypto, Real estate, Forex, Indices, Commodities)…"
             categories={filterCategories}
             activeCategory={category}
             onCategoryChange={setCategory}
@@ -1216,7 +1216,7 @@ export function AboutPage() {
       <div className="grid gap-3 bg-surface-low/60 p-4 text-sm text-on-surface-variant sm:grid-cols-3">
         <div>
           <p className="label-micro text-primary">Operations</p>
-          <p className="mt-1">Sandton, Johannesburg Â· Fully remote Â· UTC+2</p>
+          <p className="mt-1">Sandton, Johannesburg · Fully remote · UTC+2</p>
         </div>
         <div>
           <p className="label-micro text-primary">Support</p>
@@ -1345,7 +1345,7 @@ export function ContactPage() {
         <p className="label-micro text-primary">Contact</p>
         <h1 className="mt-2 text-4xl font-bold text-on-surface">Contact GTH</h1>
         <p className="mt-2 text-sm text-on-surface-variant">
-          Email: support@globaltradehyperliquid.com Â· Sandton, Johannesburg,
+          Email: support@globaltradehyperliquid.com · Sandton, Johannesburg,
           South Africa (Fully remote operations).
         </p>
       </div>
@@ -1411,7 +1411,7 @@ export function ContactPage() {
           ) : null}
           {sent ? (
             <p className="text-sm text-positive" role="status">
-              Thanks â€” your enquiry has been sent to the GTH support desk.
+              Thanks — your enquiry has been sent to the GTH support desk.
             </p>
           ) : null}
           <Button type="submit" className="w-fit" disabled={pending}>

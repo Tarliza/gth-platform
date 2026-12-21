@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run check:encoding",
     "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "preview": "vite preview",
-    "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs"
+    "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs",
+    "check:encoding": "node scripts/check-encoding.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

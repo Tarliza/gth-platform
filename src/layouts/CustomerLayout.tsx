@@ -1,4 +1,4 @@
-﻿import {
+import {
   ArrowLeftRight,
   Bookmark,
   Briefcase,
@@ -29,6 +29,8 @@ import type {
 
 export interface CustomerOutletContext {
   accountMode: AccountMode
+  preferredCurrency: 'ZAR' | 'USD'
+  setPreferredCurrency: Dispatch<SetStateAction<'ZAR' | 'USD'>>
   paths: typeof routes.customer
   simulation?: {
     orders: DemoOrderHistoryRecord[]
@@ -70,9 +72,14 @@ const customerIcons = [
 export function CustomerLayout() {
   const { session, signOut } = useSession()
   const [mode, setMode] = useState<AccountMode>(session?.accountMode ?? 'demo')
+  const [preferredCurrency, setPreferredCurrency] = useState<'ZAR' | 'USD'>(
+    'ZAR',
+  )
   return (
     <CustomerShell
       mode={mode}
+      preferredCurrency={preferredCurrency}
+      setPreferredCurrency={setPreferredCurrency}
       controls={
         <>
           <AccountModeSwitch mode={mode} onChange={setMode} />
@@ -95,6 +102,9 @@ export function CustomerLayout() {
 export function PublicDemoLayout() {
   const [orders, setOrders] = useState<DemoOrderHistoryRecord[]>([])
   const [transfers, setTransfers] = useState<DemoHistoryTransaction[]>([])
+  const [preferredCurrency, setPreferredCurrency] = useState<'ZAR' | 'USD'>(
+    'ZAR',
+  )
 
   const simulation: NonNullable<CustomerOutletContext['simulation']> = {
     orders,
@@ -106,8 +116,8 @@ export function PublicDemoLayout() {
           ...draft,
           dateTime,
           reference: `DEMO-ORDER-${previous.length + 1}`,
-          executionStatus: 'Preview only â€” not routed',
-          brokerReference: 'Not routed â€” demo',
+          executionStatus: 'Preview only — not routed',
+          brokerReference: 'Not routed — demo',
           mode: 'demo',
           simulated: true,
         },
@@ -131,17 +141,28 @@ export function PublicDemoLayout() {
     },
   }
 
-  return <CustomerShell mode="demo" simulation={simulation} />
+  return (
+    <CustomerShell
+      mode="demo"
+      simulation={simulation}
+      preferredCurrency={preferredCurrency}
+      setPreferredCurrency={setPreferredCurrency}
+    />
+  )
 }
 
 function CustomerShell({
   mode,
   controls,
   simulation,
+  preferredCurrency,
+  setPreferredCurrency,
 }: {
   mode: AccountMode
   controls?: ReactNode
   simulation?: CustomerOutletContext['simulation']
+  preferredCurrency: 'ZAR' | 'USD'
+  setPreferredCurrency: Dispatch<SetStateAction<'ZAR' | 'USD'>>
 }) {
   const paths = simulation ? routes.demo : routes.customer
   const [demoWatchlist, setDemoWatchlist] = useState<string[]>([
@@ -166,7 +187,7 @@ function CustomerShell({
         <div>
           <Link
             to={simulation ? paths.root : routes.home}
-            className="mb-6 flex items-center gap-3"
+            className="mb-6 flex items-center gap-3 rounded-lg bg-surface-high/70 p-1.5 ring-1 ring-white/10"
           >
             <Logo compact />
             <span className="hidden text-xs text-text-muted lg:block">
@@ -189,6 +210,7 @@ function CustomerShell({
           <SideNav
             items={navWithIcons}
             label={simulation ? 'Demo dashboard' : 'Customer'}
+            mobileGrid
           />
         </div>
 
@@ -206,7 +228,7 @@ function CustomerShell({
           <p className="mt-1 text-[11px] text-text-muted">
             {mode === 'demo'
               ? 'Simulated practice funds isolated from real-money accounts.'
-              : 'Verification & backend integration required before live execution.'}
+              : 'Live balances and holdings begin at zero until live data is connected.'}
           </p>
         </div>
       </aside>
@@ -215,8 +237,8 @@ function CustomerShell({
         {simulation ? (
           <header className="sticky top-0 z-30 border-b border-brand-violet/40 bg-surface-lowest px-page py-3 text-sm text-on-surface md:px-page-desktop">
             <p className="border-l-2 border-brand-violet pl-3">
-              <strong>Interactive Demo</strong> â€” All balances, market data
-              and transactions are simulated. No real money is involved.
+              <strong>Interactive Demo</strong> — All balances, market data and
+              transactions are simulated. No real money is involved.
             </p>
           </header>
         ) : (
@@ -235,8 +257,8 @@ function CustomerShell({
                   }`}
                 />
                 {mode === 'demo'
-                  ? 'DEMO MODE â€” SIMULATED FUNDS ONLY'
-                  : 'LIVE MODE â€” VERIFICATION & BACKEND REQUIRED'}
+                  ? 'DEMO MODE — SIMULATED FUNDS ONLY'
+                  : 'LIVE MODE — ZERO-STATE ACCOUNT'}
               </span>
             </div>
 
@@ -249,6 +271,8 @@ function CustomerShell({
             context={
               {
                 accountMode: mode,
+                preferredCurrency,
+                setPreferredCurrency,
                 demoWatchlist,
                 setDemoWatchlist,
                 paths,

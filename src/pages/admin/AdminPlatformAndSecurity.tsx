@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -135,7 +135,7 @@ export function AdminSupportPage() {
                     {ticket.email}
                   </p>
                   <p className="text-xs text-text-muted">
-                    {new Date(ticket.created_at).toLocaleString('en-ZA')} Â·{' '}
+                    {new Date(ticket.created_at).toLocaleString('en-ZA')} ·{' '}
                     {ticket.source}
                   </p>
                 </div>
@@ -217,7 +217,7 @@ export function AdminSecurityPage() {
     <div className="flex flex-col gap-6">
       <div>
         <p className="label-micro text-secondary">
-          RBAC &amp; audit Â· read-only logs
+          RBAC &amp; audit · read-only logs
         </p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">
           Administrator Security &amp; RBAC
@@ -269,16 +269,16 @@ export function AdminSecurityPage() {
           <h2 className="text-lg font-semibold">Role Permissions Matrix</h2>
           <ul className="mt-2 space-y-2 text-xs text-text-muted">
             <li>
-              â€¢ Compliance Reviewer: View KYC queue, approve/reject with
-              logged reason.
+              • Compliance Reviewer: View KYC queue, approve/reject with logged
+              reason.
             </li>
             <li>
-              â€¢ Finance Observer: View transaction monitoring and export
-              reports (no balance edits).
+              • Finance Observer: View transaction monitoring and export reports
+              (no balance edits).
             </li>
             <li>
-              â€¢ Super Administrator: Manage RBAC, execution infrastructure,
-              and payment slots (no arbitrary balance edits).
+              • Super Administrator: Manage RBAC, execution infrastructure, and
+              payment slots (no arbitrary balance edits).
             </li>
           </ul>
         </Card>

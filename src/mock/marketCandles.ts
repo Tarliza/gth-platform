@@ -1,8 +1,8 @@
-﻿import { simulatedQuotes } from './markets'
+import { simulatedQuotes } from './markets'
 import type { MarketCandle } from '../types/domain'
 
 export const simulatedCandleDisclosure =
-  'Synthetic demo OHLCV fixture Â· simulated data, not a market feed.'
+  'Synthetic demo OHLCV fixture · simulated data, not a market feed.'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FIXTURE_DAYS = 365

@@ -1,4 +1,4 @@
-﻿import type { PlatformStatusService } from '../types/services'
+import type { PlatformStatusService } from '../types/services'
 
 export const platformStatusService: PlatformStatusService = {
   describeIntegrations() {

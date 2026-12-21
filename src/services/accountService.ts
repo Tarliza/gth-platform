@@ -6,7 +6,7 @@ export const accountService: AccountService = {
     return {
       ...simulatedAccounts[mode],
       tradingEnabled: false,
-      balanceSource: 'demo',
+      balanceSource: mode === 'demo' ? 'demo' : 'ledger',
     }
   },
 }

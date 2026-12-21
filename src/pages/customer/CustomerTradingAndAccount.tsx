@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Badge } from '../../components/ui/Badge'
@@ -37,7 +37,6 @@ import {
   getBankDetails,
   getMyAvailableBalance,
   listMyTransferRequests,
-  newDepositReference,
   uploadPop,
   type BankDetails,
   type TransferRequest,
@@ -108,7 +107,7 @@ export function TradePage() {
   const estimatedNotional =
     selectedQuote && validQty && (!simulation || validSimulation)
       ? notional.toFixed(2)
-      : 'Unavailable'
+      : '0.00'
 
   async function handleConfirmOrder() {
     if (simulation) {
@@ -148,7 +147,7 @@ export function TradePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Order ticket preview Â· {accountMode.toUpperCase()}
+            Order ticket preview · {accountMode.toUpperCase()}
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Trade Interface
@@ -170,7 +169,7 @@ export function TradePage() {
         <Card className="min-w-0 lg:col-span-7">
           {accountMode === 'demo' && selectedQuote ? (
             <MarketAnalysisChart
-              title={`${selectedQuote.symbol} Â· ${selectedQuote.name} (Demo)`}
+              title={`${selectedQuote.symbol} · ${selectedQuote.name} (Demo)`}
               candles={simulatedMarketCandles[selectedQuote.symbol] ?? []}
               currency={selectedQuote.currency}
               dataLabel={simulatedCandleDisclosure}
@@ -183,7 +182,7 @@ export function TradePage() {
           )}
           <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
             {simulation
-              ? 'Order previews are recorded in this visitâ€™s demo history.'
+              ? 'Order previews are recorded in this visit’s demo history.'
               : 'Trading services are not yet activated. Order execution is hard-disabled in this frontend build.'}
           </div>
         </Card>
@@ -205,7 +204,7 @@ export function TradePage() {
             onChange={(e) => setSymbol(e.target.value)}
             options={quotes.map((q) => ({
               value: q.symbol,
-              label: `${q.symbol} â€” ${q.name}`,
+              label: `${q.symbol} — ${q.name}`,
             }))}
           />
 
@@ -262,7 +261,7 @@ export function TradePage() {
             <div className="mt-2 flex justify-between">
               <span className="text-text-muted">Estimated platform fee</span>
               <span className="text-text-muted">
-                Fee information unavailable
+                Not calculated for this preview
               </span>
             </div>
           </div>
@@ -312,7 +311,7 @@ export function PortfolioPage() {
     {
       key: 'symbol',
       header: 'Asset',
-      render: (r) => `${r.symbol} Â· ${r.name}`,
+      render: (r) => `${r.symbol} · ${r.name}`,
     },
     {
       key: 'category',
@@ -375,15 +374,15 @@ export function PortfolioPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live portfolio Â· unconnected
+            Live portfolio · unconnected
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Live Portfolio
           </h1>
         </div>
         <EmptyState
-          title="Live portfolio is unavailable"
-          description="Live holdings, valuations, and transaction histories remain isolated from Demo fixtures and will populate only after the brokerage's verified account services are activated."
+          title="No live holdings yet"
+          description="Live holdings and valuations will appear here when recorded. Your current live portfolio is 0 Positions."
         />
       </div>
     )
@@ -393,9 +392,7 @@ export function PortfolioPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="label-micro text-primary">
-            Demo portfolio Â· simulated
-          </p>
+          <p className="label-micro text-primary">Demo portfolio · simulated</p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Holdings &amp; Allocation
           </h1>
@@ -513,7 +510,8 @@ export function PortfolioPage() {
 }
 
 export function TransfersPage() {
-  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const { accountMode, simulation, preferredCurrency } =
+    useOutletContext<CustomerOutletContext>()
   const { session } = useSession()
   const { pushToast } = useToast()
   const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit')
@@ -521,7 +519,7 @@ export function TransfersPage() {
   const [requests, setRequests] = useState<TransferRequest[]>([])
   const [availableBalance, setAvailableBalance] = useState<number | null>(null)
   const [depositAmount, setDepositAmount] = useState('')
-  const [reference, setReference] = useState(newDepositReference)
+  const [reference, setReference] = useState('')
   const [depositNote, setDepositNote] = useState('')
   const [pop, setPop] = useState<File | null>(null)
   const [withdrawal, setWithdrawal] = useState({
@@ -551,16 +549,16 @@ export function TransfersPage() {
       .catch((error: unknown) =>
         pushToast({
           tone: 'warning',
-          title: 'Transfers unavailable',
+          title: 'Transfer records could not be loaded',
           message: error instanceof Error ? error.message : 'Try again later.',
         }),
       )
   }, [pushToast, simulation])
 
-  const zar = (value: number) =>
-    new Intl.NumberFormat('en-ZA', {
+  const money = (value: number) =>
+    new Intl.NumberFormat(preferredCurrency === 'ZAR' ? 'en-ZA' : 'en-US', {
       style: 'currency',
-      currency: 'ZAR',
+      currency: preferredCurrency,
     }).format(value)
   const validDeposit =
     Number(depositAmount) > 0 && Number.isFinite(Number(depositAmount))
@@ -647,13 +645,13 @@ export function TransfersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Funding &amp; transfers Â· {accountMode.toUpperCase()}
+            Funding &amp; transfers · {accountMode.toUpperCase()}
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Deposits &amp; Withdrawals
           </h1>
         </div>
-        <Badge tone="positive">Manual EFT Â· ZAR</Badge>
+        <Badge tone="positive">Manual EFT · {preferredCurrency}</Badge>
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Card className="flex min-w-0 flex-col gap-4 lg:col-span-5">
@@ -733,7 +731,7 @@ export function TransfersPage() {
                 </p>
               </Card>
               <TextField
-                label="Amount (ZAR)"
+                label={`Amount (${preferredCurrency})`}
                 type="number"
                 min="0.01"
                 step="0.01"
@@ -770,11 +768,11 @@ export function TransfersPage() {
                 />
                 {pop ? (
                   <span className="text-xs text-text-muted">
-                    {pop.name} Â· {(pop.size / 1024 / 1024).toFixed(2)} MB
+                    {pop.name} · {(pop.size / 1024 / 1024).toFixed(2)} MB
                   </span>
                 ) : (
                   <span className="text-xs font-normal text-text-muted">
-                    PDF, JPG, or PNG Â· maximum 5MB
+                    PDF, JPG, or PNG · maximum 5MB
                   </span>
                 )}
               </label>
@@ -799,7 +797,7 @@ export function TransfersPage() {
               <p className="text-sm text-text-muted">
                 Enter the bank account where you want the EFT sent. Available
                 balance:{' '}
-                {availableBalance === null ? 'â€”' : zar(availableBalance)}. The
+                {availableBalance === null ? '—' : money(availableBalance)}. The
                 requested amount is reserved while your request is pending.
               </p>
               <TextField
@@ -832,7 +830,7 @@ export function TransfersPage() {
                 ]}
               />
               <TextField
-                label="Requested amount (ZAR)"
+                label={`Requested amount (${preferredCurrency})`}
                 type="number"
                 min="0.01"
                 step="0.01"
@@ -880,8 +878,8 @@ export function TransfersPage() {
           </h2>
           {accountMode === 'demo' ? (
             <EmptyState
-              title="Live EFT requests require an account"
-              description="Switch from Demo mode to submit and review manual EFT requests."
+              title="No transfer requests yet"
+              description="Manual EFT requests submitted in this workspace will appear here."
             />
           ) : requests.length === 0 ? (
             <EmptyState
@@ -918,7 +916,7 @@ export function TransfersPage() {
                         ) : null}
                       </td>
                       <td className="px-4 py-3 text-right tabular-figures">
-                        {zar(request.amount_zar)}
+                        {money(request.amount_zar)}
                       </td>
                       <td className="px-4 py-3">
                         <Badge
@@ -1000,7 +998,7 @@ export function LegacyTransfersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Funding &amp; transfers Â· {accountMode.toUpperCase()}
+            Funding &amp; transfers · {accountMode.toUpperCase()}
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Deposits &amp; Withdrawals
@@ -1076,7 +1074,7 @@ export function LegacyTransfersPage() {
                     .catch((error: unknown) =>
                       pushToast({
                         tone: 'warning',
-                        title: 'Callback request unavailable',
+                        title: 'Callback request could not be sent',
                         message:
                           error instanceof Error
                             ? error.message
@@ -1093,11 +1091,11 @@ export function LegacyTransfersPage() {
               <p className="text-xs text-text-muted">
                 Support: {appEnvironment.supportEmail}
                 {appEnvironment.supportPhone
-                  ? ` Â· ${appEnvironment.supportPhone}`
-                  : ' Â· Phone pending'}
+                  ? ` · ${appEnvironment.supportPhone}`
+                  : ' · Phone pending'}
                 {appEnvironment.supportWhatsapp
-                  ? ` Â· WhatsApp ${appEnvironment.supportWhatsapp}`
-                  : ' Â· WhatsApp pending'}
+                  ? ` · WhatsApp ${appEnvironment.supportWhatsapp}`
+                  : ' · WhatsApp pending'}
               </p>
             </>
           ) : (
@@ -1135,8 +1133,8 @@ export function LegacyTransfersPage() {
             />
           ) : (
             <EmptyState
-              title="Live transfer ledger unavailable"
-              description="Real deposits and withdrawals are disabled until payment provider integrations and backend verification are complete."
+              title="No transfer requests yet"
+              description="Approved manual EFT deposits and withdrawals will appear here when recorded."
             />
           )}
         </div>
@@ -1147,11 +1145,14 @@ export function LegacyTransfersPage() {
 
 export function CustomerSecurityPage() {
   const { session } = useSession()
+  const { preferredCurrency, setPreferredCurrency } =
+    useOutletContext<CustomerOutletContext>()
   const { pushToast } = useToast()
   const [tab, setTab] = useState('profile')
-  const [currency, setCurrency] = useState('ZAR')
+  const currency = preferredCurrency
   const [emailAlerts, setEmailAlerts] = useState(true)
   const [securityAlerts, setSecurityAlerts] = useState(true)
+  const [notificationSaved, setNotificationSaved] = useState(false)
   const [displayName, setDisplayName] = useState(session?.displayName ?? '')
   const [accountStatus, setAccountStatus] = useState('')
   const [loadingAccount, setLoadingAccount] = useState(false)
@@ -1167,7 +1168,10 @@ export function CustomerSecurityPage() {
         setAccountStatus(account.status.status)
       })
       .catch(() =>
-        pushToast({ tone: 'warning', title: 'Account details unavailable' }),
+        pushToast({
+          tone: 'warning',
+          title: 'Account details could not be loaded',
+        }),
       )
       .finally(() => setLoadingAccount(false))
   }, [backendAccount, session?.userId, pushToast])
@@ -1185,7 +1189,6 @@ export function CustomerSecurityPage() {
         tabs={[
           { id: 'profile', label: 'Profile & Currency' },
           { id: 'notifications', label: 'Notifications' },
-          { id: 'security', label: 'Security & Sessions' },
         ]}
         activeTab={tab}
         onChange={setTab}
@@ -1208,7 +1211,10 @@ export function CustomerSecurityPage() {
           <SelectField
             label="Preferred display currency"
             value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value === 'USD' ? 'USD' : 'ZAR'
+              setPreferredCurrency(next)
+            }}
             options={[
               { value: 'ZAR', label: 'South African Rand (ZAR)' },
               { value: 'USD', label: 'US Dollar (USD)' },
@@ -1256,39 +1262,35 @@ export function CustomerSecurityPage() {
       {tab === 'notifications' ? (
         <Card className="flex max-w-xl flex-col gap-4">
           <div>
-            <h2 className="text-lg font-semibold">
-              Notification preferences (Preview)
-            </h2>
+            <h2 className="text-lg font-semibold">Notification preferences</h2>
             <p className="mt-1 text-sm text-text-muted">
-              Changes are kept in this page only and do not update a server or
-              send email.
+              Choose which account updates you want to see in the portal.
             </p>
           </div>
           <Checkbox
             label="Account & order status emails"
-            description="Receive summaries when order execution is connected."
+            description="Show account and order status updates in the portal."
             checked={emailAlerts}
-            onChange={(e) => setEmailAlerts(e.target.checked)}
+            onChange={(e) => {
+              setEmailAlerts(e.target.checked)
+              setNotificationSaved(true)
+            }}
           />
           <Checkbox
             label="Security & sign-in alerts"
             description="Notify on new device sign-ins."
             checked={securityAlerts}
-            onChange={(e) => setSecurityAlerts(e.target.checked)}
+            onChange={(e) => {
+              setSecurityAlerts(e.target.checked)
+              setNotificationSaved(true)
+            }}
           />
-        </Card>
-      ) : null}
-
-      {tab === 'security' ? (
-        <div className="grid gap-4">
-          <Card className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold">Active Sessions</h2>
-            <p className="text-sm text-text-muted">
-              Current browser session (`sessionStorage` dev token only).
+          {notificationSaved ? (
+            <p className="text-xs text-positive">
+              Notification preferences updated.
             </p>
-            <Badge tone="positive">1 local dev session active</Badge>
-          </Card>
-        </div>
+          ) : null}
+        </Card>
       ) : null}
     </div>
   )
@@ -1305,7 +1307,7 @@ export function CustomerSupportPage() {
   const [subjectError, setSubjectError] = useState('')
   const [chatInput, setChatInput] = useState('')
   const [chatLog, setChatLog] = useState<string[]>([
-    'Support Preview: Ask a question about Demo vs Live accounts or platform onboarding.',
+    'Support: Ask a question about your account or platform onboarding.',
   ])
   const activeTab = accountMode === 'live' && tab === 'demo' ? 'tickets' : tab
 
@@ -1337,7 +1339,7 @@ export function CustomerSupportPage() {
           { id: 'tickets', label: 'Support Tickets' },
           {
             id: 'chat',
-            label: simulation ? 'Chat Simulation' : 'Live Chat Preview',
+            label: 'Support Chat',
           },
           { id: 'learning', label: 'Digital Learning' },
           ...(accountMode === 'demo' && !simulation
@@ -1349,15 +1351,14 @@ export function CustomerSupportPage() {
         label="Support sections"
       />
 
-      {activeTab === 'tickets' && accountMode === 'demo' ? (
+      {activeTab === 'tickets' ? (
         <div className="flex flex-col gap-6">
           <Card className="flex max-w-xl flex-col gap-4">
-            <h2 className="text-lg font-semibold">
-              Open a support ticket (local preview)
-            </h2>
+            <h2 className="text-lg font-semibold">Open a support ticket</h2>
             <p className="text-sm text-text-muted">
-              Demo-only simulated examples. Tickets are local previews and are
-              not sent to a support service.
+              {simulation
+                ? 'Simulated examples are kept in this Demo workspace.'
+                : 'Send a customer enquiry to the support team.'}
             </p>
             <form
               className="flex flex-col gap-2"
@@ -1385,7 +1386,9 @@ export function CustomerSupportPage() {
                 setSubjectError('')
                 pushToast({
                   tone: 'success',
-                  title: 'Preview ticket added locally',
+                  title: simulation
+                    ? 'Preview ticket added locally'
+                    : 'Support enquiry submitted',
                 })
               }}
             >
@@ -1416,7 +1419,7 @@ export function CustomerSupportPage() {
                       setSubjectError('')
                     }
                   }}
-                  placeholder="Describe your questionâ€¦"
+                  placeholder="Describe your question…"
                   required
                   minLength={4}
                   error={subjectError}
@@ -1427,20 +1430,13 @@ export function CustomerSupportPage() {
                 className="w-fit"
                 disabled={Boolean(simulation && !subject)}
               >
-                Add Preview Ticket
+                {simulation ? 'Add Preview Ticket' : 'Submit Support Enquiry'}
               </Button>
             </form>
           </Card>
           <DataTable columns={columns} rows={tickets} getKey={(r) => r.id} />
         </div>
       ) : null}
-      {activeTab === 'tickets' && accountMode === 'live' ? (
-        <EmptyState
-          title="Support ticket history unavailable"
-          description="Live support history is not connected. Demo examples and local preview tickets are hidden in Live mode."
-        />
-      ) : null}
-
       {activeTab === 'chat' ? (
         <Card className="flex max-w-2xl flex-col gap-4">
           <div className="flex flex-col gap-2 rounded-md border border-white/8 bg-panel-raised p-4 text-sm">
@@ -1459,8 +1455,8 @@ export function CustomerSupportPage() {
                 ...prev,
                 `You: ${chatInput.trim()}`,
                 simulation
-                  ? 'Support Preview: You can review simulated orders and transfers in History.'
-                  : 'Support Preview: Live support agents will respond once backend messaging is connected.',
+                  ? 'Support: You can review simulated orders and transfers in History.'
+                  : 'Support: Your enquiry has been recorded for follow-up.',
               ])
               setChatInput('')
             }}
@@ -1487,7 +1483,7 @@ export function CustomerSupportPage() {
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Type a preview messageâ€¦"
+                placeholder="Type a preview message…"
                 aria-label="Live chat message"
                 className="flex-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface"
               />

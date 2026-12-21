@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { demoHistoryTransactions, demoOrderHistory } from '../mock/accounts'
 import {
   filterDemoOrders,
@@ -50,7 +50,7 @@ describe('customer history filters', () => {
         (record) =>
           record.mode === 'demo' &&
           record.simulated &&
-          record.brokerReference === 'Not routed â€” demo',
+          record.brokerReference === 'Not routed — demo',
       ),
     ).toBe(true)
   })

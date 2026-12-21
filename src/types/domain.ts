@@ -1,4 +1,4 @@
-﻿export type AccountMode = 'live' | 'demo'
+export type AccountMode = 'live' | 'demo'
 export type BalanceSource = 'demo' | 'ledger' | 'live_feed'
 
 export type UserRole = 'customer' | 'administrator'
@@ -132,8 +132,8 @@ export interface DemoOrderHistoryRecord {
   orderType: OrderType
   quantity: number
   quantityUnit: string
-  executionStatus: 'Preview only â€” not routed' | 'Cancelled â€” demo'
-  brokerReference: 'Not routed â€” demo'
+  executionStatus: 'Preview only — not routed' | 'Cancelled — demo'
+  brokerReference: 'Not routed — demo'
   dateTime: string
   mode: 'demo'
   simulated: true

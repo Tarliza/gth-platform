@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { Badge } from '../../components/ui/Badge'
@@ -170,7 +170,7 @@ export function CustomerHistoryPage() {
     {
       key: 'orderType',
       header: 'Side / order type',
-      render: (row) => `${row.side} Â· ${row.orderType}`,
+      render: (row) => `${row.side} · ${row.orderType}`,
     },
     {
       key: 'quantity',
@@ -209,15 +209,15 @@ export function CustomerHistoryPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live account history Â· unconnected
+            Live account history · zero-state
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Transaction &amp; Order History
           </h1>
         </div>
         <EmptyState
-          title="Live history is unavailable"
-          description="Transaction, deposit, withdrawal, and order records will appear after verified account, payment, and brokerage execution data sources are connected. Demo fixtures are not shown in Live mode."
+          title="No transactions yet"
+          description="Live transactions, transfers, and orders will appear here when recorded."
         />
       </div>
     )
@@ -234,7 +234,7 @@ export function CustomerHistoryPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Demo history Â· simulated records only
+            Demo history · simulated records only
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Transaction &amp; Order History
@@ -244,7 +244,7 @@ export function CustomerHistoryPage() {
             records. No transactions or orders were executed.
           </p>
         </div>
-        <Badge tone="warning">DEMO Â· SIMULATED</Badge>
+        <Badge tone="warning">DEMO · SIMULATED</Badge>
       </div>
 
       <Tabs
@@ -269,8 +269,8 @@ export function CustomerHistoryPage() {
           }}
           placeholder={
             tab === 'transactions'
-              ? 'Search reference, type, asset, or amountâ€¦'
-              : 'Search order reference, asset, or statusâ€¦'
+              ? 'Search reference, type, asset, or amount…'
+              : 'Search order reference, asset, or status…'
           }
         />
 
@@ -392,7 +392,7 @@ export function CustomerHistoryPage() {
             ? 'Transaction details'
             : 'Order details'
         }
-        description="Simulated Demo record Â· no real-world operation occurred"
+        description="Simulated Demo record · no real-world operation occurred"
       >
         {selectedRecord?.kind === 'transaction' ? (
           <dl>
@@ -419,7 +419,7 @@ export function CustomerHistoryPage() {
                 selectedRecord.record.currency,
               )}
             />
-            <DetailItem label="Status" value="Simulated â€” not a payment" />
+            <DetailItem label="Status" value="Simulated — not a payment" />
           </dl>
         ) : null}
         {selectedRecord?.kind === 'order' ? (
@@ -435,7 +435,7 @@ export function CustomerHistoryPage() {
             />
             <DetailItem
               label="Side / order type"
-              value={`${selectedRecord.record.side} Â· ${selectedRecord.record.orderType}`}
+              value={`${selectedRecord.record.side} · ${selectedRecord.record.orderType}`}
             />
             <DetailItem
               label="Quantity"

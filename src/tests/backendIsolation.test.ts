@@ -1,4 +1,4 @@
-﻿/// <reference types="node" />
+/// <reference types="node" />
 
 import { createElement } from 'react'
 import { PassThrough } from 'node:stream'

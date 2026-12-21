@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readEnvironment } from '../config/env'
 import { routes } from '../config/routes'
 import { accountService } from '../services/accountService'
@@ -54,9 +54,9 @@ describe('GTH frontend foundation & safety safeguards', () => {
 
     expect(live.mode).toBe('live')
     expect(live.tradingEnabled).toBe(false)
-    expect(live.displayBalanceLabel).toContain('Unavailable')
-    expect(live.zarBalanceLabel).toContain('Unavailable')
-    expect(live.usdBalanceLabel).toContain('Unavailable')
+    expect(live.displayBalanceLabel).toBe('R 0.00')
+    expect(live.zarBalanceLabel).toBe('R 0.00')
+    expect(live.usdBalanceLabel).toBe('$ 0.00')
     expect(live.displayBalanceLabel).not.toBe(demo.displayBalanceLabel)
   })
 

@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   AdminCustomerRecord,
   AuditLogEntry,
   BrokerIntegration,
@@ -100,7 +100,7 @@ export const simulatedPaymentGateways: PaymentGateway[] = [
     currencies: ['ZAR'],
     environment: 'Sandbox',
     status: 'Not connected',
-    webhookStatus: 'Inactive â€” awaiting backend endpoint',
+    webhookStatus: 'Inactive — awaiting backend endpoint',
     lastEvent: 'None',
     simulated: true,
   },
@@ -110,7 +110,7 @@ export const simulatedPaymentGateways: PaymentGateway[] = [
     currencies: ['USD', 'ZAR'],
     environment: 'Sandbox',
     status: 'Not connected',
-    webhookStatus: 'Inactive â€” awaiting backend endpoint',
+    webhookStatus: 'Inactive — awaiting backend endpoint',
     lastEvent: 'None',
     simulated: true,
   },

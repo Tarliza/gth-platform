@@ -1,4 +1,4 @@
-﻿import { SelectField } from '../../components/ui/SelectField'
+import { SelectField } from '../../components/ui/SelectField'
 import {
   ArrowUpRight,
   Bookmark,
@@ -46,9 +46,14 @@ const categoryFilters = [
 ] as const
 
 export function CustomerOverviewPage() {
-  const { accountMode, paths, simulation } =
-    useOutletContext<CustomerOutletContext>()
-  const [currency, setCurrency] = useState<'ZAR' | 'USD'>('ZAR')
+  const {
+    accountMode,
+    paths,
+    simulation,
+    preferredCurrency,
+    setPreferredCurrency,
+  } = useOutletContext<CustomerOutletContext>()
+  const currency = preferredCurrency
   const otherCurrency = currency === 'ZAR' ? 'USD' : 'ZAR'
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null)
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
@@ -98,8 +103,8 @@ export function CustomerOverviewPage() {
             className={`label-micro ${accountMode === 'demo' ? 'text-primary' : 'text-warning'}`}
           >
             {accountMode === 'demo'
-              ? 'Demo station Â· simulated balance'
-              : 'Live account Â· verification required'}
+              ? 'Demo station · simulated balance'
+              : 'Live account · zero-state balances'}
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Account overview
@@ -107,7 +112,7 @@ export function CustomerOverviewPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {snapshot?.balanceSource === 'demo' ? (
-            <Badge tone="warning">DEMO Â· SIMULATED FUNDS</Badge>
+            <Badge tone="warning">DEMO · SIMULATED FUNDS</Badge>
           ) : null}
           <Link to={paths.trade}>
             <Button>
@@ -135,7 +140,7 @@ export function CustomerOverviewPage() {
             label="Balance display currency"
             value={currency}
             onChange={(event) =>
-              setCurrency(event.target.value === 'USD' ? 'USD' : 'ZAR')
+              setPreferredCurrency(event.target.value === 'USD' ? 'USD' : 'ZAR')
             }
             options={[
               { value: 'ZAR', label: 'ZAR' },
@@ -155,13 +160,15 @@ export function CustomerOverviewPage() {
             {accountMode === 'demo'
               ? ((currency === 'ZAR'
                   ? snapshot?.zarBalanceLabel
-                  : snapshot?.usdBalanceLabel) ?? 'Loadingâ€¦')
-              : 'Account verification required'}
+                  : snapshot?.usdBalanceLabel) ?? 'Loading…')
+              : currency === 'ZAR'
+                ? 'R 0.00'
+                : '$ 0.00'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Simulated practice funds'
-              : 'Live backend not connected'}
+              : 'Live balance zero-state'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-secondary">
@@ -172,13 +179,15 @@ export function CustomerOverviewPage() {
             {accountMode === 'demo'
               ? ((otherCurrency === 'USD'
                   ? snapshot?.usdBalanceLabel
-                  : snapshot?.zarBalanceLabel) ?? 'Loadingâ€¦')
-              : 'Account verification required'}
+                  : snapshot?.zarBalanceLabel) ?? 'Loading…')
+              : otherCurrency === 'ZAR'
+                ? 'R 0.00'
+                : '$ 0.00'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Simulated balance equivalent'
-              : 'Live backend not connected'}
+              : 'Live balance zero-state'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-tertiary">
@@ -186,18 +195,18 @@ export function CustomerOverviewPage() {
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
               ? `${demoPositions.length} Demo Positions`
-              : 'Unavailable'}
+              : '0 Positions'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Strictly isolated from Live accounts'
-              : 'Live portfolio data source not connected'}
+              : 'No live holdings recorded'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-brand-emerald">
           <p className="label-micro text-text-muted">Market Data</p>
           <p className="mt-2 text-2xl font-bold text-text-primary">
-            {accountMode === 'demo' ? 'Demo Fixtures' : 'Unavailable'}
+            {accountMode === 'demo' ? 'Demo Fixtures' : 'Live feed pending'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
@@ -223,8 +232,8 @@ export function CustomerOverviewPage() {
             />
           ) : (
             <EmptyState
-              title="Market data & live trajectory unavailable"
-              description="Live portfolio charts and market prices will display once the brokerage activates its verified market-data and account services."
+              title="Market trajectory"
+              description="Live trajectory will populate when the client market-data feed is activated."
             />
           )}
         </Card>
@@ -239,7 +248,7 @@ export function CustomerOverviewPage() {
               to={paths.markets}
               className="text-xs font-semibold text-primary"
             >
-              Discover â†’
+              Discover →
             </Link>
           </div>
           {accountMode === 'demo' ? (
@@ -257,7 +266,7 @@ export function CustomerOverviewPage() {
                       className="text-xs"
                       style={{ color: assetCategoryColors[q.assetClass] }}
                     >
-                      {q.assetClass} Â· Demo
+                      {q.assetClass} · Demo
                     </p>
                   </div>
                   <div className="text-right">
@@ -294,7 +303,7 @@ export function CustomerOverviewPage() {
             to={paths.transfers}
             className="text-xs font-semibold text-primary"
           >
-            View ledger â†’
+            View ledger →
           </Link>
         </div>
         {accountMode === 'demo' ? (
@@ -305,8 +314,8 @@ export function CustomerOverviewPage() {
           />
         ) : (
           <EmptyState
-            title="Transaction history unavailable"
-            description="Live account balances, deposits, and order histories cannot be queried until verified backend, brokerage execution, and payment services are enabled."
+            title="No transactions yet"
+            description="Approved live transactions will appear here when recorded."
           />
         )}
       </section>
@@ -361,7 +370,7 @@ export function CustomerMarketsPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live markets Â· disconnected
+            Live markets · disconnected
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Markets &amp; Discovery
@@ -379,7 +388,7 @@ export function CustomerMarketsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <p className="label-micro text-primary">
-          Demo markets Â· simulated fixtures
+          Demo markets · simulated fixtures
         </p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">
           Discover Instruments (Demo)
@@ -393,7 +402,7 @@ export function CustomerMarketsPage() {
       <SearchFilterBar
         query={query}
         onQueryChange={setQuery}
-        placeholder="Filter by symbol, name, or asset classâ€¦"
+        placeholder="Filter by symbol, name, or asset class…"
         categories={categoryFilters}
         activeCategory={category}
         onCategoryChange={setCategory}
@@ -441,7 +450,7 @@ export function CustomerMarketsPage() {
                   </button>
                 </div>
                 <h2 className="mt-3 text-lg font-semibold text-text-primary">
-                  {item.symbol} Â· {item.name}
+                  {item.symbol} · {item.name}
                 </h2>
                 <p className="mt-1 text-xs text-text-muted">{item.summary}</p>
               </div>
@@ -484,12 +493,12 @@ export function CustomerMarketsPage() {
         onClose={() => setDetailQuote(null)}
         title={
           detailQuote
-            ? `${detailQuote.symbol} â€” ${detailQuote.name}`
+            ? `${detailQuote.symbol} — ${detailQuote.name}`
             : 'Instrument'
         }
         description={
           detailQuote
-            ? `${detailQuote.assetClass} Â· Demo simulated fixture`
+            ? `${detailQuote.assetClass} · Demo simulated fixture`
             : undefined
         }
       >
@@ -537,8 +546,8 @@ export function WatchlistPage() {
           </h1>
         </div>
         <EmptyState
-          title="Live watchlist unavailable"
-          description="Live watchlist records and quotes cannot be queried until a backend and connected market-data provider are available. Switch to Demo mode to preview watchlist controls."
+          title="No saved instruments yet"
+          description="Saved live instruments will appear here when added."
         />
       </div>
     )
@@ -550,7 +559,7 @@ export function WatchlistPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="label-micro text-primary">Demo watchlist Â· simulated</p>
+        <p className="label-micro text-primary">Demo watchlist · simulated</p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">
           Investment Watchlist
         </h1>

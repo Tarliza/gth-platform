@@ -1,4 +1,4 @@
-﻿import { simulatedQuotes } from '../mock/markets'
+import { simulatedQuotes } from '../mock/markets'
 import type { MarketDataService } from '../types/services'
 
 export const marketDataService: MarketDataService = {

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import {
   Area,
   AreaChart,
@@ -35,7 +35,7 @@ export function MarketPriceChart({
         <div>
           <p className="font-semibold text-text-primary">{title}</p>
           <p className="label-micro text-text-muted">
-            Illustrative series Â· simulated market data
+            Illustrative series · simulated market data
           </p>
         </div>
         <div className="flex gap-1" role="group" aria-label="Chart timeframe">

@@ -1,4 +1,4 @@
-﻿import {
+import {
   PlaceholderScreen,
   type ScreenMeta,
 } from '../components/ui/PlaceholderScreen'

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -52,7 +52,7 @@ export function AdminOverviewPage() {
             to={routes.admin.customers}
             className="mt-2 inline-block text-xs text-primary"
           >
-            Customer directory â†’
+            Customer directory →
           </Link>
         </Card>
         <Card className="border-t-2 border-t-warning">
@@ -194,7 +194,7 @@ export function AdminCustomersPage() {
       <SearchFilterBar
         query={query}
         onQueryChange={setQuery}
-        placeholder="Search customer ID, name, or emailâ€¦"
+        placeholder="Search customer ID, name, or email…"
         categories={['All', 'Active', 'Suspended']}
         activeCategory={statusFilter}
         onCategoryChange={setStatusFilter}
@@ -312,7 +312,7 @@ export function AdminFinancePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-secondary">
-            Read-only oversight Â· no balance manipulation
+            Read-only oversight · no balance manipulation
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Financial Operations

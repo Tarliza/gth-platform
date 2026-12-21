@@ -1,4 +1,4 @@
-﻿import {
+import {
   CandlestickChart,
   Landmark,
   LayoutDashboard,

@@ -1,4 +1,4 @@
-﻿import type { MarketQuote } from '../types/domain'
+import type { MarketQuote } from '../types/domain'
 
 export const simulatedQuotes: MarketQuote[] = [
   {
