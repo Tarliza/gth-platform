@@ -95,7 +95,14 @@ export function useSession() {
       else await authService.signOut()
     } finally {
       if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem('gth.dev.session')
+        sessionStorage.clear()
+      }
+      if (typeof localStorage !== 'undefined') {
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith('gth.') || key.startsWith('sb-')) {
+            localStorage.removeItem(key)
+          }
+        }
       }
       setSession(null)
       navigate('/login', { replace: true })

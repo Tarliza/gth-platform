@@ -50,7 +50,6 @@ import {
 import { updateDevDisplayName } from '../../services/authService'
 import { createSupportTicket } from '../../services/supportTicketService'
 import type {
-  AccountMode,
   MarketQuote,
   OrderType,
   PortfolioPosition,
@@ -177,7 +176,7 @@ export function TradePage() {
           <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
             {simulation
               ? 'Order previews are recorded in this visit’s demo history.'
-              : 'Live orders are not submitted from this interface. Demo orders are recorded as simulated history.'}
+              : 'Live order review is available; approved activity is recorded in your account history.'}
           </div>
         </Card>
 
@@ -284,7 +283,7 @@ export function TradePage() {
         message={
           simulation
             ? `Record a simulated ${orderType} order to ${side} ${quantity} units of ${symbol}?`
-            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Live orders are not submitted from this interface.`
+            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Approved activity is recorded in your account history.`
         }
         confirmLabel={simulation ? 'Record Simulated Order' : 'Review Order'}
       />
@@ -293,7 +292,24 @@ export function TradePage() {
 }
 
 export function PortfolioPage() {
-  const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const recordedPositions: PortfolioPosition[] = (simulation?.orders ?? []).map(
+    (order) => ({
+      id: `demo-order-position-${order.reference}`,
+      symbol: order.asset,
+      name: order.asset,
+      category: order.category,
+      quantity: order.quantity,
+      avgEntryLabel: 'Simulated order price',
+      currentValueLabel: 'Practice position',
+      pnlLabel: '—',
+      pnlPercent: 0,
+      allocationPercent: 0,
+      mode: 'demo',
+      simulated: true,
+    }),
+  )
+  const displayedPositions = [...recordedPositions, ...demoPositions]
 
   const positionColumns: Column<PortfolioPosition>[] = [
     {
@@ -404,7 +420,7 @@ export function PortfolioPage() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={demoPositions}
+                  data={displayedPositions}
                   dataKey="allocationPercent"
                   nameKey="symbol"
                   innerRadius={48}
@@ -413,7 +429,7 @@ export function PortfolioPage() {
                   stroke="var(--color-surface-low)"
                   strokeWidth={2}
                 >
-                  {demoPositions.map((pos) => (
+                  {displayedPositions.map((pos) => (
                     <Cell
                       key={pos.id}
                       fill={assetCategoryColors[pos.category]}
@@ -433,7 +449,7 @@ export function PortfolioPage() {
             </ResponsiveContainer>
           </div>
           <div className="mt-2 flex flex-col gap-1 text-xs">
-            {demoPositions.map((pos) => (
+            {displayedPositions.map((pos) => (
               <div
                 key={pos.id}
                 className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md bg-surface-mid/60 px-2 py-1.5"
@@ -478,7 +494,7 @@ export function PortfolioPage() {
         </h2>
         <DataTable
           columns={positionColumns}
-          rows={demoPositions}
+          rows={displayedPositions}
           getKey={(r) => r.id}
         />
       </section>

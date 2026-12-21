@@ -20,11 +20,14 @@ begin
   if request_amount is null or request_amount <= 0 then
     raise exception 'Amount must be positive';
   end if;
-  if normalized_reference !~ '^GTH-[A-Z0-9]{6,16}$' then
+  if normalized_reference is null or normalized_reference !~ '^GTH-[A-Z0-9]{6,16}$' then
     raise exception 'Invalid payment reference';
   end if;
   if nullif(btrim(request_pop_path), '') is null then
     raise exception 'Proof of payment is required';
+  end if;
+  if btrim(request_pop_path) !~ ('^' || (select auth.uid())::text || '/') then
+    raise exception 'Proof of payment path is invalid';
   end if;
   insert into public.transfer_requests (
     user_id, transfer_type, amount_zar, reference_code, reference_used,

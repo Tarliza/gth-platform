@@ -27,9 +27,9 @@ export const simulatedAccounts: Record<'live' | 'demo', AccountSnapshot> = {
     usdBalanceLabel: '$ 0.00',
     currency: 'ZAR',
     holderName: 'Live Account',
-    simulated: true,
+    simulated: false,
     tradingEnabled: false,
-    balanceSource: 'demo',
+    balanceSource: 'ledger',
   },
 }
 

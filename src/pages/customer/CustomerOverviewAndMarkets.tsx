@@ -54,16 +54,29 @@ export function CustomerOverviewPage() {
     setPreferredCurrency,
   } = useOutletContext<CustomerOutletContext>()
   const currency = preferredCurrency
-  const otherCurrency = currency === 'ZAR' ? 'USD' : 'ZAR'
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null)
+  const [snapshotError, setSnapshotError] = useState<string | null>(null)
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
   const quotes = accountMode === 'demo' ? loadedQuotes : []
 
   useEffect(() => {
     let active = true
-    void accountService.getSnapshot(accountMode).then((next) => {
-      if (active) setSnapshot(next)
-    })
+    void accountService
+      .getSnapshot(accountMode)
+      .then((next) => {
+        if (active) {
+          setSnapshot(next)
+          setSnapshotError(null)
+        }
+      })
+      .catch((error: unknown) => {
+        if (active)
+          setSnapshotError(
+            error instanceof Error
+              ? error.message
+              : 'The account balance could not be loaded.',
+          )
+      })
     if (accountMode === 'demo') {
       void marketDataService.listQuotes().then((next) => {
         if (active) setQuotes(next.slice(0, 4))
@@ -104,7 +117,7 @@ export function CustomerOverviewPage() {
           >
             {accountMode === 'demo'
               ? 'Demo station · simulated balance'
-              : 'Live account · zero-state balances'}
+              : 'Live account · ledger balance'}
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Account overview
@@ -150,7 +163,16 @@ export function CustomerOverviewPage() {
         </div>
       )}
 
-      {/* 4 KPI Cards */}
+      {snapshotError ? (
+        <p
+          className="rounded-md border border-negative/30 bg-negative/10 p-3 text-sm text-negative"
+          role="alert"
+        >
+          Balance could not be loaded: {snapshotError}
+        </p>
+      ) : null}
+
+      {/* Account KPIs */}
       <div className="gth-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-t-2 border-t-primary">
           <p className="label-micro text-text-muted">
@@ -161,33 +183,12 @@ export function CustomerOverviewPage() {
               ? ((currency === 'ZAR'
                   ? snapshot?.zarBalanceLabel
                   : snapshot?.usdBalanceLabel) ?? 'Loading…')
-              : currency === 'ZAR'
-                ? 'R 0.00'
-                : '$ 0.00'}
+              : (snapshot?.zarBalanceLabel ?? '—')}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Simulated practice funds'
-              : 'Live balance zero-state'}
-          </p>
-        </Card>
-        <Card className="border-t-2 border-t-secondary">
-          <p className="label-micro text-text-muted">
-            {otherCurrency} Balance ({accountMode.toUpperCase()})
-          </p>
-          <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
-            {accountMode === 'demo'
-              ? ((otherCurrency === 'USD'
-                  ? snapshot?.usdBalanceLabel
-                  : snapshot?.zarBalanceLabel) ?? 'Loading…')
-              : otherCurrency === 'ZAR'
-                ? 'R 0.00'
-                : '$ 0.00'}
-          </p>
-          <p className="mt-2 text-xs text-text-muted">
-            {accountMode === 'demo'
-              ? 'Simulated balance equivalent'
-              : 'Live balance zero-state'}
+              : 'Available balance from the EFT ledger'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-tertiary">
