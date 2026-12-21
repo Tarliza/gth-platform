@@ -71,8 +71,7 @@ const customerIcons = [
 
 export function CustomerLayout() {
   const { session, signOut } = useSession()
-  const [manualMode, setManualMode] = useState<AccountMode | null>(null)
-  const mode = manualMode ?? session?.accountMode ?? 'demo'
+  const [mode, setMode] = useState<AccountMode>(session?.accountMode ?? 'demo')
   const [preferredCurrency, setPreferredCurrency] = useState<'ZAR' | 'USD'>(
     'ZAR',
   )
@@ -83,7 +82,7 @@ export function CustomerLayout() {
       setPreferredCurrency={setPreferredCurrency}
       controls={
         <>
-          <AccountModeSwitch mode={mode} onChange={setManualMode} />
+          <AccountModeSwitch mode={mode} onChange={setMode} />
           <span className="hidden text-xs text-text-muted sm:inline">
             {session?.displayName}
           </span>
