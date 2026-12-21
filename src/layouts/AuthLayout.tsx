@@ -1,6 +1,8 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Logo } from '../components/ui/Logo'
 import { routes } from '../config/routes'
+import { AuthMotion } from '../components/auth/AuthMotion'
+import { MarketFeedBackground } from '../components/public/MarketFeedBackground'
 
 export function AuthLayout() {
   const { pathname } = useLocation()
@@ -9,8 +11,8 @@ export function AuthLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-surface-lowest text-on-surface">
-      <div className="pointer-events-none absolute top-1/4 left-1/3 h-96 w-[30rem] -translate-x-1/2 rounded-full bg-electric-blue/10 blur-3xl" />
-      <div className="pointer-events-none absolute right-0 bottom-1/4 h-80 w-[28rem] rounded-full bg-brand-violet/10 blur-3xl" />
+      <AuthMotion />
+      <MarketFeedBackground variant="auth" />
 
       <header className="relative z-10 flex h-20 items-center justify-between border-b border-white/8 bg-surface-lowest/80 px-page backdrop-blur-xl md:px-page-desktop">
         <div className="flex items-center gap-4">
@@ -40,7 +42,7 @@ export function AuthLayout() {
           </span>
         </div>
         <div
-          className={`glass-panel w-full ${formWidth} border border-white/10 bg-surface-low/95 p-6 shadow-float`}
+          className={`gth-auth-card glass-panel w-full ${formWidth} border border-white/10 bg-surface-low/95 p-6 shadow-float`}
         >
           <Outlet />
         </div>

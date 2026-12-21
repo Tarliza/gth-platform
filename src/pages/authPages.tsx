@@ -59,7 +59,7 @@ export function LoginPage() {
     <div className="flex flex-col gap-4">
       <div>
         <p className="label-micro text-primary">Customer access</p>
-        <h1 className="mt-2 text-2xl font-semibold">
+        <h1 className="gth-auth-heading mt-2 text-2xl font-semibold">
           {userType === 'administrator'
             ? 'Administrator sign-in'
             : backendAuthEnabled
@@ -196,10 +196,10 @@ export function RegisterPage() {
 
   if (backendAuthEnabled) {
     return (
-      <form className="flex flex-col gap-4" onSubmit={submit}>
+      <form className="gth-form-motion flex flex-col gap-4" onSubmit={submit}>
         <div>
           <p className="label-micro text-primary">Account opening</p>
-          <h1 className="mt-2 text-2xl font-semibold">Create GTH Account</h1>
+          <h1 className="gth-auth-heading mt-2 text-2xl font-semibold">Create GTH Account</h1>
           <p className="mt-2 text-sm text-text-muted">
             Create a standard customer account. Financial operations remain
             disabled.
@@ -301,7 +301,7 @@ export function ForgotPasswordPage() {
   if (backendAuthEnabled) {
     return (
       <form
-        className="flex flex-col gap-4"
+        className="gth-form-motion flex flex-col gap-4"
         onSubmit={async (event) => {
           event.preventDefault()
           setPending(true)

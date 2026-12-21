@@ -146,8 +146,8 @@ export function CustomerOverviewPage() {
       )}
 
       {/* 4 KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-t-2 border-t-electric-blue">
+      <div className="gth-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="border-t-2 border-t-primary">
           <p className="label-micro text-text-muted">
             {currency} Balance ({accountMode.toUpperCase()})
           </p>
@@ -164,7 +164,7 @@ export function CustomerOverviewPage() {
               : 'Live backend not connected'}
           </p>
         </Card>
-        <Card className="border-t-2 border-t-brand-violet">
+        <Card className="border-t-2 border-t-secondary">
           <p className="label-micro text-text-muted">
             {otherCurrency} Balance ({accountMode.toUpperCase()})
           </p>
@@ -181,7 +181,7 @@ export function CustomerOverviewPage() {
               : 'Live backend not connected'}
           </p>
         </Card>
-        <Card className="border-t-2 border-t-brand-cyan">
+        <Card className="border-t-2 border-t-tertiary">
           <p className="label-micro text-text-muted">Portfolio Holdings</p>
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'

@@ -1,4 +1,8 @@
 import { ExploreDemoLink } from '../components/public/ExploreDemoLink'
+import { HeroOrbit } from '../components/public/HeroOrbit'
+import { ContainerScroll } from '../components/public/ContainerScroll'
+import { MarketFeedBackground } from '../components/public/MarketFeedBackground'
+import { useScrollReveal } from '../components/ui/ScrollReveal'
 import {
   ArrowRight,
   BarChart3,
@@ -257,6 +261,7 @@ function AllocationRingSvg() {
 }
 
 export function HomePage() {
+  useScrollReveal()
   const [timeframe, setTimeframe] =
     useState<(typeof chartTimeframes)[number]>('1W')
   const [contactEmail, setContactEmail] = useState('')
@@ -269,41 +274,37 @@ export function HomePage() {
     <div className="flex w-full flex-col">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-surface via-surface-low to-panel px-page py-16 md:px-page-desktop md:py-24">
-        <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-electric-blue/10 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 right-10 h-80 w-80 rounded-full bg-brand-violet/10 blur-3xl" />
+        <MarketFeedBackground />
+        <div className="gth-hero-grid pointer-events-none absolute inset-0 opacity-70" />
+        <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute top-1/2 right-10 h-80 w-80 rounded-full bg-secondary/10 blur-3xl" />
 
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Hero Copy */}
-          <div className="flex flex-col gap-4 lg:col-span-6">
-            <p className="label-micro font-semibold text-primary">
-              Global Trade Hyperliquid
-            </p>
-
-            <div className="space-y-3">
-              <h1 className="text-4xl font-bold tracking-tight text-on-surface md:text-5xl md:leading-[56px]">
-                Smarter Investing. <br />
-                <span className="text-brand-emerald">Made Approachable.</span>
-              </h1>
-              <p className="max-w-xl text-base leading-relaxed text-on-surface-variant md:text-lg">
-                Global Trade Hyperliquid is the brokerage business's digital
-                platform for customer onboarding, account access, market
-                discovery, and future trading services. A separate demo
-                environment is available for product familiarisation.
-              </p>
-            </div>
-
-            <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center">
-              <Link to={routes.register}>
-                <Button className="w-full px-6 py-3.5 sm:w-auto">
-                  Open an account <ArrowRight size={16} />
-                </Button>
-              </Link>
-              <ExploreDemoLink className="w-full py-3.5 sm:w-auto" />
-            </div>
-          </div>
-
-          {/* Right Hero Visual: GTH HyperTerminal Preview */}
-          <div className="relative flex flex-col lg:col-span-6">
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <ContainerScroll
+            titleComponent={
+              <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 pb-8">
+                <p className="label-micro font-semibold text-primary">
+                  Global Trade Hyperliquid
+                </p>
+                <h1 className="text-4xl font-bold tracking-tight text-on-surface md:text-6xl md:leading-[1.05]">
+                  Smarter Investing.{' '}
+                  <span className="text-brand-emerald">Made Approachable.</span>
+                </h1>
+                <p className="max-w-2xl text-base leading-relaxed text-on-surface-variant md:text-lg">
+                  A modern brokerage experience for account access, market discovery, and future trading services—with a separate demo environment for product familiarisation.
+                </p>
+                <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center">
+                  <Link to={routes.register}>
+                    <Button className="w-full px-6 py-3.5 sm:w-auto">
+                      Open an account <ArrowRight size={16} />
+                    </Button>
+                  </Link>
+                  <ExploreDemoLink className="w-full py-3.5 sm:w-auto" />
+                </div>
+              </div>
+            }
+          >
+            <HeroOrbit />
             <div className="relative overflow-hidden rounded-xl border border-white/10 bg-surface-low/90 p-4 shadow-float backdrop-blur-xl">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 pb-2">
                 <div className="flex items-center gap-2">
@@ -349,12 +350,13 @@ export function HomePage() {
                 <GlowTrajectorySvg timeframe={timeframe} />
               </div>
             </div>
-          </div>
+          </ContainerScroll>
         </div>
       </section>
 
       {/* 6 Investment Categories Section */}
       <section
+        data-reveal
         id="asset-classes"
         className="w-full bg-gradient-to-b from-surface-lowest via-surface-low to-surface px-page py-16 md:px-page-desktop md:py-20"
       >
@@ -378,7 +380,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="gth-stagger grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {assetCategories.map((cat) => {
               const Icon = cat.icon
               return (
@@ -434,7 +436,7 @@ export function HomePage() {
       </section>
 
       {/* Clean Intuitive Control Bento */}
-      <section className="w-full bg-gradient-to-br from-surface via-panel to-surface-lowest px-page py-16 md:px-page-desktop md:py-20">
+      <section data-reveal className="w-full bg-gradient-to-br from-surface via-panel to-surface-lowest px-page py-16 md:px-page-desktop md:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-6">
           <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
             <div className="space-y-2">
@@ -549,7 +551,7 @@ export function HomePage() {
       </section>
 
       {/* How It Works — 3 Simple Steps */}
-      <section className="w-full bg-gradient-to-b from-surface-lowest via-surface-low to-surface px-page py-16 md:px-page-desktop md:py-20">
+      <section data-reveal className="w-full bg-gradient-to-b from-surface-lowest via-surface-low to-surface px-page py-16 md:px-page-desktop md:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-6">
           <div className="mx-auto max-w-2xl space-y-2 text-center">
             <span className="inline-flex rounded-full bg-surface-mid px-3 py-1 label-micro font-bold text-primary">
@@ -603,7 +605,7 @@ export function HomePage() {
       </section>
 
       {/* About Us */}
-      <section className="w-full bg-surface px-page py-16 md:px-page-desktop md:py-20">
+      <section data-reveal className="w-full bg-surface px-page py-16 md:px-page-desktop md:py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-7">
             <div className="flex items-center gap-2">

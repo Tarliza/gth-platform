@@ -42,7 +42,7 @@ export function SignInForm({
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+    <form className="gth-form-motion flex flex-col gap-4" onSubmit={handleSubmit}>
       <TextField
         label={backendAuthEnabled ? 'Email' : 'Fictional email'}
         type="email"
