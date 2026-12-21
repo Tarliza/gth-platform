@@ -201,7 +201,9 @@
   [data-reveal] {
     opacity: 0;
     transform: translateY(34px) scale(0.985);
-    transition: opacity 700ms ease, transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    transition:
+      opacity 700ms ease,
+      transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
   }
 
   [data-reveal].is-visible {
@@ -217,11 +219,21 @@
     animation: gth-form-item-in 500ms ease-out both;
   }
 
-  .gth-form-motion > *:nth-child(2) { animation-delay: 70ms; }
-  .gth-form-motion > *:nth-child(3) { animation-delay: 140ms; }
-  .gth-form-motion > *:nth-child(4) { animation-delay: 210ms; }
-  .gth-form-motion > *:nth-child(5) { animation-delay: 280ms; }
-  .gth-form-motion > *:nth-child(6) { animation-delay: 350ms; }
+  .gth-form-motion > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .gth-form-motion > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .gth-form-motion > *:nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .gth-form-motion > *:nth-child(5) {
+    animation-delay: 280ms;
+  }
+  .gth-form-motion > *:nth-child(6) {
+    animation-delay: 350ms;
+  }
 
   .gth-auth-grid {
     opacity: 0.45;
@@ -232,7 +244,9 @@
     mask-image: linear-gradient(135deg, black, transparent 65%);
   }
 
-  .gth-auth-glow { animation: gth-auth-breathe 5s ease-in-out infinite; }
+  .gth-auth-glow {
+    animation: gth-auth-breathe 5s ease-in-out infinite;
+  }
 
   .gth-auth-orbit {
     transform: rotateX(64deg) rotateZ(-24deg);
@@ -267,11 +281,21 @@
     animation: gth-section-enter 420ms ease-out both;
   }
 
-  .gth-stagger > *:nth-child(2) { animation-delay: 50ms; }
-  .gth-stagger > *:nth-child(3) { animation-delay: 100ms; }
-  .gth-stagger > *:nth-child(4) { animation-delay: 150ms; }
-  .gth-stagger > *:nth-child(5) { animation-delay: 200ms; }
-  .gth-stagger > *:nth-child(6) { animation-delay: 250ms; }
+  .gth-stagger > *:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .gth-stagger > *:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .gth-stagger > *:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .gth-stagger > *:nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .gth-stagger > *:nth-child(6) {
+    animation-delay: 250ms;
+  }
 
   .gth-hero-grid {
     background-image:
@@ -281,7 +305,10 @@
     mask-image: linear-gradient(to bottom, black, transparent 85%);
   }
 
-  .gth-orbit-scene { perspective: 900px; transform-style: preserve-3d; }
+  .gth-orbit-scene {
+    perspective: 900px;
+    transform-style: preserve-3d;
+  }
 
   .gth-market-feed-grid {
     opacity: 0.35;
@@ -312,6 +339,12 @@
     animation: gth-feed-ribbon 28s linear infinite;
   }
 
+  .gth-market-feed-ribbon:hover,
+  .gth-market-feed-ribbon:focus-visible {
+    animation-play-state: paused;
+    outline: none;
+  }
+
   .gth-market-feed-auth .gth-market-feed-grid {
     opacity: 0.55;
     background-size: 52px 52px;
@@ -338,7 +371,9 @@
 
   .gth-orbit-core {
     animation: gth-core-pulse 3.6s ease-in-out infinite;
-    box-shadow: 0 0 70px rgb(0 230 118 / 0.26), inset 0 0 24px rgb(255 255 255 / 0.12);
+    box-shadow:
+      0 0 70px rgb(0 230 118 / 0.26),
+      inset 0 0 24px rgb(255 255 255 / 0.12);
   }
 
   .gth-orbit-ring {
@@ -365,50 +400,128 @@
     box-shadow: 0 0 18px rgb(117 255 158 / 0.55);
   }
 
-  @keyframes gth-orbit-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+  @keyframes gth-orbit-spin {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 360deg;
+    }
+  }
   @keyframes gth-feed-scan {
-    0%, 100% { left: 5%; opacity: 0; }
-    15%, 75% { opacity: 0.45; }
-    50% { left: 95%; }
+    0%,
+    100% {
+      left: 5%;
+      opacity: 0;
+    }
+    15%,
+    75% {
+      opacity: 0.45;
+    }
+    50% {
+      left: 95%;
+    }
   }
   @keyframes gth-feed-line {
-    0% { stroke-dashoffset: 260; opacity: 0.25; }
-    35%, 70% { stroke-dashoffset: 0; opacity: 0.9; }
-    100% { stroke-dashoffset: -260; opacity: 0.25; }
+    0% {
+      stroke-dashoffset: 260;
+      opacity: 0.25;
+    }
+    35%,
+    70% {
+      stroke-dashoffset: 0;
+      opacity: 0.9;
+    }
+    100% {
+      stroke-dashoffset: -260;
+      opacity: 0.25;
+    }
   }
   @keyframes gth-feed-panel {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
   }
   @keyframes gth-feed-ribbon {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
   @keyframes gth-core-pulse {
-    0%, 100% { transform: scale(0.96); opacity: 0.86; }
-    50% { transform: scale(1.04); opacity: 1; }
+    0%,
+    100% {
+      transform: scale(0.96);
+      opacity: 0.86;
+    }
+    50% {
+      transform: scale(1.04);
+      opacity: 1;
+    }
   }
   @keyframes gth-node-float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -8px; }
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
   }
 
   @keyframes gth-auth-card-in {
-    from { opacity: 0; transform: translateY(22px) rotateX(4deg); }
-    to { opacity: 1; transform: translateY(0) rotateX(0); }
+    from {
+      opacity: 0;
+      transform: translateY(22px) rotateX(4deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotateX(0);
+    }
   }
   @keyframes gth-form-item-in {
-    from { opacity: 0; transform: translateX(-12px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
   @keyframes gth-auth-breathe {
-    0%, 100% { transform: scale(0.92); opacity: 0.6; }
-    50% { transform: scale(1.08); opacity: 1; }
+    0%,
+    100% {
+      transform: scale(0.92);
+      opacity: 0.6;
+    }
+    50% {
+      transform: scale(1.08);
+      opacity: 1;
+    }
   }
-  @keyframes gth-auth-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+  @keyframes gth-auth-spin {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 360deg;
+    }
+  }
   @keyframes gth-auth-node-float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -12px; }
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -12px;
+    }
   }
 
   @keyframes gth-dropdown-enter {
@@ -445,9 +558,20 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-reveal], .gth-stagger > *, .gth-orbit-core, .gth-orbit-ring, .gth-orbit-node,
-    .gth-auth-card, .gth-form-motion > *, .gth-auth-glow, .gth-auth-orbit, .gth-auth-node,
-    .gth-market-feed-scan, .gth-market-feed-panel, .gth-market-feed-line, .gth-market-feed-ribbon {
+    [data-reveal],
+    .gth-stagger > *,
+    .gth-orbit-core,
+    .gth-orbit-ring,
+    .gth-orbit-node,
+    .gth-auth-card,
+    .gth-form-motion > *,
+    .gth-auth-glow,
+    .gth-auth-orbit,
+    .gth-auth-node,
+    .gth-market-feed-scan,
+    .gth-market-feed-panel,
+    .gth-market-feed-line,
+    .gth-market-feed-ribbon {
       animation: none !important;
       transition: none !important;
       opacity: 1 !important;

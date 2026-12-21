@@ -2,7 +2,6 @@ import { ExploreDemoLink } from './ExploreDemoLink'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { appEnvironment } from '../../config/env'
 import { publicNav, routes } from '../../config/routes'
 import { classNames } from '../../utils/format'
 import { Button } from '../ui/Button'
@@ -16,7 +15,11 @@ export function PublicHeader() {
     <header className="sticky top-0 z-40 border-b border-white/8 bg-surface-lowest/90 backdrop-blur-xl shadow-[0_1px_12px_rgba(0,0,0,0.4)]">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-page md:px-page-desktop">
         <div className="flex items-center gap-6">
-          <NavLink to={routes.home} aria-label="GTH home">
+          <NavLink
+            to={routes.home}
+            aria-label="GTH home"
+            className="rounded-lg bg-surface-high/70 p-1.5 ring-1 ring-white/10"
+          >
             <Logo compact />
           </NavLink>
           <nav
@@ -64,13 +67,6 @@ export function PublicHeader() {
                 {curr === 'ZAR' ? 'ZAR (R)' : 'USD ($)'}
               </button>
             ))}
-          </div>
-
-          <div className="hidden items-center gap-2 rounded-full bg-surface-high/70 px-3 py-1 md:flex">
-            <span className="h-2 w-2 rounded-full bg-primary-container" />
-            <span className="label-micro font-semibold text-primary">
-              {appEnvironment.comingSoon ? 'Pre-launch' : 'Platform Preview'}
-            </span>
           </div>
 
           <ExploreDemoLink />

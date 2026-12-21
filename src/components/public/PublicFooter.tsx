@@ -12,7 +12,8 @@ export function PublicFooter() {
             <p className="mt-4 max-w-xl text-sm text-text-muted">
               Global Trade Hyperliquid (GTH) is the brokerage's digital customer
               platform for onboarding, account access, market discovery, and
-              future trading services.
+              brokerage services, including account onboarding, market
+              discovery, and configured funding workflows.
             </p>
             <p className="mt-2 text-xs text-on-surface-variant">
               Sandton, Johannesburg, South Africa · Fully remote operations ·
@@ -65,7 +66,7 @@ export function PublicFooter() {
             </ul>
           </div>
         </div>
-        <div className="rounded-xl border border-white/8 bg-surface-low p-4 text-xs text-text-muted">
+        <div className="bg-surface-low/70 p-4 text-xs text-text-muted">
           <p className="font-semibold text-on-surface">
             Investment Risk Disclosure
           </p>
@@ -73,10 +74,12 @@ export function PublicFooter() {
             Investing and trading in financial instruments involves significant
             risk of capital loss and is not suitable for every investor.
             Illustrative visuals do not represent live market prices or
-            guaranteed returns. Demo accounts use fictional funds strictly
-            isolated from real-money accounts. Live orders, deposits,
-            withdrawals, broker APIs, and identity-document collection are
-            disabled until backend and regulatory integrations are completed.
+            guaranteed returns. Demo accounts use simulated funds strictly
+            isolated from real-money accounts. Account onboarding and manual EFT
+            workflows are available as configured. Live market data feed
+            activation is pending the client API purchase and activation; any
+            other deferred modules remain subject to their approved release
+            scope.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/6 pt-4 text-xs text-text-muted">
