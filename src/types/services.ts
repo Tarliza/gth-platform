@@ -24,6 +24,7 @@ export interface BackendAuthService {
       idNumber: string
       country: string
       cellphoneNumber: string
+      preferredCurrency: 'ZAR' | 'USD'
       displayName?: string
     },
   ): Promise<'verification_required' | 'signed_in'>

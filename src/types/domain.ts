@@ -39,7 +39,7 @@ export interface MarketQuote {
   volumeLabel: string
   summary: string
   series: Array<{ label: string; value: number }>
-  simulated: true
+  simulated: boolean
 }
 
 export interface MarketCandle {
@@ -146,7 +146,7 @@ export interface SupportTicket {
   status: 'Open' | 'In review' | 'Resolved'
   updatedAt: string
   customerEmail?: string
-  simulated: true
+  simulated: boolean
 }
 
 export interface LearningModule {

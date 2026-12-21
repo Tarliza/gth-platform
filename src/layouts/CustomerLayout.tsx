@@ -89,7 +89,7 @@ export function CustomerLayout() {
           <button
             type="button"
             className="rounded-md border border-white/10 px-3 py-1.5 font-label text-xs text-on-surface-variant hover:text-on-surface"
-            onClick={() => void signOut()}
+            onClick={() => void signOut().catch(() => undefined)}
           >
             Sign out
           </button>
@@ -212,24 +212,6 @@ function CustomerShell({
             label={simulation ? 'Demo dashboard' : 'Customer'}
             mobileGrid
           />
-        </div>
-
-        <div className="mt-6 hidden rounded-xl border border-white/8 bg-surface-low p-2 text-xs lg:block">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-on-surface">
-              {mode === 'demo' ? 'Demo Mode Active' : 'Live Mode'}
-            </span>
-            <span
-              className={`label-micro ${mode === 'demo' ? 'text-primary' : 'text-warning'}`}
-            >
-              {mode.toUpperCase()}
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-text-muted">
-            {mode === 'demo'
-              ? 'Simulated practice funds isolated from real-money accounts.'
-              : 'Live balances and holdings begin at zero until live data is connected.'}
-          </p>
         </div>
       </aside>
 

@@ -2,7 +2,11 @@ import type { UserRole } from './domain'
 
 export type AccountStatus = 'active' | 'suspended' | 'closed'
 
-export type PasswordCredentials = { email: string; password: string }
+export type PasswordCredentials = {
+  email: string
+  password: string
+  preferredCurrency?: 'ZAR' | 'USD'
+}
 
 // The next assignment must resolve roles via trusted server-side authorization.
 export type BackendSession = {

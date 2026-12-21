@@ -37,6 +37,7 @@ import {
   getBankDetails,
   getMyAvailableBalance,
   listMyTransferRequests,
+  newDepositReference,
   uploadPop,
   type BankDetails,
   type TransferRequest,
@@ -44,7 +45,10 @@ import {
 import {
   readCustomerAccount,
   updateCustomerProfile,
+  updateCustomerPreferences,
 } from '../../services/customerAccountService'
+import { updateDevDisplayName } from '../../services/authService'
+import { createSupportTicket } from '../../services/supportTicketService'
 import type {
   AccountMode,
   MarketQuote,
@@ -137,7 +141,7 @@ export function TradePage() {
     setSubmissionNote(result.reason)
     pushToast({
       tone: 'warning',
-      title: 'Execution disabled',
+      title: 'Live order not submitted',
       message: result.reason,
     })
   }
@@ -153,16 +157,6 @@ export function TradePage() {
             Trade Interface
           </h1>
         </div>
-        <Badge tone="warning">
-          {simulation ? 'Simulated orders only' : 'Execution hard-disabled'}
-        </Badge>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-warning/25 bg-warning/10 p-4">
-        <p className="max-w-2xl text-sm text-warning">
-          Trading is not yet available in the GTH platform. This interface is a
-          product preview and does not place orders.
-        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -183,7 +177,7 @@ export function TradePage() {
           <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
             {simulation
               ? 'Order previews are recorded in this visit’s demo history.'
-              : 'Trading services are not yet activated. Order execution is hard-disabled in this frontend build.'}
+              : 'Live orders are not submitted from this interface. Demo orders are recorded as simulated history.'}
           </div>
         </Card>
 
@@ -286,19 +280,13 @@ export function TradePage() {
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => void handleConfirmOrder()}
-        title={
-          simulation
-            ? 'Review Simulated Order'
-            : 'Order Review (Execution Disabled)'
-        }
+        title={simulation ? 'Review Simulated Order' : 'Review Live Order'}
         message={
           simulation
             ? `Record a simulated ${orderType} order to ${side} ${quantity} units of ${symbol}?`
-            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Confirming tests the disabled tradingService safeguard and does not place a live or demo execution order.`
+            : `Reviewing ${side.toUpperCase()} ${quantity} ${symbol} (${orderType}) in ${accountMode.toUpperCase()} context. Live orders are not submitted from this interface.`
         }
-        confirmLabel={
-          simulation ? 'Record Simulated Order' : 'Test Disabled Submit'
-        }
+        confirmLabel={simulation ? 'Record Simulated Order' : 'Review Order'}
       />
     </div>
   )
@@ -533,6 +521,7 @@ export function TransfersPage() {
   })
   const [busy, setBusy] = useState(false)
   const [confirmation, setConfirmation] = useState('')
+  const effectiveReference = reference.trim() || newDepositReference()
 
   useEffect(() => {
     if (simulation) return
@@ -562,6 +551,7 @@ export function TransfersPage() {
     }).format(value)
   const validDeposit =
     Number(depositAmount) > 0 && Number.isFinite(Number(depositAmount))
+  const validPop = Boolean(pop)
   const validWithdrawal =
     Number(withdrawal.amount) > 0 && Number.isFinite(Number(withdrawal.amount))
   const withinBalance =
@@ -574,7 +564,23 @@ export function TransfersPage() {
   }
 
   async function submitDeposit() {
-    if (!validDeposit || !reference.trim() || !session?.userId) return
+    if (!validDeposit || !validPop) return
+    if (simulation) {
+      simulation.addTransfer({
+        amount: Number(depositAmount),
+        transactionType: 'Deposit',
+        asset: `Manual EFT · ${preferredCurrency}`,
+        currency: preferredCurrency,
+      })
+      setConfirmation(effectiveReference)
+      setDepositAmount('')
+      setDepositNote('')
+      setPop(null)
+      setReference('')
+      pushToast({ tone: 'success', title: 'Simulated deposit recorded' })
+      return
+    }
+    if (!session?.userId) return
     setBusy(true)
     try {
       const requestId = crypto.randomUUID()
@@ -583,7 +589,7 @@ export function TransfersPage() {
         : null
       const result = await createDepositRequest({
         amount: Number(depositAmount),
-        reference: reference.trim(),
+        reference: effectiveReference,
         note: depositNote,
         popPath,
       })
@@ -592,6 +598,7 @@ export function TransfersPage() {
       setDepositAmount('')
       setDepositNote('')
       setPop(null)
+      setReference('')
       pushToast({ tone: 'success', title: 'Deposit request submitted' })
     } catch (error: unknown) {
       pushToast({
@@ -607,13 +614,25 @@ export function TransfersPage() {
   async function submitWithdrawal() {
     if (
       !validWithdrawal ||
-      !session?.userId ||
       !withdrawal.bankName ||
       !withdrawal.holder ||
       !withdrawal.number ||
       !withdrawal.branch
     )
       return
+    if (simulation) {
+      simulation.addTransfer({
+        amount: Number(withdrawal.amount),
+        transactionType: 'Withdrawal',
+        asset: `Manual EFT · ${preferredCurrency}`,
+        currency: preferredCurrency,
+      })
+      setConfirmation(`DEMO-WITHDRAWAL-${Date.now()}`)
+      setWithdrawal((current) => ({ ...current, amount: '', note: '' }))
+      pushToast({ tone: 'success', title: 'Simulated withdrawal recorded' })
+      return
+    }
+    if (!session?.userId) return
     setBusy(true)
     try {
       const result = await createWithdrawalRequest({
@@ -747,7 +766,7 @@ export function TransfersPage() {
                 label="Reference used"
                 value={reference}
                 onChange={(e) => setReference(e.target.value.toUpperCase())}
-                hint="Use this exact reference when making the EFT."
+                hint="Leave blank to generate a valid GTH reference automatically."
                 endAdornment={
                   <button
                     type="button"
@@ -759,7 +778,7 @@ export function TransfersPage() {
                 }
               />
               <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">
-                Proof of Payment (optional)
+                Proof of Payment (required)
                 <input
                   type="file"
                   accept="application/pdf,image/jpeg,image/png"
@@ -786,7 +805,7 @@ export function TransfersPage() {
                 />
               </label>
               <Button
-                disabled={busy || !validDeposit || !reference.trim()}
+                disabled={busy || !validDeposit || !validPop}
                 onClick={() => void submitDeposit()}
               >
                 I Have Made Payment
@@ -1166,6 +1185,7 @@ export function CustomerSecurityPage() {
       .then((account) => {
         setDisplayName(account.profile.display_name ?? '')
         setAccountStatus(account.status.status)
+        setPreferredCurrency(account.preferences.preferred_currency)
       })
       .catch(() =>
         pushToast({
@@ -1174,7 +1194,7 @@ export function CustomerSecurityPage() {
         }),
       )
       .finally(() => setLoadingAccount(false))
-  }, [backendAccount, session?.userId, pushToast])
+  }, [backendAccount, session?.userId, pushToast, setPreferredCurrency])
 
   return (
     <div className="flex flex-col gap-6">
@@ -1225,6 +1245,8 @@ export function CustomerSecurityPage() {
             disabled={savingProfile || !displayName.trim()}
             onClick={async () => {
               if (!backendAccount || !session?.userId) {
+                updateDevDisplayName(displayName)
+                window.dispatchEvent(new Event('gth:session-updated'))
                 pushToast({
                   tone: 'info',
                   title: 'Preference noted locally',
@@ -1235,6 +1257,9 @@ export function CustomerSecurityPage() {
               setSavingProfile(true)
               try {
                 await updateCustomerProfile(session.userId, displayName)
+                await updateCustomerPreferences(session.userId, currency)
+                updateDevDisplayName(displayName)
+                window.dispatchEvent(new Event('gth:session-updated'))
                 pushToast({
                   tone: 'success',
                   title: 'Profile saved',
@@ -1298,10 +1323,11 @@ export function CustomerSecurityPage() {
 
 export function CustomerSupportPage() {
   const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const { session } = useSession()
   const { pushToast } = useToast()
   const [tab, setTab] = useState('tickets')
   const [tickets, setTickets] = useState<SupportTicket[]>(
-    simulatedSupportTickets,
+    simulation ? simulatedSupportTickets : [],
   )
   const [subject, setSubject] = useState('')
   const [subjectError, setSubjectError] = useState('')
@@ -1320,7 +1346,11 @@ export function CustomerSupportPage() {
       header: 'Status',
       render: (r) => <Badge>{r.status}</Badge>,
     },
-    { key: 'updated', header: 'Updated', render: (r) => r.updatedAt },
+    {
+      key: 'updated',
+      header: 'Updated',
+      render: (r) => new Date(r.updatedAt).toLocaleString('en-ZA'),
+    },
   ]
 
   return (
@@ -1362,7 +1392,7 @@ export function CustomerSupportPage() {
             </p>
             <form
               className="flex flex-col gap-2"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault()
                 const normalizedSubject = subject.trim()
                 if (normalizedSubject.length < 4) {
@@ -1371,13 +1401,52 @@ export function CustomerSupportPage() {
                   )
                   return
                 }
+                if (!simulation) {
+                  const email =
+                    session && 'email' in session ? (session.email ?? '') : ''
+                  try {
+                    const created = await createSupportTicket({
+                      email,
+                      subject: normalizedSubject,
+                      message: normalizedSubject,
+                      userId: session?.userId ?? null,
+                    })
+                    setTickets((prev) => [
+                      {
+                        id: created.id,
+                        subject: created.subject,
+                        category: 'General',
+                        status: 'Open',
+                        updatedAt: created.updated_at,
+                        simulated: false,
+                      },
+                      ...prev,
+                    ])
+                    setSubject('')
+                    setSubjectError('')
+                    pushToast({
+                      tone: 'success',
+                      title: 'Support enquiry submitted',
+                    })
+                  } catch (error: unknown) {
+                    pushToast({
+                      tone: 'warning',
+                      title: 'Support enquiry could not be submitted',
+                      message:
+                        error instanceof Error
+                          ? error.message
+                          : 'The support service returned an unknown error.',
+                    })
+                  }
+                  return
+                }
                 setTickets((prev) => [
                   {
-                    id: `TKT-${1052 + prev.length}`,
+                    id: `TKT-${1053 + prev.length}`,
                     subject: normalizedSubject,
                     category: 'General',
                     status: 'Open',
-                    updatedAt: '2026-12-02',
+                    updatedAt: new Date().toISOString(),
                     simulated: true,
                   },
                   ...prev,
@@ -1386,9 +1455,7 @@ export function CustomerSupportPage() {
                 setSubjectError('')
                 pushToast({
                   tone: 'success',
-                  title: simulation
-                    ? 'Preview ticket added locally'
-                    : 'Support enquiry submitted',
+                  title: 'Preview ticket added locally',
                 })
               }}
             >
@@ -1448,9 +1515,33 @@ export function CustomerSupportPage() {
           </div>
           <form
             className="flex gap-2"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault()
               if (!chatInput.trim()) return
+              if (!simulation) {
+                const email =
+                  session && 'email' in session ? (session.email ?? '') : ''
+                try {
+                  await createSupportTicket({
+                    email,
+                    subject: 'Support chat',
+                    message: chatInput.trim(),
+                    userId: session?.userId ?? null,
+                    channel: 'chat',
+                  })
+                  pushToast({ tone: 'success', title: 'Chat enquiry recorded' })
+                } catch (error: unknown) {
+                  pushToast({
+                    tone: 'warning',
+                    title: 'Chat enquiry could not be recorded',
+                    message:
+                      error instanceof Error
+                        ? error.message
+                        : 'The support service returned an unknown error.',
+                  })
+                  return
+                }
+              }
               setChatLog((prev) => [
                 ...prev,
                 `You: ${chatInput.trim()}`,

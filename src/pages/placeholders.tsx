@@ -83,7 +83,7 @@ export const TradePage = screen({
   eyebrow: 'Customer workspace',
   title: 'Trade',
   summary:
-    'The order ticket will live here. Submission is hard-disabled in the trading service.',
+    'The order ticket will live here. Live submission is not enabled in this interface.',
   designRef: 'gth_trade_buy_sell',
 })
 

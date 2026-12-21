@@ -9,6 +9,13 @@ export function canUseDevAuth(isProd = import.meta.env.PROD): boolean {
   return !isProd
 }
 
+export function updateDevDisplayName(displayName: string) {
+  if (!cachedSession) return
+  cachedSession = { ...cachedSession, displayName: displayName.trim() }
+  cachedRaw = JSON.stringify(cachedSession)
+  sessionStorage.setItem(storageKey, cachedRaw)
+}
+
 function isSession(value: unknown): value is DevSession {
   if (!value || typeof value !== 'object') {
     return false

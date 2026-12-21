@@ -51,9 +51,17 @@ export type Database = {
         >
       }
       user_preferences: {
-        Row: Timestamps & { user_id: string; theme: Theme }
-        Insert: Partial<Timestamps> & { user_id: string; theme?: Theme }
-        Update: { theme?: Theme }
+        Row: Timestamps & {
+          user_id: string
+          theme: Theme
+          preferred_currency: 'ZAR' | 'USD'
+        }
+        Insert: Partial<Timestamps> & {
+          user_id: string
+          theme?: Theme
+          preferred_currency?: 'ZAR' | 'USD'
+        }
+        Update: { theme?: Theme; preferred_currency?: 'ZAR' | 'USD' }
         Relationships: ProfileRelationship<
           'user_preferences_user_id_fkey',
           true
@@ -106,7 +114,10 @@ export type Database = {
           id: string
           email: string
           message: string
+          subject: string
           source: string
+          user_id: string | null
+          channel: 'ticket' | 'chat'
           status: 'open' | 'in_progress' | 'resolved' | 'closed'
           admin_notes: string | null
           created_at: string
@@ -116,7 +127,10 @@ export type Database = {
           id?: string
           email: string
           message: string
+          subject?: string
           source?: string
+          user_id?: string | null
+          channel?: 'ticket' | 'chat'
           status?: 'open' | 'in_progress' | 'resolved' | 'closed'
           admin_notes?: string | null
           created_at?: string

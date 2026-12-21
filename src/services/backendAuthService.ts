@@ -84,6 +84,8 @@ export const backendAuthService: BackendAuthService = {
     const idNumber = credentials.idNumber.trim()
     const country = credentials.country.trim()
     const cellphoneNumber = credentials.cellphoneNumber.trim()
+    const preferredCurrency =
+      credentials.preferredCurrency === 'USD' ? 'USD' : 'ZAR'
     const displayName = credentials.displayName?.trim() || fullName
     const result = await requireAuthResponse(
       await client.auth.signUp({
@@ -96,6 +98,7 @@ export const backendAuthService: BackendAuthService = {
             id_number: idNumber,
             country,
             cellphone_number: cellphoneNumber,
+            preferred_currency: preferredCurrency,
           },
         },
       }),
@@ -109,6 +112,11 @@ export const backendAuthService: BackendAuthService = {
         cellphone_number: cellphoneNumber,
       })
       if (provision.error) throw new Error(provision.error.message)
+      const preference = await client
+        .from('user_preferences')
+        .update({ preferred_currency: preferredCurrency })
+        .eq('user_id', result.user.id)
+      if (preference.error) throw new Error(preference.error.message)
     }
     return result.session ? 'signed_in' : 'verification_required'
   },
@@ -137,6 +145,13 @@ export const backendAuthService: BackendAuthService = {
           : null,
     })
     if (provision.error) throw new Error(provision.error.message)
+    const preferredCurrency =
+      metadata.preferred_currency === 'USD' ? 'USD' : 'ZAR'
+    const preference = await client
+      .from('user_preferences')
+      .update({ preferred_currency: preferredCurrency })
+      .eq('user_id', result.user.id)
+    if (preference.error) throw new Error(preference.error.message)
     const role = await client.rpc('current_user_role')
     if (role.error) throw new Error(role.error.message)
     const trustedRole = requireTrustedRole(role.data)

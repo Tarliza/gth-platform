@@ -83,11 +83,10 @@ export function MarketFeedBackground({
           </div>
         ))}
       </div>
-      <div className="gth-market-feed-ribbon pointer-events-auto absolute bottom-24 left-0 flex min-w-max gap-10 font-label text-[10px] tracking-wider text-on-surface-variant/60 uppercase">
+      <div className="gth-market-feed-ribbon pointer-events-auto absolute bottom-8 left-0 z-0 flex min-w-max gap-10 font-label text-[10px] tracking-wider text-on-surface-variant/40 uppercase">
         <span>Market discovery</span>
         <span>Portfolio intelligence</span>
         <span>Global asset classes</span>
-        <span>Demo environment</span>
         <span>Risk-aware investing</span>
         <span>Market discovery</span>
         <span>Portfolio intelligence</span>

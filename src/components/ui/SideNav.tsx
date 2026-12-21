@@ -20,7 +20,7 @@ export function SideNav({
     <nav
       className={
         mobileGrid
-          ? 'grid grid-cols-2 gap-2 lg:flex lg:flex-col'
+          ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-col'
           : 'flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible'
       }
       aria-label={label}

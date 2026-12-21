@@ -18,6 +18,7 @@ import {
 export function AdminOverviewPage() {
   const [events, setEvents] = useState<AdminAuditEvent[]>([])
   const [auditError, setAuditError] = useState('')
+  const [customerCount, setCustomerCount] = useState<number | null>(null)
   useEffect(() => {
     listAuditEvents(20)
       .then(setEvents)
@@ -28,6 +29,12 @@ export function AdminOverviewPage() {
             : 'Audit events could not be loaded',
         ),
       )
+  }, [])
+
+  useEffect(() => {
+    listCustomers()
+      .then((customers) => setCustomerCount(customers.length))
+      .catch(() => setCustomerCount(0))
   }, [])
 
   return (
@@ -47,7 +54,9 @@ export function AdminOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">Registered Customers</p>
-          <p className="mt-2 text-lg font-bold text-text-primary">0</p>
+          <p className="mt-2 text-lg font-bold text-text-primary">
+            {customerCount ?? '—'}
+          </p>
           <Link
             to={routes.admin.customers}
             className="mt-2 inline-block text-xs text-primary"

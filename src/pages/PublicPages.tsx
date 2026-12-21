@@ -283,7 +283,7 @@ export function HomePage() {
         <div className="relative z-10 mx-auto max-w-7xl">
           <ContainerScroll
             titleComponent={
-              <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 pb-8">
+              <div className="relative z-20 mx-auto flex max-w-3xl flex-col items-center gap-4 rounded-2xl bg-surface-low/75 px-4 py-5 pb-8 backdrop-blur-md">
                 <p className="label-micro font-semibold text-primary">
                   Global Trade Hyperliquid
                 </p>
@@ -880,7 +880,7 @@ export function InvestPage() {
             <Link to={routes.register}>
               <Button>Get Started</Button>
             </Link>
-            <Link to={routes.login}>
+            <Link to={routes.login} state={{ from: routes.demo.root }}>
               <Button variant="secondary">Explore Demo Workspace</Button>
             </Link>
           </div>

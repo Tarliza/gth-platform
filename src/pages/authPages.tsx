@@ -28,9 +28,6 @@ const registrationCountries = [
   { value: 'Other', label: 'Other' },
 ]
 
-function returnPath(from: unknown, prefix: string, fallback: string) {
-  return typeof from === 'string' && from.startsWith(prefix) ? from : fallback
-}
 function AuthPreviewUnavailable({ description }: { description: string }) {
   return (
     <div className="flex flex-col gap-3">
@@ -113,11 +110,12 @@ export function LoginPage() {
                 navigate(routes.admin.root)
               } else {
                 await signIn({ ...input, role: 'customer' })
-                navigate(
-                  backendAuthEnabled
-                    ? returnPath(from, '/app', routes.customer.root)
-                    : routes.demo.root,
-                )
+                const destination =
+                  typeof from === 'string' &&
+                  (from.startsWith('/app') || from.startsWith('/demo'))
+                    ? from
+                    : routes.demo.root
+                navigate(destination)
               }
             }}
           />
@@ -151,6 +149,9 @@ export function RegisterPage() {
   const [fullName, setFullName] = useState('')
   const [idNumber, setIdNumber] = useState('')
   const [country, setCountry] = useState('South Africa')
+  const [preferredCurrency, setPreferredCurrency] = useState<'ZAR' | 'USD'>(
+    'ZAR',
+  )
   const [cellphoneNumber, setCellphoneNumber] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -186,6 +187,7 @@ export function RegisterPage() {
         country,
         cellphoneNumber,
         displayName,
+        preferredCurrency,
       })
       if (result === 'signed_in') {
         navigate(routes.customer.root, { replace: true })
@@ -233,9 +235,29 @@ export function RegisterPage() {
         <SelectField
           label="Country"
           value={country}
-          onChange={(event) => setCountry(event.target.value)}
+          onChange={(event) => {
+            const nextCountry = event.target.value
+            setCountry(nextCountry)
+            setPreferredCurrency(
+              nextCountry === 'United States' ||
+                nextCountry === 'United Kingdom'
+                ? 'USD'
+                : 'ZAR',
+            )
+          }}
           options={registrationCountries}
           required
+        />
+        <SelectField
+          label="Preferred display currency"
+          value={preferredCurrency}
+          onChange={(event) =>
+            setPreferredCurrency(event.target.value === 'USD' ? 'USD' : 'ZAR')
+          }
+          options={[
+            { value: 'ZAR', label: 'South African Rand (ZAR)' },
+            { value: 'USD', label: 'US Dollar (USD)' },
+          ]}
         />
         <TextField
           label="Cellphone number"

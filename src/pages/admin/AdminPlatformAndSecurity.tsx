@@ -37,7 +37,8 @@ export function AdminSupportPage() {
         .select('*')
         .order('created_at', { ascending: false })
       if (!active) return
-      if (queryError) setError('Support tickets could not be loaded.')
+      if (queryError)
+        setError(`Support tickets could not be loaded: ${queryError.message}`)
       else setTickets(data ?? [])
       setLoading(false)
     }
@@ -61,7 +62,8 @@ export function AdminSupportPage() {
       .eq('id', id)
       .select('*')
       .single()
-    if (updateError) setError('Ticket update could not be saved.')
+    if (updateError)
+      setError(`Ticket update could not be saved: ${updateError.message}`)
     else if (data)
       setTickets((current) =>
         current.map((ticket) => (ticket.id === id ? data : ticket)),
@@ -132,11 +134,14 @@ export function AdminSupportPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-on-surface">
+                    {ticket.subject}
+                  </p>
+                  <p className="text-sm font-semibold text-on-surface">
                     {ticket.email}
                   </p>
                   <p className="text-xs text-text-muted">
                     {new Date(ticket.created_at).toLocaleString('en-ZA')} ·{' '}
-                    {ticket.source}
+                    {ticket.source} · {ticket.channel}
                   </p>
                 </div>
                 <Badge

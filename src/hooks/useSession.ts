@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { authService } from '../services/authService'
 import { backendAuthService } from '../services/backendAuthService'
 import { readSupabaseConfiguration } from '../config/supabase'
@@ -8,6 +8,7 @@ import type { BackendSession } from '../types/backendAuth'
 
 export function useSession() {
   const location = useLocation()
+  const navigate = useNavigate()
   const backendEnabled =
     readSupabaseConfiguration().status === 'configured' &&
     !location.pathname.startsWith('/demo')
@@ -45,6 +46,21 @@ export function useSession() {
     }
   }, [backendEnabled, location.pathname])
 
+  useEffect(() => {
+    const refresh = () => {
+      if (!backendEnabled) {
+        setSession(authService.readSession())
+        return
+      }
+      void backendAuthService
+        .readSession()
+        .then(setSession)
+        .catch(() => setSession(null))
+    }
+    window.addEventListener('gth:session-updated', refresh)
+    return () => window.removeEventListener('gth:session-updated', refresh)
+  }, [backendEnabled])
+
   const signIn = useCallback(
     async (input: SignInInput) => {
       if (backendEnabled) {
@@ -74,10 +90,17 @@ export function useSession() {
   )
 
   const signOut = useCallback(async () => {
-    if (backendEnabled) await backendAuthService.signOut()
-    else await authService.signOut()
-    setSession(null)
-  }, [backendEnabled])
+    try {
+      if (backendEnabled) await backendAuthService.signOut()
+      else await authService.signOut()
+    } finally {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('gth.dev.session')
+      }
+      setSession(null)
+      navigate('/login', { replace: true })
+    }
+  }, [backendEnabled, navigate])
 
   return { session, loading, signIn, signInAdministrator, signOut }
 }
