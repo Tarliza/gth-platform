@@ -42,9 +42,12 @@ export function SignInForm({
   }
 
   return (
-    <form className="gth-form-motion flex flex-col gap-4" onSubmit={handleSubmit}>
+    <form
+      className="gth-form-motion flex flex-col gap-4"
+      onSubmit={handleSubmit}
+    >
       <TextField
-        label={backendAuthEnabled ? 'Email' : 'Fictional email'}
+        label="Email"
         type="email"
         autoComplete="username"
         value={email}
@@ -101,7 +104,7 @@ export function SignInForm({
               checked={accountMode === 'live'}
               onChange={() => setAccountMode('live')}
             />
-            Live (disabled)
+            Live
           </label>
         </fieldset>
       ) : null}

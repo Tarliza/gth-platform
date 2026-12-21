@@ -13,10 +13,14 @@ export function AuthLayout() {
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-surface-lowest text-on-surface">
       <AuthMotion />
       <MarketFeedBackground variant="auth" />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-surface-lowest/75 via-surface-lowest/55 to-surface-lowest/80" />
 
       <header className="relative z-10 flex h-20 items-center justify-between border-b border-white/8 bg-surface-lowest/80 px-page backdrop-blur-xl md:px-page-desktop">
         <div className="flex items-center gap-4">
-          <Link to={routes.home}>
+          <Link
+            to={routes.home}
+            className="rounded-lg bg-surface-high/70 p-1.5 ring-1 ring-white/10"
+          >
             <Logo compact />
           </Link>
           <Link
@@ -34,7 +38,7 @@ export function AuthLayout() {
         </div>
       </header>
 
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-page py-10">
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-page py-10 md:py-14">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-surface-high/80 px-3.5 py-1.5">
           <span className="h-2 w-2 rounded-full bg-primary-container" />
           <span className="label-micro font-semibold text-primary">

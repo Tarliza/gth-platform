@@ -72,7 +72,7 @@ export function LoginPage() {
           {backendAuthEnabled
             ? 'Use your verified GTH account credentials.'
             : devAuthEnabled
-              ? 'Creates a local fictional session in sessionStorage for navigation testing only.'
+              ? 'Creates a local simulated session in sessionStorage for navigation testing only.'
               : 'Development authentication is disabled in production builds. Backend authentication is not yet connected.'}
         </p>
       </div>
@@ -163,11 +163,20 @@ export function RegisterPage() {
     setMessage(null)
     setError(null)
     try {
-      if (!fullName.trim() || !idNumber.trim() || !country || !cellphoneNumber.trim()) {
-        throw new Error('Please complete your name, ID number, country, and cellphone number.')
+      if (
+        !fullName.trim() ||
+        !idNumber.trim() ||
+        !country ||
+        !cellphoneNumber.trim()
+      ) {
+        throw new Error(
+          'Please complete your name, ID number, country, and cellphone number.',
+        )
       }
       if (!/^[+\d][\d\s().-]{6,19}$/.test(cellphoneNumber.trim())) {
-        throw new Error('Enter a valid cellphone number, including the country code when possible.')
+        throw new Error(
+          'Enter a valid cellphone number, including the country code when possible.',
+        )
       }
       const result = await backendAuthService.register({
         email,
@@ -182,7 +191,9 @@ export function RegisterPage() {
         navigate(routes.customer.root, { replace: true })
         return
       }
-      setMessage('Account created. Verify your email, then sign in to continue.')
+      setMessage(
+        'Account created. Verify your email, then sign in to continue.',
+      )
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -199,16 +210,41 @@ export function RegisterPage() {
       <form className="gth-form-motion flex flex-col gap-4" onSubmit={submit}>
         <div>
           <p className="label-micro text-primary">Account opening</p>
-          <h1 className="gth-auth-heading mt-2 text-2xl font-semibold">Create GTH Account</h1>
+          <h1 className="gth-auth-heading mt-2 text-2xl font-semibold">
+            Create GTH Account
+          </h1>
           <p className="mt-2 text-sm text-text-muted">
-            Create a standard customer account. Financial operations remain
-            disabled.
+            Create a standard customer account for the GTH brokerage workspace.
           </p>
         </div>
-        <TextField label="Name and surname" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} required />
-        <TextField label="ID number" value={idNumber} onChange={(event) => setIdNumber(event.target.value)} required />
-        <SelectField label="Country" value={country} onChange={(event) => setCountry(event.target.value)} options={registrationCountries} required />
-        <TextField label="Cellphone number" type="tel" autoComplete="tel" value={cellphoneNumber} onChange={(event) => setCellphoneNumber(event.target.value)} required />
+        <TextField
+          label="Name and surname"
+          autoComplete="name"
+          value={fullName}
+          onChange={(event) => setFullName(event.target.value)}
+          required
+        />
+        <TextField
+          label="ID number"
+          value={idNumber}
+          onChange={(event) => setIdNumber(event.target.value)}
+          required
+        />
+        <SelectField
+          label="Country"
+          value={country}
+          onChange={(event) => setCountry(event.target.value)}
+          options={registrationCountries}
+          required
+        />
+        <TextField
+          label="Cellphone number"
+          type="tel"
+          autoComplete="tel"
+          value={cellphoneNumber}
+          onChange={(event) => setCellphoneNumber(event.target.value)}
+          required
+        />
         <TextField
           label="Display name"
           hint="Optional. If blank, your name and surname will be used."
@@ -248,7 +284,8 @@ export function RegisterPage() {
           {pending ? 'Creating…' : 'Create account'}
         </Button>
         <p className="text-xs text-text-muted">
-          No identity documents are collected during registration. Deposits, withdrawals, and trading remain disabled until the required services are connected.
+          Account onboarding is active as configured. Live market data feed
+          activation is pending the client API purchase and activation.
         </p>
         <Link
           to={routes.login}
@@ -301,7 +338,7 @@ export function ForgotPasswordPage() {
   if (backendAuthEnabled) {
     return (
       <form
-        className="gth-form-motion flex flex-col gap-4"
+        className="gth-form-motion flex flex-col gap-4 pt-6"
         onSubmit={async (event) => {
           event.preventDefault()
           setPending(true)
@@ -310,16 +347,18 @@ export function ForgotPasswordPage() {
           try {
             const client = getSupabaseClient()
             if (!client) throw new Error('Supabase is not configured.')
-            const { error: resetError } = await client.auth.resetPasswordForEmail(
-              email.trim(),
-              { redirectTo: `${window.location.origin}/auth/reset-password` },
-            )
+            const { error: resetError } =
+              await client.auth.resetPasswordForEmail(email.trim(), {
+                redirectTo: `${window.location.origin}/auth/reset-password`,
+              })
             if (resetError) throw resetError
             setMessage(
               'If an account exists for that email, a password reset link has been sent.',
             )
           } catch {
-            setError('Password reset could not be requested. Please try again later.')
+            setError(
+              'Password reset could not be requested. Please try again later.',
+            )
           } finally {
             setPending(false)
           }
@@ -362,9 +401,9 @@ export function ResetPasswordPage() {
   const backendAuthEnabled = readSupabaseConfiguration().status === 'configured'
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const [status, setStatus] = useState<'verifying' | 'ready' | 'expired' | 'success'>(
-    backendAuthEnabled ? 'verifying' : 'expired',
-  )
+  const [status, setStatus] = useState<
+    'verifying' | 'ready' | 'expired' | 'success'
+  >(backendAuthEnabled ? 'verifying' : 'expired')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -407,7 +446,9 @@ export function ResetPasswordPage() {
       <div className="flex flex-col gap-4">
         <p className="label-micro text-primary">Password reset</p>
         <h1 className="text-2xl font-semibold">Verifying reset link</h1>
-        <p className="text-sm text-text-muted">Checking your secure recovery session...</p>
+        <p className="text-sm text-text-muted">
+          Checking your secure recovery session...
+        </p>
       </div>
     )
   }
@@ -416,8 +457,15 @@ export function ResetPasswordPage() {
       <div className="flex flex-col gap-4">
         <p className="label-micro text-primary">Password reset</p>
         <h1 className="text-2xl font-semibold">Reset link unavailable</h1>
-        <p className="text-sm text-text-muted">This reset link is expired or invalid. Request a new link to continue.</p>
-        <Link to={routes.forgotPassword} className="text-sm text-primary hover:underline">Return to forgot password</Link>
+        <p className="text-sm text-text-muted">
+          This reset link is expired or invalid. Request a new link to continue.
+        </p>
+        <Link
+          to={routes.forgotPassword}
+          className="text-sm text-primary hover:underline"
+        >
+          Return to forgot password
+        </Link>
       </div>
     )
   }
@@ -426,8 +474,15 @@ export function ResetPasswordPage() {
       <div className="flex flex-col gap-4">
         <p className="label-micro text-primary">Password reset</p>
         <h1 className="text-2xl font-semibold">Password updated</h1>
-        <p className="text-sm text-text-muted">Your password has been updated. Sign in with your new password.</p>
-        <Link to={routes.login} className="text-sm text-primary hover:underline">Return to login</Link>
+        <p className="text-sm text-text-muted">
+          Your password has been updated. Sign in with your new password.
+        </p>
+        <Link
+          to={routes.login}
+          className="text-sm text-primary hover:underline"
+        >
+          Return to login
+        </Link>
       </div>
     )
   }
@@ -448,13 +503,19 @@ export function ResetPasswordPage() {
         }
         const client = getSupabaseClient()
         if (!client) {
-          setError('Password reset could not be completed. Please request a new link.')
+          setError(
+            'Password reset could not be completed. Please request a new link.',
+          )
           return
         }
         setPending(true)
-        const { error: updateError } = await client.auth.updateUser({ password })
+        const { error: updateError } = await client.auth.updateUser({
+          password,
+        })
         if (updateError) {
-          setError('Password reset could not be completed. Please request a new link.')
+          setError(
+            'Password reset could not be completed. Please request a new link.',
+          )
         } else {
           await client.auth.signOut()
           setStatus('success')
@@ -464,10 +525,28 @@ export function ResetPasswordPage() {
     >
       <p className="label-micro text-primary">Password reset</p>
       <h1 className="text-2xl font-semibold">Set a new password</h1>
-      <TextField label="New password" type="password" autoComplete="new-password" minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} required />
-      <TextField label="Confirm password" type="password" autoComplete="new-password" minLength={10} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required />
+      <TextField
+        label="New password"
+        type="password"
+        autoComplete="new-password"
+        minLength={10}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        required
+      />
+      <TextField
+        label="Confirm password"
+        type="password"
+        autoComplete="new-password"
+        minLength={10}
+        value={confirmation}
+        onChange={(event) => setConfirmation(event.target.value)}
+        required
+      />
       {error ? <p className="text-sm text-negative">{error}</p> : null}
-      <Button type="submit" disabled={pending}>{pending ? 'Updating...' : 'Update password'}</Button>
+      <Button type="submit" disabled={pending}>
+        {pending ? 'Updating...' : 'Update password'}
+      </Button>
     </form>
   )
 }
