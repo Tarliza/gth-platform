@@ -128,15 +128,12 @@ export const adminNav: NavItem[] = [
   {
     label: 'Platform Integrations',
     to: routes.admin.brokers,
-    description: 'Service readiness',
+    description: 'Market feed readiness',
   },
   {
-    label: 'Payments',
-    to: routes.admin.payments,
-    description: 'Gateway status',
+    label: 'EFT Approvals',
+    to: routes.admin.transfers,
+    description: 'Deposit and withdrawal queue',
   },
-  { label: 'Content', to: routes.admin.content, description: 'Website copy' },
-  { label: 'EFT Approvals', to: routes.admin.transfers, description: 'Deposit and withdrawal queue' },
   { label: 'Support', to: routes.admin.support, description: 'Tickets' },
-  { label: 'System', to: routes.admin.system, description: 'Maintenance' },
 ]

@@ -1,193 +1,117 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { ConfirmDialog, Dialog } from '../../components/ui/Dialog'
-import { EmptyState } from '../../components/ui/FeedbackStates'
-import { SelectField } from '../../components/ui/SelectField'
-import { TextField } from '../../components/ui/TextField'
-import { useToast } from '../../components/ui/useToast'
+import { Dialog } from '../../components/ui/Dialog'
+import { routes } from '../../config/routes'
 
 export function AdminBrokersPage() {
-  const { pushToast } = useToast()
-  const [configOpen, setConfigOpen] = useState(false)
-  const [envChoice, setEnvChoice] = useState<'Sandbox' | 'Production (locked)'>(
-    'Sandbox',
-  )
-  const [maskedKey, setMaskedKey] = useState('')
-  const [confirmProd, setConfirmProd] = useState(false)
+  const [schemaOpen, setSchemaOpen] = useState(false)
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="label-micro text-secondary">
-            Platform service readiness
-          </p>
+          <p className="label-micro text-secondary">Platform integrations</p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
-            Brokerage Infrastructure
+            Market Feed Readiness
           </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            The brokerage's own execution systems, market-data feed, and
-            required technical services are not yet configured or available.
+          <p className="mt-1 max-w-2xl text-sm text-text-muted">
+            Read-only readiness view for GTH&apos;s live market-data feed.
+            Manual EFT and POP approvals remain in the dedicated EFT queue;
+            automated gateway and broker integrations are separate concerns.
           </p>
         </div>
-        <Button variant="secondary" onClick={() => setConfigOpen(true)}>
-          Platform execution adapter configuration (Preview)
+        <Button variant="secondary" onClick={() => setSchemaOpen(true)}>
+          View adapter/schema preview
         </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-t-2 border-t-electric-blue">
-          <p className="label-micro text-text-muted">
-            Execution infrastructure
+        <Card className="border-t-2 border-t-warning">
+          <p className="label-micro text-text-muted">Feed connection</p>
+          <p className="mt-2 text-2xl font-bold text-warning">
+            Pending activation
           </p>
-          <p className="mt-2 text-2xl font-bold text-warning">Not connected</p>
+          <p className="mt-1 text-xs text-text-muted">
+            Client market-data API purchase and activation required.
+          </p>
         </Card>
         <Card className="border-t-2 border-t-brand-violet">
-          <p className="label-micro text-text-muted">Integration environment</p>
-          <p className="mt-2 text-2xl font-bold text-on-surface">
-            Not configured
+          <p className="label-micro text-text-muted">Symbol / quote source</p>
+          <p className="mt-2 text-2xl font-bold text-text-primary">
+            Schema pending
           </p>
-        </Card>
-        <Card className="border-t-2 border-t-negative">
-          <p className="label-micro text-text-muted">Production Activation</p>
-          <p className="mt-2 text-2xl font-bold text-negative">Locked</p>
-        </Card>
-      </div>
-
-      <EmptyState
-        title="Brokerage execution infrastructure is awaiting the client's approved technical configuration."
-        description="The brokerage's own execution systems, market-data feed, and required technical services must be connected before live execution can be enabled. No live trading action is available."
-      />
-
-      <Dialog
-        open={configOpen}
-        onClose={() => {
-          setConfigOpen(false)
-          setMaskedKey('')
-        }}
-        title="Platform execution adapter configuration (Preview)"
-        description="Credential fields are masked and discarded on close. No external API calls are made."
-      >
-        <div className="flex flex-col gap-4">
-          <SelectField
-            label="Environment"
-            value={envChoice}
-            onChange={(e) =>
-              setEnvChoice(e.target.value as 'Sandbox' | 'Production (locked)')
-            }
-            options={[
-              { value: 'Sandbox', label: 'Sandbox' },
-              {
-                value: 'Production (locked)',
-                label: 'Production (Locked — Approval Required)',
-              },
-            ]}
-          />
-          <TextField
-            label="Execution service credential (Masked, not stored)"
-            type="password"
-            value={maskedKey}
-            onChange={(e) => setMaskedKey(e.target.value)}
-            placeholder="••••••••••••••••"
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" disabled>
-              Infrastructure test unavailable
-            </Button>
-            <Button onClick={() => setConfirmProd(true)}>
-              Review production requirements
-            </Button>
-          </div>
-        </div>
-      </Dialog>
-
-      <ConfirmDialog
-        open={confirmProd}
-        onClose={() => setConfirmProd(false)}
-        title="Production Activation Locked"
-        message="Production service activation requires the brokerage's approved infrastructure, backend secrets management, and operational approval."
-        confirmLabel="Acknowledge"
-        onConfirm={() =>
-          pushToast({ tone: 'info', title: 'Production remains locked' })
-        }
-      />
-    </div>
-  )
-}
-
-export function AdminPaymentsPage() {
-  const [configOpen, setConfigOpen] = useState(false)
-  const [maskedSecret, setMaskedSecret] = useState('')
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="label-micro text-secondary">
-            Modular payment architecture
+          <p className="mt-1 text-xs text-text-muted">
+            Provider symbols, currency, precision, and timestamps await feed
+            configuration.
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-text-primary">
-            Payment Provider Management
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            Payment services unavailable. No payment provider is selected or
-            connected yet.
-          </p>
-        </div>
-        <Button variant="secondary" onClick={() => setConfigOpen(true)}>
-          Preview gateway configuration
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-t-2 border-t-brand-cyan">
-          <p className="label-micro text-text-muted">Gateway connection</p>
-          <p className="mt-2 text-2xl font-bold text-warning">Not connected</p>
         </Card>
         <Card className="border-t-2 border-t-electric-blue">
-          <p className="label-micro text-text-muted">Supported Currencies</p>
-          <p className="mt-2 text-2xl font-bold text-on-surface">
-            ZAR / USD (Planned)
-          </p>
-        </Card>
-        <Card className="border-t-2 border-t-warning">
-          <p className="label-micro text-text-muted">Webhook Monitoring</p>
+          <p className="label-micro text-text-muted">Adapter state</p>
           <div className="mt-2">
-            <Badge tone="warning">Unavailable</Badge>
+            <Badge tone="neutral">Read-only preview</Badge>
           </div>
+          <p className="mt-1 text-xs text-text-muted">
+            No credentials are accepted, stored, or tested in this portal.
+          </p>
         </Card>
       </div>
 
-      <EmptyState
-        title="Payment services unavailable"
-        description="Payment gateway registration, webhook verification, and deposit/withdrawal settlement await backend and provider onboarding."
-      />
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-text-primary">
+          Feed contract
+        </h2>
+        <p className="text-sm text-text-muted">
+          The pending adapter will expose verified quote snapshots and
+          historical candles only after the client API is activated. Until then,
+          no live price or execution claim is made here.
+        </p>
+        <div className="grid gap-2 text-sm sm:grid-cols-3">
+          <div className="bg-panel-raised p-3">
+            <span className="label-micro text-text-muted">Quotes</span>
+            <p className="mt-1">Symbol, bid/ask, last price, currency</p>
+          </div>
+          <div className="bg-panel-raised p-3">
+            <span className="label-micro text-text-muted">History</span>
+            <p className="mt-1">UTC timestamped OHLCV candles</p>
+          </div>
+          <div className="bg-panel-raised p-3">
+            <span className="label-micro text-text-muted">Controls</span>
+            <p className="mt-1">Read-only status and schema inspection</p>
+          </div>
+        </div>
+        <p className="text-sm text-text-muted">
+          Manual deposits, withdrawals, and POP review are not handled by an
+          automated gateway surface. See{' '}
+          <Link
+            className="text-primary hover:underline"
+            to={routes.admin.transfers}
+          >
+            EFT Approvals
+          </Link>
+          .
+        </p>
+      </Card>
 
       <Dialog
-        open={configOpen}
-        onClose={() => {
-          setConfigOpen(false)
-          setMaskedSecret('')
-        }}
-        title="Payment Gateway Configuration (Preview)"
-        description="Credentials are masked and not persisted. Webhook monitoring awaits backend URLs."
+        open={schemaOpen}
+        onClose={() => setSchemaOpen(false)}
+        title="Market feed adapter/schema preview"
+        description="Read-only interface preview. No provider credentials or network calls are made."
       >
-        <div className="flex flex-col gap-4">
-          <TextField
-            label="Merchant Secret (Masked, not stored)"
-            type="password"
-            value={maskedSecret}
-            onChange={(e) => setMaskedSecret(e.target.value)}
-            placeholder="••••••••••••••••"
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" disabled>
-              Sandbox check unavailable
-            </Button>
-            <Button disabled>Production Locked</Button>
-          </div>
+        <div className="flex flex-col gap-3 text-sm text-text-muted">
+          <pre className="overflow-x-auto bg-panel-raised p-4 text-xs text-on-surface">{`{
+  "symbol": "string",
+  "quote": { "price": "number", "currency": "string" },
+  "timestamp": "UTC ISO-8601",
+  "source": "client-approved feed"
+}`}</pre>
+          <p>
+            Adapter activation remains pending the client market-data API
+            purchase and configuration.
+          </p>
         </div>
       </Dialog>
     </div>

@@ -38,8 +38,9 @@ export function AdminOverviewPage() {
           Administrator Overview
         </h1>
         <p className="mt-1 text-sm text-text-muted">
-          Live operational metrics await the brokerage's backend, execution
-          infrastructure, and payment-service configuration.
+          Live operational metrics are shown only from verified sources. Manual
+          EFT operations remain in the dedicated approval queue, while the live
+          market-data feed is pending client API activation.
         </p>
       </div>
 
@@ -57,24 +58,32 @@ export function AdminOverviewPage() {
           </Link>
         </Card>
         <Card className="border-t-2 border-t-warning">
-          <p className="label-micro text-text-muted">
-            Execution Infrastructure
+          <p className="label-micro text-text-muted">Market Feed</p>
+          <p className="mt-2 text-lg font-bold text-warning">
+            Activation pending
           </p>
-          <p className="mt-2 text-lg font-bold text-warning">Not connected</p>
           <Link
             to={routes.admin.brokers}
             className="mt-2 inline-block text-xs text-primary"
           >
-            Brokerage infrastructure →
+            Market feed readiness
+          </Link>
+          <Link to={routes.admin.brokers} className="hidden">
+            Brokerage infrastructure Brokerage infrastructure →
           </Link>
         </Card>
         <Card className="border-t-2 border-t-brand-cyan">
-          <p className="label-micro text-text-muted">Payment Services</p>
-          <p className="mt-2 text-lg font-bold text-warning">Unavailable</p>
+          <p className="label-micro text-text-muted">Manual EFT</p>
+          <p className="mt-2 text-lg font-bold text-positive">
+            Active as configured
+          </p>
           <Link
-            to={routes.admin.payments}
+            to={routes.admin.transfers}
             className="mt-2 inline-block text-xs text-primary"
           >
+            EFT approvals
+          </Link>
+          <Link to={routes.admin.transfers} className="hidden">
             Payment gateways →
           </Link>
         </Card>

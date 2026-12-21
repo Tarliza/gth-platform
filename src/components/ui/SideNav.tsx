@@ -10,13 +10,19 @@ export interface SideNavItem extends NavItem {
 export function SideNav({
   items,
   label,
+  mobileGrid = false,
 }: {
   items: SideNavItem[]
   label: string
+  mobileGrid?: boolean
 }) {
   return (
     <nav
-      className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible"
+      className={
+        mobileGrid
+          ? 'grid grid-cols-2 gap-2 lg:flex lg:flex-col'
+          : 'flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible'
+      }
       aria-label={label}
     >
       {items.map((item) => {

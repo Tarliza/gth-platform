@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Activity, FileText } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/FeedbackStates'
 import { Tabs } from '../../components/ui/Tabs'
+import { routes } from '../../config/routes'
 
 type ActivitySection = 'orders' | 'history' | 'reports'
 
@@ -56,7 +58,7 @@ function DisabledFilters({ activity = false }: { activity?: boolean }) {
           Search &amp; filters
         </h2>
         <span className="text-xs text-text-muted">
-          Available when verified data is connected
+          Pending verified execution feed
         </span>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -164,8 +166,18 @@ export function AdminTradingActivityPage() {
               'Details',
             ]}
             title="Customer order feed unavailable"
-            description="Order records will appear here only after the brokerage's verified backend and execution infrastructure are connected. No fictional customer or execution data is shown."
+            description="Order records will appear only after GTH's verified execution feed is connected. No simulated customer or execution data is shown in this oversight view."
           />
+          <p className="text-sm text-text-muted">
+            Manual EFT and POP records are reviewed in{' '}
+            <Link
+              className="text-primary hover:underline"
+              to={routes.admin.transfers}
+            >
+              EFT Approvals
+            </Link>
+            ; automated gateway and execution feeds are separate.
+          </p>
           <OrderDetailsUnavailable />
         </div>
       ) : null}
@@ -185,8 +197,18 @@ export function AdminTradingActivityPage() {
               'Date & time',
             ]}
             title="Trading activity history unavailable"
-            description="Immutable order and execution events require a connected backend audit stream and verified execution source."
+            description="Immutable order and execution events require a connected, verified execution feed. This history remains read-only and contains no simulated records."
           />
+          <p className="text-sm text-text-muted">
+            For manual deposit, withdrawal, and POP review, go to{' '}
+            <Link
+              className="text-primary hover:underline"
+              to={routes.admin.transfers}
+            >
+              EFT Approvals
+            </Link>
+            .
+          </p>
         </div>
       ) : null}
 
@@ -222,12 +244,14 @@ export function AdminTradingActivityPage() {
                 <option>Unavailable</option>
               </select>
             </label>
-            <Button disabled>Generate report unavailable</Button>
+            <Button variant="secondary" className="opacity-60" disabled>
+              Report generation pending
+            </Button>
           </Card>
           <div className="min-w-0">
             <EmptyState
               title="Reporting data unavailable"
-              description="Reports require verified customer order records, execution events from the brokerage infrastructure, and an authorized backend reporting service. No sample financial report is generated."
+              description="Reports require verified customer order records, execution events from GTH's execution feed, and an authorized reporting service. No sample financial report is generated. Manual EFT records remain in EFT Approvals."
             />
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -182,8 +183,15 @@ export function AdminSupportPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-text-muted">
-            Public enquiries are visible to administrators only. No financial
-            balances are editable here.
+            Customer enquiries only. Manual EFT deposits, withdrawals, and POP
+            records are handled in{' '}
+            <Link
+              className="text-primary hover:underline"
+              to="/admin/transfers"
+            >
+              EFT Approvals
+            </Link>
+            . No financial balances are editable here.
           </p>
           {error ? (
             <p className="mt-2 text-sm text-negative" role="alert">

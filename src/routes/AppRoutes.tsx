@@ -119,29 +119,14 @@ const AdminBrokersPage = lazy(() =>
     default: m.AdminBrokersPage,
   })),
 )
-const AdminPaymentsPage = lazy(() =>
-  import('../pages/admin/AdminIntegrations').then((m) => ({
-    default: m.AdminPaymentsPage,
-  })),
-)
 const AdminTransfersPage = lazy(() =>
   import('../pages/admin/AdminTransfersPage').then((m) => ({
     default: m.AdminTransfersPage,
   })),
 )
-const AdminContentPage = lazy(() =>
-  import('../pages/admin/AdminPlatformAndSecurity').then((m) => ({
-    default: m.AdminContentPage,
-  })),
-)
 const AdminSupportPage = lazy(() =>
   import('../pages/admin/AdminPlatformAndSecurity').then((m) => ({
     default: m.AdminSupportPage,
-  })),
-)
-const StatusListPage = lazy(() =>
-  import('../pages/foundationPages').then((m) => ({
-    default: m.StatusListPage,
   })),
 )
 const AdminTradingActivityPage = lazy(() =>
@@ -281,7 +266,7 @@ export function AppRoutes() {
               />
               <Route
                 path={routes.admin.payments}
-                element={<AdminPaymentsPage />}
+                element={<Navigate to={routes.admin.transfers} replace />}
               />
               <Route
                 path={routes.admin.transfers}
@@ -293,7 +278,7 @@ export function AppRoutes() {
               />
               <Route
                 path={routes.admin.content}
-                element={<AdminContentPage />}
+                element={<Navigate to={routes.admin.root} replace />}
               />
               <Route
                 path={routes.admin.support}
@@ -301,7 +286,7 @@ export function AppRoutes() {
               />
               <Route
                 path={routes.admin.system}
-                element={<StatusListPage title="Integration status" />}
+                element={<Navigate to={routes.admin.root} replace />}
               />
             </Route>
           </Route>
