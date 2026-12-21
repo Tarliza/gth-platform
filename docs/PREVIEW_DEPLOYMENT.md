@@ -103,7 +103,11 @@ Before sharing the public preview:
   credential-submission calls should occur.
 - Check the deployed response headers for `X-Robots-Tag`,
   `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and
-  `Permissions-Policy`. Verify `robots.txt` disallows crawling.
+  `Permissions-Policy`. Public routes such as `/` must not have an
+  `X-Robots-Tag: noindex` header; the `/app/*`, `/admin/*`, `/demo/*`, and
+  account-flow rules in `public/_headers` remain no-indexed. Verify that
+  `robots.txt` permits the public routes and disallows the private/account
+  route families.
 - Test no-index behavior separately from access control. Do not consider
   crawler directives a privacy boundary.
 - If a protected dashboard showcase is later prepared, complete every Access

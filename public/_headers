@@ -3,4 +3,33 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Keep authenticated and non-public SPA route families out of search results.
+# Do not apply this to /*: the public marketing pages and homepage are intended
+# to be indexable and are listed in public/sitemap.xml.
+/app/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/demo/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/login
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/register
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/verify-email
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/forgot-password
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/auth/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/recover
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
