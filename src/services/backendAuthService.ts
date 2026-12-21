@@ -28,7 +28,7 @@ function mapSession(
       metadata.full_name?.trim() ||
       user.email ||
       'GTH customer',
-    fictional: false,
+    simulated: false,
     roles: role === 'administrator' ? ['administrator'] : ['customer'],
     accountStatus,
   }
@@ -51,7 +51,8 @@ async function readAccountStatus(
     .select('status')
     .maybeSingle()
   if (result.error) throw new Error(result.error.message)
-  if (!result.data) throw new Error('Account onboarding is incomplete. Please sign in again.')
+  if (!result.data)
+    throw new Error('Account onboarding is incomplete. Please sign in again.')
   return result.data.status as AccountStatus
 }
 

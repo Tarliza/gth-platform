@@ -1,4 +1,4 @@
-/// <reference types="node" />
+﻿/// <reference types="node" />
 
 import { createElement } from 'react'
 import { PassThrough } from 'node:stream'
@@ -70,15 +70,15 @@ it.each([routes.login, routes.admin.login])(
 )
 
 it.each([routes.customer.root, routes.admin.root])(
-  'blocks protected production route %s even with a fictional session',
+  'blocks protected production route %s even with a simulated session',
   async (path) => {
     vi.stubEnv('PROD', true)
     const getItem = vi.fn(() =>
       JSON.stringify({
         role: 'administrator',
         accountMode: 'demo',
-        displayName: 'Fictional',
-        fictional: true,
+        displayName: 'Simulated',
+        simulated: true,
       }),
     )
     vi.stubGlobal('sessionStorage', { getItem })

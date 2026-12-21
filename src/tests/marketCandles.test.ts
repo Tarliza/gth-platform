@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+﻿import { describe, expect, it } from 'vitest'
 import {
-  fictionalCandleDisclosure,
-  fictionalMarketCandles,
+  simulatedCandleDisclosure,
+  simulatedMarketCandles,
 } from '../mock/marketCandles'
 import type { MarketCandle } from '../types/domain'
 import {
@@ -87,8 +87,8 @@ describe('market candle data and indicators', () => {
 
   it('rejects invalid indicator periods and labels synthetic demo fixtures', () => {
     expect(() => calculateSimpleMovingAverage(candles, 0)).toThrow(RangeError)
-    expect(fictionalMarketCandles['BTC/USD']).toHaveLength(365)
-    expect(isValidMarketCandles(fictionalMarketCandles['BTC/USD'])).toBe(true)
-    expect(fictionalCandleDisclosure).toContain('fictional')
+    expect(simulatedMarketCandles['BTC/USD']).toHaveLength(365)
+    expect(isValidMarketCandles(simulatedMarketCandles['BTC/USD'])).toBe(true)
+    expect(simulatedCandleDisclosure).toContain('simulated')
   })
 })

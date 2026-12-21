@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArrowLeftRight,
   Bookmark,
   Briefcase,
@@ -39,7 +39,7 @@ export interface CustomerOutletContext {
         | 'reference'
         | 'dateTime'
         | 'mode'
-        | 'fictional'
+        | 'simulated'
         | 'executionStatus'
         | 'brokerReference'
       >,
@@ -106,10 +106,10 @@ export function PublicDemoLayout() {
           ...draft,
           dateTime,
           reference: `DEMO-ORDER-${previous.length + 1}`,
-          executionStatus: 'Preview only — not routed',
-          brokerReference: 'Not routed — demo',
+          executionStatus: 'Preview only â€” not routed',
+          brokerReference: 'Not routed â€” demo',
           mode: 'demo',
-          fictional: true,
+          simulated: true,
         },
         ...previous,
       ])
@@ -123,7 +123,7 @@ export function PublicDemoLayout() {
           reference: `DEMO-TRANSFER-${previous.length + 1}`,
           status: 'Simulated',
           mode: 'demo',
-          fictional: true,
+          simulated: true,
           balanceSource: 'demo',
         },
         ...previous,
@@ -205,7 +205,7 @@ function CustomerShell({
           </div>
           <p className="mt-1 text-[11px] text-text-muted">
             {mode === 'demo'
-              ? 'Fictional practice funds isolated from real-money accounts.'
+              ? 'Simulated practice funds isolated from real-money accounts.'
               : 'Verification & backend integration required before live execution.'}
           </p>
         </div>
@@ -215,8 +215,8 @@ function CustomerShell({
         {simulation ? (
           <header className="sticky top-0 z-30 border-b border-brand-violet/40 bg-surface-lowest px-page py-3 text-sm text-on-surface md:px-page-desktop">
             <p className="border-l-2 border-brand-violet pl-3">
-              <strong>Interactive Demo</strong> — All balances, market data and
-              transactions are simulated. No real money is involved.
+              <strong>Interactive Demo</strong> â€” All balances, market data
+              and transactions are simulated. No real money is involved.
             </p>
           </header>
         ) : (
@@ -235,8 +235,8 @@ function CustomerShell({
                   }`}
                 />
                 {mode === 'demo'
-                  ? 'DEMO MODE — FICTIONAL FUNDS ONLY'
-                  : 'LIVE MODE — VERIFICATION & BACKEND REQUIRED'}
+                  ? 'DEMO MODE â€” SIMULATED FUNDS ONLY'
+                  : 'LIVE MODE â€” VERIFICATION & BACKEND REQUIRED'}
               </span>
             </div>
 

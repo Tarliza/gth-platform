@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -7,7 +7,6 @@ import { EmptyState } from '../../components/ui/FeedbackStates'
 import { SearchFilterBar } from '../../components/ui/SearchFilterBar'
 import { Tabs } from '../../components/ui/Tabs'
 import { routes } from '../../config/routes'
-import { platformStatusService } from '../../services/platformStatusService'
 import {
   listAuditEvents,
   listCustomers,
@@ -17,7 +16,6 @@ import {
 } from '../../services/adminService'
 
 export function AdminOverviewPage() {
-  const integrations = platformStatusService.describeIntegrations()
   const [events, setEvents] = useState<AdminAuditEvent[]>([])
   const [auditError, setAuditError] = useState('')
   useEffect(() => {
@@ -25,7 +23,9 @@ export function AdminOverviewPage() {
       .then(setEvents)
       .catch((cause) =>
         setAuditError(
-          cause instanceof Error ? cause.message : 'Audit data unavailable',
+          cause instanceof Error
+            ? cause.message
+            : 'Audit events could not be loaded',
         ),
       )
   }, [])
@@ -47,14 +47,12 @@ export function AdminOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-t-2 border-t-electric-blue">
           <p className="label-micro text-text-muted">Registered Customers</p>
-          <p className="mt-2 text-lg font-bold text-text-primary">
-            Data unavailable
-          </p>
+          <p className="mt-2 text-lg font-bold text-text-primary">0</p>
           <Link
             to={routes.admin.customers}
             className="mt-2 inline-block text-xs text-primary"
           >
-            Customer directory →
+            Customer directory â†’
           </Link>
         </Card>
         <Card className="border-t-2 border-t-warning">
@@ -68,9 +66,6 @@ export function AdminOverviewPage() {
           >
             Market feed readiness
           </Link>
-          <Link to={routes.admin.brokers} className="hidden">
-            Brokerage infrastructure Brokerage infrastructure →
-          </Link>
         </Card>
         <Card className="border-t-2 border-t-brand-cyan">
           <p className="label-micro text-text-muted">Manual EFT</p>
@@ -83,33 +78,34 @@ export function AdminOverviewPage() {
           >
             EFT approvals
           </Link>
-          <Link to={routes.admin.transfers} className="hidden">
-            Payment gateways →
-          </Link>
         </Card>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="text-lg font-semibold text-text-primary">
-            Integration Status
+          <p className="label-micro text-secondary">Market Trajectory</p>
+          <h2 className="mt-1 text-lg font-semibold text-text-primary">
+            Read-only market trajectory placeholder
           </h2>
-          <ul className="mt-4 flex flex-col gap-2">
-            {integrations.map((item) => (
-              <li
-                key={item.name}
-                className="flex items-center justify-between rounded-md border border-white/8 bg-panel-raised px-3 py-2 text-sm"
-              >
-                <div>
-                  <p className="font-semibold">{item.name}</p>
-                  <p className="text-xs text-text-muted">{item.note}</p>
-                </div>
-                <Badge tone={item.configured ? 'positive' : 'warning'}>
-                  {item.configured ? 'Configured' : 'Pending'}
-                </Badge>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-2 text-sm text-text-muted">
+            This space is reserved for the client-approved market-data view. No
+            quote, performance, or execution claim is rendered until the
+            approved source is available.
+          </p>
+          <div className="mt-4 grid gap-2 text-xs sm:grid-cols-3">
+            <div className="bg-panel-raised p-3">
+              <span className="label-micro text-text-muted">Source</span>
+              <p className="mt-1 text-on-surface">Client-approved feed</p>
+            </div>
+            <div className="bg-panel-raised p-3">
+              <span className="label-micro text-text-muted">Display</span>
+              <p className="mt-1 text-on-surface">Read-only trajectory</p>
+            </div>
+            <div className="bg-panel-raised p-3">
+              <span className="label-micro text-text-muted">Mode</span>
+              <p className="mt-1 text-on-surface">Ops-safe placeholder</p>
+            </div>
+          </div>
         </Card>
 
         <Card>
@@ -198,7 +194,7 @@ export function AdminCustomersPage() {
       <SearchFilterBar
         query={query}
         onQueryChange={setQuery}
-        placeholder="Search customer ID, name, or email…"
+        placeholder="Search customer ID, name, or emailâ€¦"
         categories={['All', 'Active', 'Suspended']}
         activeCategory={statusFilter}
         onCategoryChange={setStatusFilter}
@@ -288,7 +284,7 @@ function SelectStatus({
       value={value}
       disabled={saving}
       onChange={async (event) => {
-        const next = event.target.value
+        const next = event.target.value as 'active' | 'suspended' | 'closed'
         setValue(next)
         setSaving(true)
         try {
@@ -301,7 +297,6 @@ function SelectStatus({
         }
       }}
     >
-      <option value="pending">Pending</option>
       <option value="active">Active</option>
       <option value="suspended">Suspended</option>
       <option value="closed">Closed</option>
@@ -317,14 +312,14 @@ export function AdminFinancePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-secondary">
-            Read-only oversight · no balance manipulation
+            Read-only oversight Â· no balance manipulation
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Financial Operations
           </h1>
         </div>
-        <Button variant="secondary" disabled>
-          Export report unavailable
+        <Button variant="secondary" className="opacity-60" disabled>
+          Export follows verified records
         </Button>
       </div>
 
@@ -341,8 +336,8 @@ export function AdminFinancePage() {
 
       {tab === 'monitoring' ? (
         <EmptyState
-          title="Transaction data unavailable"
-          description="Live deposits, withdrawals, and trade settlements are unavailable until payment services and the brokerage's execution infrastructure are connected."
+          title="Manual EFT oversight"
+          description="Deposit, withdrawal, and POP records are reviewed in the EFT Approvals queue. Automated gateway settlement and trade monitoring remain separate from this read-only finance view."
         />
       ) : null}
 
@@ -350,16 +345,16 @@ export function AdminFinancePage() {
         <Card>
           <h2 className="text-lg font-semibold">Financial Reconciliation</h2>
           <p className="mt-2 text-sm text-text-muted">
-            Reconciliation data is unavailable. Demo accounts are strictly
-            excluded from live settlement reconciliation.
+            Reconciliation is scoped to approved manual EFT records. Demo
+            practice activity is excluded from real-money settlement review.
           </p>
         </Card>
       ) : null}
 
       {tab === 'suspicious' ? (
         <EmptyState
-          title="Monitoring unavailable"
-          description="Suspicious activity data cannot be queried until live transaction monitoring is connected."
+          title="EFT review scope"
+          description="Use EFT Approvals for deposit, withdrawal, and POP review. Customer enquiry records remain in Support; no balance or ledger edits are made here."
         />
       ) : null}
     </div>

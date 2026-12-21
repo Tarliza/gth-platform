@@ -1,4 +1,4 @@
-export type AccountMode = 'live' | 'demo'
+﻿export type AccountMode = 'live' | 'demo'
 export type BalanceSource = 'demo' | 'ledger' | 'live_feed'
 
 export type UserRole = 'customer' | 'administrator'
@@ -17,7 +17,7 @@ export interface DevSession {
   role: UserRole
   accountMode: AccountMode
   displayName: string
-  fictional: boolean
+  simulated: boolean
   userId?: string
 }
 
@@ -39,7 +39,7 @@ export interface MarketQuote {
   volumeLabel: string
   summary: string
   series: Array<{ label: string; value: number }>
-  fictional: true
+  simulated: true
 }
 
 export interface MarketCandle {
@@ -59,7 +59,7 @@ export interface AccountSnapshot {
   usdBalanceLabel: string
   currency: 'ZAR' | 'USD'
   holderName: string
-  fictional: true
+  simulated: true
   tradingEnabled: false
   balanceSource: BalanceSource
 }
@@ -96,7 +96,7 @@ export interface PortfolioPosition {
   pnlPercent: number
   allocationPercent: number
   mode: AccountMode
-  fictional: true
+  simulated: true
 }
 
 export interface TransactionRecord {
@@ -107,7 +107,7 @@ export interface TransactionRecord {
   amountLabel: string
   status: 'Completed' | 'Pending review' | 'Simulated' | 'Disabled'
   mode: AccountMode
-  fictional: true
+  simulated: true
   balanceSource: BalanceSource
 }
 
@@ -120,7 +120,7 @@ export interface DemoHistoryTransaction {
   currency: 'USD' | 'ZAR'
   status: 'Simulated'
   mode: 'demo'
-  fictional: true
+  simulated: true
   balanceSource: 'demo'
 }
 
@@ -132,11 +132,11 @@ export interface DemoOrderHistoryRecord {
   orderType: OrderType
   quantity: number
   quantityUnit: string
-  executionStatus: 'Preview only — not routed' | 'Cancelled — demo'
-  brokerReference: 'Not routed — demo'
+  executionStatus: 'Preview only â€” not routed' | 'Cancelled â€” demo'
+  brokerReference: 'Not routed â€” demo'
   dateTime: string
   mode: 'demo'
-  fictional: true
+  simulated: true
 }
 
 export interface SupportTicket {
@@ -146,7 +146,7 @@ export interface SupportTicket {
   status: 'Open' | 'In review' | 'Resolved'
   updatedAt: string
   customerEmail?: string
-  fictional: true
+  simulated: true
 }
 
 export interface LearningModule {
@@ -166,7 +166,7 @@ export interface AdminCustomerRecord {
   joinedAt: string
   demoBalanceLabel: string
   liveStatusLabel: string
-  fictional: true
+  simulated: true
 }
 
 export interface KycReviewItem {
@@ -177,7 +177,7 @@ export interface KycReviewItem {
   submittedAt: string
   status: 'Pending' | 'Approved' | 'Rejected'
   reviewerNote: string
-  fictional: true
+  simulated: true
 }
 
 export interface BrokerIntegration {
@@ -190,7 +190,7 @@ export interface BrokerIntegration {
   health: 'Unconfigured' | 'Standby'
   licensingNote: string
   lastChecked: string
-  fictional: true
+  simulated: true
 }
 
 export interface PaymentGateway {
@@ -201,7 +201,7 @@ export interface PaymentGateway {
   status: 'Not connected' | 'Sandbox preview'
   webhookStatus: string
   lastEvent: string
-  fictional: true
+  simulated: true
 }
 
 export interface AuditLogEntry {
@@ -211,5 +211,5 @@ export interface AuditLogEntry {
   action: string
   target: string
   outcome: 'Logged' | 'Blocked'
-  fictional: true
+  simulated: true
 }

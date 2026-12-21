@@ -1,4 +1,4 @@
-import {
+﻿import {
   Area,
   AreaChart,
   ResponsiveContainer,
@@ -6,14 +6,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { fictionalSeries } from '../../mock/markets'
+import { simulatedSeries } from '../../mock/markets'
 
-export function FictionalAreaChart() {
+export function SimulatedAreaChart() {
   return (
-    <div className="h-48 w-full" aria-label="Fictional performance chart">
+    <div className="h-48 w-full" aria-label="Simulated performance chart">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
-          data={fictionalSeries}
+          data={simulatedSeries}
           margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
         >
           <defs>

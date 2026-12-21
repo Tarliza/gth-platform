@@ -1,6 +1,6 @@
-import type { MarketQuote } from '../types/domain'
+﻿import type { MarketQuote } from '../types/domain'
 
-export const fictionalQuotes: MarketQuote[] = [
+export const simulatedQuotes: MarketQuote[] = [
   {
     symbol: 'BTC/USD',
     name: 'Bitcoin',
@@ -9,7 +9,7 @@ export const fictionalQuotes: MarketQuote[] = [
     numericPrice: 91482.5,
     currency: 'USD',
     changePercent: 5.24,
-    volumeLabel: '$28.4B (fictional)',
+    volumeLabel: '$28.4B (simulated)',
     summary: 'Illustrative digital asset fixture for interface verification.',
     series: [
       { label: 'Mon', value: 86900 },
@@ -20,7 +20,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 90950 },
       { label: 'Sun', value: 91482 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'ETH/USD',
@@ -30,7 +30,7 @@ export const fictionalQuotes: MarketQuote[] = [
     numericPrice: 3412.18,
     currency: 'USD',
     changePercent: 4.12,
-    volumeLabel: '$14.1B (fictional)',
+    volumeLabel: '$14.1B (simulated)',
     summary:
       'Illustrative smart-contract asset fixture for interface verification.',
     series: [
@@ -42,7 +42,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 3390 },
       { label: 'Sun', value: 3412 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'USD/ZAR',
@@ -64,7 +64,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 18.24 },
       { label: 'Sun', value: 18.25 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'SPX',
@@ -85,7 +85,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 5885 },
       { label: 'Sun', value: 5892 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'XAU/USD',
@@ -106,7 +106,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 2679 },
       { label: 'Sun', value: 2684 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'JSE40',
@@ -127,7 +127,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 78150 },
       { label: 'Sun', value: 78210 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'NVDA',
@@ -148,7 +148,7 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 138.9 },
       { label: 'Sun', value: 138.4 },
     ],
-    fictional: true,
+    simulated: true,
   },
   {
     symbol: 'SA-REIT',
@@ -169,11 +169,11 @@ export const fictionalQuotes: MarketQuote[] = [
       { label: 'Sat', value: 1419 },
       { label: 'Sun', value: 1420.5 },
     ],
-    fictional: true,
+    simulated: true,
   },
 ]
 
-export const fictionalSeries = [
+export const simulatedSeries = [
   { label: 'Mon', value: 100 },
   { label: 'Tue', value: 102 },
   { label: 'Wed', value: 99 },

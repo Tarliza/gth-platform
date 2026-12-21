@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   AdminCustomerRecord,
   AuditLogEntry,
   BrokerIntegration,
@@ -6,66 +6,66 @@ import type {
   PaymentGateway,
 } from '../types/domain'
 
-export const fictionalCustomers: AdminCustomerRecord[] = [
+export const simulatedCustomers: AdminCustomerRecord[] = [
   {
     id: 'CUS-001',
-    name: 'Thabo Mokoena (fictional)',
+    name: 'Thabo Mokoena (simulated)',
     email: 'thabo.m@example.com',
     kycStatus: 'Verified',
     accountStatus: 'Active',
     joinedAt: '2026-11-12',
     demoBalanceLabel: 'R 100,000.00',
     liveStatusLabel: 'Unconnected',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'CUS-002',
-    name: 'Elena Vance (fictional)',
+    name: 'Elena Vance (simulated)',
     email: 'elena.v@example.com',
     kycStatus: 'Pending',
     accountStatus: 'Active',
     joinedAt: '2026-11-24',
     demoBalanceLabel: 'R 84,210.00',
     liveStatusLabel: 'Unconnected',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'CUS-003',
-    name: 'Marcus Pillay (fictional)',
+    name: 'Marcus Pillay (simulated)',
     email: 'marcus.p@example.com',
     kycStatus: 'Rejected',
     accountStatus: 'Suspended',
     joinedAt: '2026-11-29',
     demoBalanceLabel: 'R 100,000.00',
     liveStatusLabel: 'Disabled',
-    fictional: true,
+    simulated: true,
   },
 ]
 
-export const fictionalKycQueue: KycReviewItem[] = [
+export const simulatedKycQueue: KycReviewItem[] = [
   {
     id: 'KYC-204',
-    customerName: 'Elena Vance (fictional)',
+    customerName: 'Elena Vance (simulated)',
     email: 'elena.v@example.com',
     documentType: 'National ID (Placeholder)',
     submittedAt: '2026-12-01 09:15',
     status: 'Pending',
     reviewerNote: 'Awaiting operator review. No real document stored.',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'KYC-198',
-    customerName: 'Thabo Mokoena (fictional)',
+    customerName: 'Thabo Mokoena (simulated)',
     email: 'thabo.m@example.com',
     documentType: 'Proof of Address (Placeholder)',
     submittedAt: '2026-11-15 14:20',
     status: 'Approved',
-    reviewerNote: 'Fictional fixture approved.',
-    fictional: true,
+    reviewerNote: 'Simulated fixture approved.',
+    simulated: true,
   },
 ]
 
-export const fictionalBrokers: BrokerIntegration[] = [
+export const simulatedBrokers: BrokerIntegration[] = [
   {
     id: 'BRK-SLOT-1',
     name: 'Primary Multi-Asset Broker Slot (Placeholder)',
@@ -77,7 +77,7 @@ export const fictionalBrokers: BrokerIntegration[] = [
     licensingNote:
       'Client-supplied licensed broker details required before activation.',
     lastChecked: 'Not connected',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'BRK-SLOT-2',
@@ -89,20 +89,20 @@ export const fictionalBrokers: BrokerIntegration[] = [
     health: 'Unconfigured',
     licensingNote: 'Awaiting client-approved execution venue.',
     lastChecked: 'Not connected',
-    fictional: true,
+    simulated: true,
   },
 ]
 
-export const fictionalPaymentGateways: PaymentGateway[] = [
+export const simulatedPaymentGateways: PaymentGateway[] = [
   {
     id: 'PAY-SLOT-ZAR',
     name: 'ZAR EFT / Instant Pay Gateway (Placeholder)',
     currencies: ['ZAR'],
     environment: 'Sandbox',
     status: 'Not connected',
-    webhookStatus: 'Inactive — awaiting backend endpoint',
+    webhookStatus: 'Inactive â€” awaiting backend endpoint',
     lastEvent: 'None',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'PAY-SLOT-CARD',
@@ -110,13 +110,13 @@ export const fictionalPaymentGateways: PaymentGateway[] = [
     currencies: ['USD', 'ZAR'],
     environment: 'Sandbox',
     status: 'Not connected',
-    webhookStatus: 'Inactive — awaiting backend endpoint',
+    webhookStatus: 'Inactive â€” awaiting backend endpoint',
     lastEvent: 'None',
-    fictional: true,
+    simulated: true,
   },
 ]
 
-export const fictionalAuditLogs: AuditLogEntry[] = [
+export const simulatedAuditLogs: AuditLogEntry[] = [
   {
     id: 'AUD-901',
     timestamp: '2026-12-02 10:04 UTC',
@@ -124,7 +124,7 @@ export const fictionalAuditLogs: AuditLogEntry[] = [
     action: 'LIVE_TRADING_CHECK',
     target: 'tradingService.submitOrder',
     outcome: 'Blocked',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'AUD-902',
@@ -133,6 +133,6 @@ export const fictionalAuditLogs: AuditLogEntry[] = [
     action: 'VIEW_KYC_QUEUE',
     target: '/admin/kyc',
     outcome: 'Logged',
-    fictional: true,
+    simulated: true,
   },
 ]

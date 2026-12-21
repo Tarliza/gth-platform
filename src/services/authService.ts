@@ -15,7 +15,7 @@ function isSession(value: unknown): value is DevSession {
   }
   const session = value as DevSession
   return (
-    session.fictional === true &&
+    session.simulated === true &&
     (session.role === 'customer' || session.role === 'administrator') &&
     (session.accountMode === 'live' || session.accountMode === 'demo') &&
     typeof session.displayName === 'string'
@@ -53,14 +53,14 @@ export const authService: AuthService = {
     const email = input.email.trim()
     if (!email.includes('@') || input.password.trim().length < 8) {
       throw new Error(
-        'Use a fictional email and a password of at least 8 characters.',
+        'Use a simulated test email and a password of at least 8 characters.',
       )
     }
     const session: DevSession = {
       role: input.role,
       accountMode: input.accountMode,
       displayName: email,
-      fictional: true,
+      simulated: true,
     }
     cachedRaw = JSON.stringify(session)
     cachedSession = session

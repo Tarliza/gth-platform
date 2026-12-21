@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+﻿import { describe, expect, it } from 'vitest'
 import { demoHistoryTransactions, demoOrderHistory } from '../mock/accounts'
 import {
   filterDemoOrders,
@@ -14,7 +14,7 @@ const noFilters: HistoryFilter = {
 }
 
 describe('customer history filters', () => {
-  it('filters fictional transactions by type, date range, and reference', () => {
+  it('filters simulated transactions by type, date range, and reference', () => {
     const filtered = filterDemoTransactions(demoHistoryTransactions, {
       ...noFilters,
       fromDate: '2026-12-01',
@@ -24,7 +24,7 @@ describe('customer history filters', () => {
 
     expect(filtered.map((record) => record.reference)).toEqual(['TX-DEMO-4105'])
     expect(
-      filtered.every((record) => record.mode === 'demo' && record.fictional),
+      filtered.every((record) => record.mode === 'demo' && record.simulated),
     ).toBe(true)
     expect(
       filterDemoTransactions(demoHistoryTransactions, {
@@ -34,7 +34,7 @@ describe('customer history filters', () => {
     ).toEqual(['Sell'])
   })
 
-  it('filters fictional orders without implying routed execution', () => {
+  it('filters simulated orders without implying routed execution', () => {
     const filtered = filterDemoOrders(demoOrderHistory, {
       ...noFilters,
       fromDate: '2026-12-01',
@@ -49,8 +49,8 @@ describe('customer history filters', () => {
       filtered.every(
         (record) =>
           record.mode === 'demo' &&
-          record.fictional &&
-          record.brokerReference === 'Not routed — demo',
+          record.simulated &&
+          record.brokerReference === 'Not routed â€” demo',
       ),
     ).toBe(true)
   })

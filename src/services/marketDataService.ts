@@ -1,11 +1,11 @@
-import { fictionalQuotes } from '../mock/markets'
+﻿import { simulatedQuotes } from '../mock/markets'
 import type { MarketDataService } from '../types/services'
 
 export const marketDataService: MarketDataService = {
   async listQuotes() {
-    return fictionalQuotes
+    return simulatedQuotes
   },
   async getQuote(symbol: string) {
-    return fictionalQuotes.find((quote) => quote.symbol === symbol)
+    return simulatedQuotes.find((quote) => quote.symbol === symbol)
   },
 }

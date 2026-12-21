@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom'
 import { Badge } from './Badge'
 
 export interface ScreenMeta {
@@ -29,7 +29,7 @@ export function PlaceholderScreen({
       <div className="glass-panel flex flex-wrap items-center gap-3 p-4">
         <Badge tone="warning">Foundation placeholder</Badge>
         <Badge>{audience}</Badge>
-        <Badge tone="positive">Fictional data only</Badge>
+        <Badge tone="positive">Simulated data only</Badge>
         <span className="font-label text-xs text-on-surface-variant">
           Design reference: {designRef}
         </span>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { FictionalAreaChart } from '../components/ui/FictionalAreaChart'
+import { SimulatedAreaChart } from '../components/ui/FictionalAreaChart'
 import { Badge } from '../components/ui/Badge'
 import { routes } from '../config/routes'
 import { appEnvironment } from '../config/env'
@@ -29,7 +29,7 @@ export function HomePage() {
     <div className="flex flex-col gap-10">
       <section className="relative overflow-hidden rounded-xl border border-primary/20 bg-panel/80 p-6 md:p-10">
         <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-        <Badge tone="positive">Foundation · {appEnvironment.appName}</Badge>
+        <Badge tone="positive">Foundation Â· {appEnvironment.appName}</Badge>
         <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-text-primary md:text-5xl md:leading-[56px]">
           Institutional markets, with a separate demo account.
         </h1>
@@ -49,18 +49,18 @@ export function HomePage() {
             to={routes.markets}
             className="inline-flex rounded-md border border-white/10 bg-panel-raised px-5 py-3 font-label text-sm text-text-primary"
           >
-            View fictional markets
+            View simulated markets
           </Link>
         </div>
       </section>
       <section
-        aria-label="Fictional quotes"
+        aria-label="Simulated quotes"
         className="grid gap-4 md:grid-cols-3"
       >
         {quotes.map((quote) => (
           <article key={quote.symbol} className="glass-panel p-4">
             <p className="label-micro text-text-muted">
-              {quote.assetClass} · fictional
+              {quote.assetClass} Â· simulated
             </p>
             <h2 className="mt-2 font-semibold">{quote.symbol}</h2>
             <p className="tabular-figures mt-2 text-xl text-text-primary">
@@ -87,7 +87,7 @@ export function ComingSoonPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
       <img src="/gth-logo.png" alt="" className="mb-6 h-24 w-auto" />
-      <p className="label-micro text-primary">Coming soon · pre-launch mode</p>
+      <p className="label-micro text-primary">Coming soon Â· pre-launch mode</p>
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
         A new investment experience is being prepared.
       </h1>
@@ -136,14 +136,14 @@ export function ComingSoonPage() {
 
 export function CustomerOverviewPage() {
   const { accountMode } = useOutletContext<{ accountMode: AccountMode }>()
-  const [balance, setBalance] = useState('Loading fictional snapshot…')
+  const [balance, setBalance] = useState('Loading simulated snapshotâ€¦')
 
   useEffect(() => {
     let active = true
     void accountService.getSnapshot(accountMode).then((snapshot) => {
       if (active) {
         setBalance(
-          `${snapshot.mode.toUpperCase()} · ${snapshot.displayBalanceLabel} · ${snapshot.holderName}`,
+          `${snapshot.mode.toUpperCase()} Â· ${snapshot.displayBalanceLabel} Â· ${snapshot.holderName}`,
         )
       }
     })
@@ -157,15 +157,15 @@ export function CustomerOverviewPage() {
       <div>
         <p className="label-micro text-primary">Customer overview</p>
         <h1 className="mt-2 text-3xl font-semibold">
-          Fictional portfolio snapshot
+          Simulated portfolio snapshot
         </h1>
         <p className="mt-2 text-text-muted">{balance}</p>
       </div>
       <section className="glass-panel p-4">
         <p className="mb-4 label-micro text-text-muted">
-          Illustrative series · not a live feed
+          Illustrative series Â· not a live feed
         </p>
-        <FictionalAreaChart />
+        <SimulatedAreaChart />
       </section>
     </div>
   )

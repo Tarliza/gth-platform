@@ -1,4 +1,4 @@
-import { SelectField } from '../../components/ui/SelectField'
+﻿import { SelectField } from '../../components/ui/SelectField'
 import {
   ArrowUpRight,
   Bookmark,
@@ -20,8 +20,8 @@ import { SearchFilterBar } from '../../components/ui/SearchFilterBar'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { demoPositions, demoTransactions } from '../../mock/accounts'
 import {
-  fictionalCandleDisclosure,
-  fictionalMarketCandles,
+  simulatedCandleDisclosure,
+  simulatedMarketCandles,
 } from '../../mock/marketCandles'
 import { accountService } from '../../services/accountService'
 import { marketDataService } from '../../services/marketDataService'
@@ -98,8 +98,8 @@ export function CustomerOverviewPage() {
             className={`label-micro ${accountMode === 'demo' ? 'text-primary' : 'text-warning'}`}
           >
             {accountMode === 'demo'
-              ? 'Demo station · fictional balance'
-              : 'Live account · verification required'}
+              ? 'Demo station Â· simulated balance'
+              : 'Live account Â· verification required'}
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Account overview
@@ -107,7 +107,7 @@ export function CustomerOverviewPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {snapshot?.balanceSource === 'demo' ? (
-            <Badge tone="warning">DEMO · FICTIONAL FUNDS</Badge>
+            <Badge tone="warning">DEMO Â· SIMULATED FUNDS</Badge>
           ) : null}
           <Link to={paths.trade}>
             <Button>
@@ -155,12 +155,12 @@ export function CustomerOverviewPage() {
             {accountMode === 'demo'
               ? ((currency === 'ZAR'
                   ? snapshot?.zarBalanceLabel
-                  : snapshot?.usdBalanceLabel) ?? 'Loading…')
+                  : snapshot?.usdBalanceLabel) ?? 'Loadingâ€¦')
               : 'Account verification required'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
-              ? 'Fictional practice funds'
+              ? 'Simulated practice funds'
               : 'Live backend not connected'}
           </p>
         </Card>
@@ -172,12 +172,12 @@ export function CustomerOverviewPage() {
             {accountMode === 'demo'
               ? ((otherCurrency === 'USD'
                   ? snapshot?.usdBalanceLabel
-                  : snapshot?.zarBalanceLabel) ?? 'Loading…')
+                  : snapshot?.zarBalanceLabel) ?? 'Loadingâ€¦')
               : 'Account verification required'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
-              ? 'Fictional balance equivalent'
+              ? 'Simulated balance equivalent'
               : 'Live backend not connected'}
           </p>
         </Card>
@@ -212,7 +212,7 @@ export function CustomerOverviewPage() {
         <Card className="lg:col-span-7">
           {accountMode === 'demo' ? (
             <MarketPriceChart
-              title="Demo Portfolio Trajectory (Fictional)"
+              title="Demo Portfolio Trajectory (Simulated)"
               series={
                 quotes[0]?.series ?? [
                   { label: 'Mon', value: 100 },
@@ -239,7 +239,7 @@ export function CustomerOverviewPage() {
               to={paths.markets}
               className="text-xs font-semibold text-primary"
             >
-              Discover →
+              Discover â†’
             </Link>
           </div>
           {accountMode === 'demo' ? (
@@ -257,7 +257,7 @@ export function CustomerOverviewPage() {
                       className="text-xs"
                       style={{ color: assetCategoryColors[q.assetClass] }}
                     >
-                      {q.assetClass} · Demo
+                      {q.assetClass} Â· Demo
                     </p>
                   </div>
                   <div className="text-right">
@@ -277,8 +277,8 @@ export function CustomerOverviewPage() {
             </div>
           ) : (
             <EmptyState
-              title="Market data unavailable"
-              description="Switch to Demo mode to explore fictional market fixtures, or await licensed live market data."
+              title="Live market feed pending"
+              description="Switch to Demo mode to explore simulated market fixtures, or await licensed live market data."
             />
           )}
         </Card>
@@ -294,7 +294,7 @@ export function CustomerOverviewPage() {
             to={paths.transfers}
             className="text-xs font-semibold text-primary"
           >
-            View ledger →
+            View ledger â†’
           </Link>
         </div>
         {accountMode === 'demo' ? (
@@ -361,15 +361,15 @@ export function CustomerMarketsPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live markets · disconnected
+            Live markets Â· disconnected
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Markets &amp; Discovery
           </h1>
         </div>
         <EmptyState
-          title="Market data unavailable"
-          description="Live market prices and charts require a licensed market-data feed. Switch to Demo mode in the top bar to explore fictional practice instruments."
+          title="Live market feed pending"
+          description="Live market prices and charts require a licensed market-data feed. Switch to Demo mode in the top bar to explore simulated practice instruments."
         />
       </div>
     )
@@ -379,13 +379,13 @@ export function CustomerMarketsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <p className="label-micro text-primary">
-          Demo markets · fictional fixtures
+          Demo markets Â· simulated fixtures
         </p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">
           Discover Instruments (Demo)
         </h1>
         <p className="mt-1 text-sm text-text-muted">
-          Fictional market quotes isolated to Demo mode. Select an instrument to
+          Simulated market quotes isolated to Demo mode. Select an instrument to
           inspect its chart.
         </p>
       </div>
@@ -393,7 +393,7 @@ export function CustomerMarketsPage() {
       <SearchFilterBar
         query={query}
         onQueryChange={setQuery}
-        placeholder="Filter by symbol, name, or asset class…"
+        placeholder="Filter by symbol, name, or asset classâ€¦"
         categories={categoryFilters}
         activeCategory={category}
         onCategoryChange={setCategory}
@@ -441,7 +441,7 @@ export function CustomerMarketsPage() {
                   </button>
                 </div>
                 <h2 className="mt-3 text-lg font-semibold text-text-primary">
-                  {item.symbol} · {item.name}
+                  {item.symbol} Â· {item.name}
                 </h2>
                 <p className="mt-1 text-xs text-text-muted">{item.summary}</p>
               </div>
@@ -484,12 +484,12 @@ export function CustomerMarketsPage() {
         onClose={() => setDetailQuote(null)}
         title={
           detailQuote
-            ? `${detailQuote.symbol} — ${detailQuote.name}`
+            ? `${detailQuote.symbol} â€” ${detailQuote.name}`
             : 'Instrument'
         }
         description={
           detailQuote
-            ? `${detailQuote.assetClass} · Demo fictional fixture`
+            ? `${detailQuote.assetClass} Â· Demo simulated fixture`
             : undefined
         }
       >
@@ -497,9 +497,9 @@ export function CustomerMarketsPage() {
           <div className="flex flex-col gap-4">
             <MarketAnalysisChart
               title={detailQuote.symbol}
-              candles={fictionalMarketCandles[detailQuote.symbol] ?? []}
+              candles={simulatedMarketCandles[detailQuote.symbol] ?? []}
               currency={detailQuote.currency}
-              dataLabel={fictionalCandleDisclosure}
+              dataLabel={simulatedCandleDisclosure}
             />
             <p className="text-sm text-text-muted">{detailQuote.summary}</p>
           </div>
@@ -550,7 +550,7 @@ export function WatchlistPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="label-micro text-primary">Demo watchlist · fictional</p>
+        <p className="label-micro text-primary">Demo watchlist Â· simulated</p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">
           Investment Watchlist
         </h1>
@@ -604,7 +604,7 @@ export function WatchlistPage() {
       ) : (
         <EmptyState
           title="Demo watchlist is empty"
-          description="Add instruments below to monitor fictional demo fixtures."
+          description="Add instruments below to monitor simulated demo fixtures."
         />
       )}
 

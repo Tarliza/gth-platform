@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+﻿import { describe, expect, it } from 'vitest'
 import { readEnvironment } from '../config/env'
 import { routes } from '../config/routes'
 import { accountService } from '../services/accountService'
@@ -9,7 +9,7 @@ import { tradingService } from '../services/tradingService'
 import { formatSignedPercent } from '../utils/format'
 
 describe('GTH frontend foundation & safety safeguards', () => {
-  it('formats signed percentages for fictional quotes', () => {
+  it('formats signed percentages for simulated quotes', () => {
     expect(formatSignedPercent(5.2)).toBe('+5.20%')
     expect(formatSignedPercent(-1)).toBe('-1.00%')
   })
@@ -49,7 +49,7 @@ describe('GTH frontend foundation & safety safeguards', () => {
     const live = await accountService.getSnapshot('live')
 
     expect(demo.mode).toBe('demo')
-    expect(demo.fictional).toBe(true)
+    expect(demo.simulated).toBe(true)
     expect(demo.tradingEnabled).toBe(false)
 
     expect(live.mode).toBe('live')
@@ -76,7 +76,7 @@ describe('GTH frontend foundation & safety safeguards', () => {
     ).rejects.toThrow()
   })
 
-  it('provides fictional market fixtures across all six asset classes', async () => {
+  it('provides simulated market fixtures across all six asset classes', async () => {
     const quotes = await marketDataService.listQuotes()
     const categories = new Set(quotes.map((q) => q.assetClass))
     expect(categories.has('Stocks')).toBe(true)

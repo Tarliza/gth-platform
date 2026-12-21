@@ -1,8 +1,8 @@
-import { fictionalQuotes } from './markets'
+﻿import { simulatedQuotes } from './markets'
 import type { MarketCandle } from '../types/domain'
 
-export const fictionalCandleDisclosure =
-  'Synthetic demo OHLCV fixture · fictional data, not a market feed.'
+export const simulatedCandleDisclosure =
+  'Synthetic demo OHLCV fixture Â· simulated data, not a market feed.'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FIXTURE_DAYS = 365
@@ -40,10 +40,10 @@ function createSyntheticCandles(price: number, seed: number): MarketCandle[] {
   })
 }
 
-export const fictionalMarketCandles: Record<string, MarketCandle[]> = {}
+export const simulatedMarketCandles: Record<string, MarketCandle[]> = {}
 
-for (const [index, quote] of fictionalQuotes.entries()) {
-  fictionalMarketCandles[quote.symbol] = createSyntheticCandles(
+for (const [index, quote] of simulatedQuotes.entries()) {
+  simulatedMarketCandles[quote.symbol] = createSyntheticCandles(
     quote.numericPrice,
     index + quote.symbol.length,
   )

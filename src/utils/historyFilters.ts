@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   DemoHistoryTransaction,
   DemoOrderHistoryRecord,
 } from '../types/domain'
@@ -34,7 +34,7 @@ export function filterDemoTransactions(
 
     return (
       record.mode === 'demo' &&
-      record.fictional &&
+      record.simulated &&
       (filters.type === 'All' || record.transactionType === filters.type) &&
       isWithinDateRange(record.dateTime, filters.fromDate, filters.toDate) &&
       (!query || searchable.includes(query))
@@ -64,7 +64,7 @@ export function filterDemoOrders(
 
     return (
       record.mode === 'demo' &&
-      record.fictional &&
+      record.simulated &&
       (filters.type === 'All' || record.orderType === filters.type) &&
       isWithinDateRange(record.dateTime, filters.fromDate, filters.toDate) &&
       (!query || searchable.includes(query))

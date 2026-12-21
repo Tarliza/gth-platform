@@ -1,10 +1,10 @@
-import { fictionalAccounts } from '../mock/accounts'
+import { simulatedAccounts } from '../mock/accounts'
 import type { AccountService } from '../types/services'
 
 export const accountService: AccountService = {
   async getSnapshot(mode) {
     return {
-      ...fictionalAccounts[mode],
+      ...simulatedAccounts[mode],
       tradingEnabled: false,
       balanceSource: 'demo',
     }

@@ -53,14 +53,18 @@ export async function getBankDetails() {
 
 export async function uploadPop(userId: string, file: File, requestId: string) {
   const allowed = ['application/pdf', 'image/jpeg', 'image/png']
-  if (!allowed.includes(file.type)) throw new Error('POP must be a PDF, JPG, or PNG file.')
-  if (file.size > 5 * 1024 * 1024) throw new Error('POP must be 5MB or smaller.')
+  if (!allowed.includes(file.type))
+    throw new Error('POP must be a PDF, JPG, or PNG file.')
+  if (file.size > 5 * 1024 * 1024)
+    throw new Error('POP must be 5MB or smaller.')
   const extension = file.name.split('.').pop()?.toLowerCase() ?? 'bin'
   const path = `${userId}/${requestId}.${extension}`
-  const { error } = await client().storage.from('transfer-pop').upload(path, file, {
-    contentType: file.type,
-    upsert: false,
-  })
+  const { error } = await client()
+    .storage.from('transfer-pop')
+    .upload(path, file, {
+      contentType: file.type,
+      upsert: false,
+    })
   if (error) throw error
   return path
 }
@@ -115,7 +119,10 @@ export async function getMyAvailableBalance() {
   return Number(data ?? 0)
 }
 
-export async function listAdminTransferRequests(type: string | null, status: string | null) {
+export async function listAdminTransferRequests(
+  type: string | null,
+  status: string | null,
+) {
   const { data, error } = await client().rpc('admin_list_transfer_requests', {
     request_type: type,
     request_status: status,
@@ -124,7 +131,11 @@ export async function listAdminTransferRequests(type: string | null, status: str
   return (data ?? []) as AdminTransferRequest[]
 }
 
-export async function reviewTransfer(id: string, status: 'APPROVED' | 'REJECTED', reason?: string) {
+export async function reviewTransfer(
+  id: string,
+  status: 'APPROVED' | 'REJECTED',
+  reason?: string,
+) {
   const { data, error } = await client().rpc('admin_review_transfer', {
     request_id: id,
     next_status: status,
@@ -135,7 +146,9 @@ export async function reviewTransfer(id: string, status: 'APPROVED' | 'REJECTED'
 }
 
 export async function createPopSignedUrl(path: string) {
-  const { data, error } = await client().storage.from('transfer-pop').createSignedUrl(path, 300)
+  const { data, error } = await client()
+    .storage.from('transfer-pop')
+    .createSignedUrl(path, 300)
   if (error) throw error
   return data.signedUrl
 }

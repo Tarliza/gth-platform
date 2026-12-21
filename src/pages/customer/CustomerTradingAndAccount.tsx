@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Badge } from '../../components/ui/Badge'
@@ -22,11 +22,11 @@ import { assetCategoryColors } from '../../utils/assetColors'
 import {
   demoPositions,
   demoTransactions,
-  fictionalSupportTickets,
+  simulatedSupportTickets,
 } from '../../mock/accounts'
 import {
-  fictionalCandleDisclosure,
-  fictionalMarketCandles,
+  simulatedCandleDisclosure,
+  simulatedMarketCandles,
 } from '../../mock/marketCandles'
 import { marketDataService } from '../../services/marketDataService'
 import { tradingService } from '../../services/tradingService'
@@ -148,7 +148,7 @@ export function TradePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Order ticket preview · {accountMode.toUpperCase()}
+            Order ticket preview Â· {accountMode.toUpperCase()}
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Trade Interface
@@ -170,20 +170,20 @@ export function TradePage() {
         <Card className="min-w-0 lg:col-span-7">
           {accountMode === 'demo' && selectedQuote ? (
             <MarketAnalysisChart
-              title={`${selectedQuote.symbol} · ${selectedQuote.name} (Demo)`}
-              candles={fictionalMarketCandles[selectedQuote.symbol] ?? []}
+              title={`${selectedQuote.symbol} Â· ${selectedQuote.name} (Demo)`}
+              candles={simulatedMarketCandles[selectedQuote.symbol] ?? []}
               currency={selectedQuote.currency}
-              dataLabel={fictionalCandleDisclosure}
+              dataLabel={simulatedCandleDisclosure}
             />
           ) : (
             <EmptyState
-              title="Market data unavailable"
-              description="Live market charts and orderbook feeds are not yet available in the GTH platform. Switch to Demo mode to inspect fictional fixtures."
+              title="Live market feed pending"
+              description="Live market charts and orderbook feeds are not yet available in the GTH platform. Switch to Demo mode to inspect simulated fixtures."
             />
           )}
           <div className="mt-6 border-t border-white/8 pt-4 text-xs text-text-muted">
             {simulation
-              ? 'Order previews are recorded in this visit’s demo history.'
+              ? 'Order previews are recorded in this visitâ€™s demo history.'
               : 'Trading services are not yet activated. Order execution is hard-disabled in this frontend build.'}
           </div>
         </Card>
@@ -205,7 +205,7 @@ export function TradePage() {
             onChange={(e) => setSymbol(e.target.value)}
             options={quotes.map((q) => ({
               value: q.symbol,
-              label: `${q.symbol} — ${q.name}`,
+              label: `${q.symbol} â€” ${q.name}`,
             }))}
           />
 
@@ -312,7 +312,7 @@ export function PortfolioPage() {
     {
       key: 'symbol',
       header: 'Asset',
-      render: (r) => `${r.symbol} · ${r.name}`,
+      render: (r) => `${r.symbol} Â· ${r.name}`,
     },
     {
       key: 'category',
@@ -343,7 +343,7 @@ export function PortfolioPage() {
     },
     {
       key: 'pnl',
-      header: 'PnL (Fictional)',
+      header: 'PnL (Simulated)',
       align: 'right',
       render: (r) => (
         <span className={r.pnlPercent >= 0 ? 'text-positive' : 'text-negative'}>
@@ -375,7 +375,7 @@ export function PortfolioPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live portfolio · unconnected
+            Live portfolio Â· unconnected
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Live Portfolio
@@ -393,7 +393,9 @@ export function PortfolioPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="label-micro text-primary">Demo portfolio · fictional</p>
+          <p className="label-micro text-primary">
+            Demo portfolio Â· simulated
+          </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Holdings &amp; Allocation
           </h1>
@@ -407,12 +409,12 @@ export function PortfolioPage() {
             Demo Asset Allocation
           </h2>
           <p className="text-xs text-text-muted">
-            Fictional distribution across demo positions
+            Simulated distribution across demo positions
           </p>
           <div
             className="mt-4 h-52 w-full"
             role="img"
-            aria-label={`Fictional demo allocation chart. ${demoPositions.map((pos) => `${pos.symbol}, ${pos.category}, ${pos.allocationPercent}%`).join('; ')}.`}
+            aria-label={`Simulated demo allocation chart. ${demoPositions.map((pos) => `${pos.symbol}, ${pos.category}, ${pos.allocationPercent}%`).join('; ')}.`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -522,67 +524,422 @@ export function TransfersPage() {
   const [reference, setReference] = useState(newDepositReference)
   const [depositNote, setDepositNote] = useState('')
   const [pop, setPop] = useState<File | null>(null)
-  const [withdrawal, setWithdrawal] = useState({ bankName: '', holder: '', number: '', branch: '', type: 'Current' as 'Current' | 'Savings', amount: '', note: '' })
+  const [withdrawal, setWithdrawal] = useState({
+    bankName: '',
+    holder: '',
+    number: '',
+    branch: '',
+    type: 'Current' as 'Current' | 'Savings',
+    amount: '',
+    note: '',
+  })
   const [busy, setBusy] = useState(false)
   const [confirmation, setConfirmation] = useState('')
 
   useEffect(() => {
     if (simulation) return
-    void Promise.all([getBankDetails(), listMyTransferRequests(), getMyAvailableBalance()]).then(([details, rows, balance]) => { setBank(details); setRequests(rows); setAvailableBalance(balance) }).catch((error: unknown) => pushToast({ tone: 'warning', title: 'Transfers unavailable', message: error instanceof Error ? error.message : 'Try again later.' }))
+    void Promise.all([
+      getBankDetails(),
+      listMyTransferRequests(),
+      getMyAvailableBalance(),
+    ])
+      .then(([details, rows, balance]) => {
+        setBank(details)
+        setRequests(rows)
+        setAvailableBalance(balance)
+      })
+      .catch((error: unknown) =>
+        pushToast({
+          tone: 'warning',
+          title: 'Transfers unavailable',
+          message: error instanceof Error ? error.message : 'Try again later.',
+        }),
+      )
   }, [pushToast, simulation])
 
-  const zar = (value: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(value)
-  const validDeposit = Number(depositAmount) > 0 && Number.isFinite(Number(depositAmount))
-  const validWithdrawal = Number(withdrawal.amount) > 0 && Number.isFinite(Number(withdrawal.amount))
-  const withinBalance = availableBalance === null || Number(withdrawal.amount) <= availableBalance
-  const setWithdrawalField = (field: keyof typeof withdrawal, value: string) => setWithdrawal((current) => ({ ...current, [field]: value }))
-  const copy = (value: string) => { void navigator.clipboard.writeText(value); pushToast({ tone: 'success', title: 'Copied' }) }
+  const zar = (value: number) =>
+    new Intl.NumberFormat('en-ZA', {
+      style: 'currency',
+      currency: 'ZAR',
+    }).format(value)
+  const validDeposit =
+    Number(depositAmount) > 0 && Number.isFinite(Number(depositAmount))
+  const validWithdrawal =
+    Number(withdrawal.amount) > 0 && Number.isFinite(Number(withdrawal.amount))
+  const withinBalance =
+    availableBalance === null || Number(withdrawal.amount) <= availableBalance
+  const setWithdrawalField = (field: keyof typeof withdrawal, value: string) =>
+    setWithdrawal((current) => ({ ...current, [field]: value }))
+  const copy = (value: string) => {
+    void navigator.clipboard.writeText(value)
+    pushToast({ tone: 'success', title: 'Copied' })
+  }
 
   async function submitDeposit() {
     if (!validDeposit || !reference.trim() || !session?.userId) return
     setBusy(true)
     try {
       const requestId = crypto.randomUUID()
-      const popPath = pop ? await uploadPop(session.userId, pop, requestId) : null
-      const result = await createDepositRequest({ amount: Number(depositAmount), reference: reference.trim(), note: depositNote, popPath })
-      setRequests((current) => [result, ...current]); setConfirmation(result.reference_code); setDepositAmount(''); setDepositNote(''); setPop(null)
+      const popPath = pop
+        ? await uploadPop(session.userId, pop, requestId)
+        : null
+      const result = await createDepositRequest({
+        amount: Number(depositAmount),
+        reference: reference.trim(),
+        note: depositNote,
+        popPath,
+      })
+      setRequests((current) => [result, ...current])
+      setConfirmation(result.reference_code)
+      setDepositAmount('')
+      setDepositNote('')
+      setPop(null)
       pushToast({ tone: 'success', title: 'Deposit request submitted' })
-    } catch (error: unknown) { pushToast({ tone: 'warning', title: 'Deposit could not be submitted', message: error instanceof Error ? error.message : 'Try again later.' }) }
-    finally { setBusy(false) }
+    } catch (error: unknown) {
+      pushToast({
+        tone: 'warning',
+        title: 'Deposit could not be submitted',
+        message: error instanceof Error ? error.message : 'Try again later.',
+      })
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function submitWithdrawal() {
-    if (!validWithdrawal || !session?.userId || !withdrawal.bankName || !withdrawal.holder || !withdrawal.number || !withdrawal.branch) return
+    if (
+      !validWithdrawal ||
+      !session?.userId ||
+      !withdrawal.bankName ||
+      !withdrawal.holder ||
+      !withdrawal.number ||
+      !withdrawal.branch
+    )
+      return
     setBusy(true)
     try {
-      const result = await createWithdrawalRequest({ amount: Number(withdrawal.amount), bankName: withdrawal.bankName, accountHolder: withdrawal.holder, accountNumber: withdrawal.number, branchCode: withdrawal.branch, accountType: withdrawal.type, note: withdrawal.note })
-      setRequests((current) => [result, ...current]); setConfirmation(result.reference_code); setWithdrawal((current) => ({ ...current, amount: '', note: '' }))
+      const result = await createWithdrawalRequest({
+        amount: Number(withdrawal.amount),
+        bankName: withdrawal.bankName,
+        accountHolder: withdrawal.holder,
+        accountNumber: withdrawal.number,
+        branchCode: withdrawal.branch,
+        accountType: withdrawal.type,
+        note: withdrawal.note,
+      })
+      setRequests((current) => [result, ...current])
+      setConfirmation(result.reference_code)
+      setWithdrawal((current) => ({ ...current, amount: '', note: '' }))
       pushToast({ tone: 'success', title: 'Withdrawal request submitted' })
-    } catch (error: unknown) { pushToast({ tone: 'warning', title: 'Withdrawal could not be submitted', message: error instanceof Error ? error.message : 'Try again later.' }) }
-    finally { setBusy(false) }
+    } catch (error: unknown) {
+      pushToast({
+        tone: 'warning',
+        title: 'Withdrawal could not be submitted',
+        message: error instanceof Error ? error.message : 'Try again later.',
+      })
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="label-micro text-primary">Funding &amp; transfers · {accountMode.toUpperCase()}</p><h1 className="mt-1 text-3xl font-semibold text-text-primary">Deposits &amp; Withdrawals</h1></div><Badge tone="positive">Manual EFT · ZAR</Badge></div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="label-micro text-primary">
+            Funding &amp; transfers Â· {accountMode.toUpperCase()}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold text-text-primary">
+            Deposits &amp; Withdrawals
+          </h1>
+        </div>
+        <Badge tone="positive">Manual EFT Â· ZAR</Badge>
+      </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Card className="flex min-w-0 flex-col gap-4 lg:col-span-5">
-          <Tabs tabs={[{ id: 'deposit', label: 'Deposit' }, { id: 'withdraw', label: 'Withdraw' }]} activeTab={tab} onChange={(id) => { setTab(id as 'deposit' | 'withdraw'); setConfirmation('') }} label="Funding action" />
-          {confirmation ? <div className="rounded-lg border border-secondary/30 bg-secondary/10 p-4"><p className="label-micro text-secondary">Request received</p><p className="mt-2 text-lg font-semibold text-text-primary">Reference {confirmation}</p><p className="mt-1 text-sm text-text-muted">Your request is pending review. Balance changes only happen after an administrator approves it.</p><Button className="mt-4" variant="secondary" onClick={() => setConfirmation('')}>Create another request</Button></div> : tab === 'deposit' ? <>
-            <Card className="border border-white/8 bg-panel-raised p-4"><p className="label-micro text-primary">Banking details</p>{bank ? <div className="mt-3 space-y-2 text-sm">{[['Account holder', bank.account_holder, false], ['Bank', bank.bank, false], ['Account number', bank.account_number, true], ['Account type', bank.account_type, false], ['Branch code', bank.branch_code, true]].map(([label, value, canCopy]) => <div key={label as string} className="flex items-center justify-between gap-3"><span className="text-text-muted">{label as string}</span><span className="flex items-center gap-2 text-right font-semibold text-text-primary">{value as string}{canCopy ? <button type="button" className="text-xs text-primary" onClick={() => copy(value as string)}>Copy</button> : null}</span></div>)}</div> : <p className="mt-3 text-sm text-text-muted">Banking details load when your account is connected.</p>}<p className="mt-3 text-xs text-warning">Absa universal branch code: 632005. Use it if your bank requires a 6-digit branch code.</p></Card>
-            <TextField label="Amount (ZAR)" type="number" min="0.01" step="0.01" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} error={depositAmount && !validDeposit ? 'Enter a positive amount.' : undefined} />
-            <TextField label="Reference used" value={reference} onChange={(e) => setReference(e.target.value.toUpperCase())} hint="Use this exact reference when making the EFT." endAdornment={<button type="button" className="text-xs text-primary" onClick={() => copy(reference)}>Copy</button>} />
-            <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">Proof of Payment (optional)<input type="file" accept="application/pdf,image/jpeg,image/png" className="mt-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm font-normal" onChange={(e) => setPop(e.target.files?.[0] ?? null)} />{pop ? <span className="text-xs text-text-muted">{pop.name} · {(pop.size / 1024 / 1024).toFixed(2)} MB</span> : <span className="text-xs font-normal text-text-muted">PDF, JPG, or PNG · maximum 5MB</span>}</label>
-            <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">Note (optional)<textarea className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container" value={depositNote} onChange={(e) => setDepositNote(e.target.value)} maxLength={2000} /></label>
-            <Button disabled={busy || !validDeposit || !reference.trim()} onClick={() => void submitDeposit()}>I Have Made Payment</Button>
-          </> : <>
-            <p className="text-sm text-text-muted">Enter the bank account where you want the EFT sent. Available balance: {availableBalance === null ? '—' : zar(availableBalance)}. The requested amount is reserved while your request is pending.</p>
-            <TextField label="Bank name" value={withdrawal.bankName} onChange={(e) => setWithdrawalField('bankName', e.target.value)} /><TextField label="Account holder name" value={withdrawal.holder} onChange={(e) => setWithdrawalField('holder', e.target.value)} /><TextField label="Account number" value={withdrawal.number} onChange={(e) => setWithdrawalField('number', e.target.value)} /><TextField label="Branch code" value={withdrawal.branch} onChange={(e) => setWithdrawalField('branch', e.target.value)} />
-            <SelectField label="Account type" value={withdrawal.type} onChange={(e) => setWithdrawalField('type', e.target.value)} options={[{ value: 'Current', label: 'Current Account' }, { value: 'Savings', label: 'Savings Account' }]} /><TextField label="Requested amount (ZAR)" type="number" min="0.01" step="0.01" value={withdrawal.amount} onChange={(e) => setWithdrawalField('amount', e.target.value)} error={withdrawal.amount && !validWithdrawal ? 'Enter a positive amount.' : withdrawal.amount && !withinBalance ? 'Amount exceeds available balance.' : undefined} />
-            <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">Note (optional)<textarea className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container" value={withdrawal.note} onChange={(e) => setWithdrawalField('note', e.target.value)} maxLength={2000} /></label><Button disabled={busy || !validWithdrawal || !withinBalance || !withdrawal.bankName || !withdrawal.holder || !withdrawal.number || !withdrawal.branch} onClick={() => void submitWithdrawal()}>Request Withdrawal</Button>
-          </>}
+          <Tabs
+            tabs={[
+              { id: 'deposit', label: 'Deposit' },
+              { id: 'withdraw', label: 'Withdraw' },
+            ]}
+            activeTab={tab}
+            onChange={(id) => {
+              setTab(id as 'deposit' | 'withdraw')
+              setConfirmation('')
+            }}
+            label="Funding action"
+          />
+          {confirmation ? (
+            <div className="rounded-lg border border-secondary/30 bg-secondary/10 p-4">
+              <p className="label-micro text-secondary">Request received</p>
+              <p className="mt-2 text-lg font-semibold text-text-primary">
+                Reference {confirmation}
+              </p>
+              <p className="mt-1 text-sm text-text-muted">
+                Your request is pending review. Balance changes only happen
+                after an administrator approves it.
+              </p>
+              <Button
+                className="mt-4"
+                variant="secondary"
+                onClick={() => setConfirmation('')}
+              >
+                Create another request
+              </Button>
+            </div>
+          ) : tab === 'deposit' ? (
+            <>
+              <Card className="border border-white/8 bg-panel-raised p-4">
+                <p className="label-micro text-primary">Banking details</p>
+                {bank ? (
+                  <div className="mt-3 space-y-2 text-sm">
+                    {[
+                      ['Account holder', bank.account_holder, false],
+                      ['Bank', bank.bank, false],
+                      ['Account number', bank.account_number, true],
+                      ['Account type', bank.account_type, false],
+                      ['Branch code', bank.branch_code, true],
+                    ].map(([label, value, canCopy]) => (
+                      <div
+                        key={label as string}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <span className="text-text-muted">
+                          {label as string}
+                        </span>
+                        <span className="flex items-center gap-2 text-right font-semibold text-text-primary">
+                          {value as string}
+                          {canCopy ? (
+                            <button
+                              type="button"
+                              className="text-xs text-primary"
+                              onClick={() => copy(value as string)}
+                            >
+                              Copy
+                            </button>
+                          ) : null}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm text-text-muted">
+                    Banking details load when your account is connected.
+                  </p>
+                )}
+                <p className="mt-3 text-xs text-warning">
+                  Absa universal branch code: 632005. Use it if your bank
+                  requires a 6-digit branch code.
+                </p>
+              </Card>
+              <TextField
+                label="Amount (ZAR)"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={depositAmount}
+                onChange={(e) => setDepositAmount(e.target.value)}
+                error={
+                  depositAmount && !validDeposit
+                    ? 'Enter a positive amount.'
+                    : undefined
+                }
+              />
+              <TextField
+                label="Reference used"
+                value={reference}
+                onChange={(e) => setReference(e.target.value.toUpperCase())}
+                hint="Use this exact reference when making the EFT."
+                endAdornment={
+                  <button
+                    type="button"
+                    className="text-xs text-primary"
+                    onClick={() => copy(reference)}
+                  >
+                    Copy
+                  </button>
+                }
+              />
+              <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">
+                Proof of Payment (optional)
+                <input
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png"
+                  className="mt-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm font-normal"
+                  onChange={(e) => setPop(e.target.files?.[0] ?? null)}
+                />
+                {pop ? (
+                  <span className="text-xs text-text-muted">
+                    {pop.name} Â· {(pop.size / 1024 / 1024).toFixed(2)} MB
+                  </span>
+                ) : (
+                  <span className="text-xs font-normal text-text-muted">
+                    PDF, JPG, or PNG Â· maximum 5MB
+                  </span>
+                )}
+              </label>
+              <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">
+                Note (optional)
+                <textarea
+                  className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container"
+                  value={depositNote}
+                  onChange={(e) => setDepositNote(e.target.value)}
+                  maxLength={2000}
+                />
+              </label>
+              <Button
+                disabled={busy || !validDeposit || !reference.trim()}
+                onClick={() => void submitDeposit()}
+              >
+                I Have Made Payment
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-text-muted">
+                Enter the bank account where you want the EFT sent. Available
+                balance:{' '}
+                {availableBalance === null ? 'â€”' : zar(availableBalance)}. The
+                requested amount is reserved while your request is pending.
+              </p>
+              <TextField
+                label="Bank name"
+                value={withdrawal.bankName}
+                onChange={(e) => setWithdrawalField('bankName', e.target.value)}
+              />
+              <TextField
+                label="Account holder name"
+                value={withdrawal.holder}
+                onChange={(e) => setWithdrawalField('holder', e.target.value)}
+              />
+              <TextField
+                label="Account number"
+                value={withdrawal.number}
+                onChange={(e) => setWithdrawalField('number', e.target.value)}
+              />
+              <TextField
+                label="Branch code"
+                value={withdrawal.branch}
+                onChange={(e) => setWithdrawalField('branch', e.target.value)}
+              />
+              <SelectField
+                label="Account type"
+                value={withdrawal.type}
+                onChange={(e) => setWithdrawalField('type', e.target.value)}
+                options={[
+                  { value: 'Current', label: 'Current Account' },
+                  { value: 'Savings', label: 'Savings Account' },
+                ]}
+              />
+              <TextField
+                label="Requested amount (ZAR)"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={withdrawal.amount}
+                onChange={(e) => setWithdrawalField('amount', e.target.value)}
+                error={
+                  withdrawal.amount && !validWithdrawal
+                    ? 'Enter a positive amount.'
+                    : withdrawal.amount && !withinBalance
+                      ? 'Amount exceeds available balance.'
+                      : undefined
+                }
+              />
+              <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">
+                Note (optional)
+                <textarea
+                  className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container"
+                  value={withdrawal.note}
+                  onChange={(e) => setWithdrawalField('note', e.target.value)}
+                  maxLength={2000}
+                />
+              </label>
+              <Button
+                disabled={
+                  busy ||
+                  !validWithdrawal ||
+                  !withinBalance ||
+                  !withdrawal.bankName ||
+                  !withdrawal.holder ||
+                  !withdrawal.number ||
+                  !withdrawal.branch
+                }
+                onClick={() => void submitWithdrawal()}
+              >
+                Request Withdrawal
+              </Button>
+            </>
+          )}
         </Card>
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7"><h2 className="text-xl font-semibold text-text-primary">{accountMode === 'demo' ? 'Demo Ledger (Fictional)' : 'EFT Request History'}</h2>{accountMode === 'demo' ? <EmptyState title="Live EFT requests require an account" description="Switch from Demo mode to submit and review manual EFT requests." /> : requests.length === 0 ? <EmptyState title="No transfer requests yet" description="Your submitted EFT deposits and withdrawals will appear here." /> : <div className="overflow-x-auto rounded-lg border border-white/8"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-panel-raised text-xs uppercase tracking-wide text-text-muted"><tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Reference</th><th className="px-4 py-3 text-right">Amount</th><th className="px-4 py-3">Status</th></tr></thead><tbody>{requests.map((request) => <tr key={request.id} className="border-t border-white/8"><td className="px-4 py-3 text-text-muted">{new Date(request.created_at).toLocaleDateString('en-ZA')}</td><td className="px-4 py-3">{request.transfer_type}</td><td className="px-4 py-3 font-semibold">{request.reference_code}{request.rejection_reason ? <p className="text-xs text-negative">{request.rejection_reason}</p> : null}</td><td className="px-4 py-3 text-right tabular-figures">{zar(request.amount_zar)}</td><td className="px-4 py-3"><Badge tone={request.status === 'APPROVED' ? 'positive' : request.status === 'REJECTED' ? 'negative' : 'warning'}>{request.status}</Badge></td></tr>)}</tbody></table></div>}</div>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
+          <h2 className="text-xl font-semibold text-text-primary">
+            {accountMode === 'demo'
+              ? 'Demo Ledger (Simulated)'
+              : 'EFT Request History'}
+          </h2>
+          {accountMode === 'demo' ? (
+            <EmptyState
+              title="Live EFT requests require an account"
+              description="Switch from Demo mode to submit and review manual EFT requests."
+            />
+          ) : requests.length === 0 ? (
+            <EmptyState
+              title="No transfer requests yet"
+              description="Your submitted EFT deposits and withdrawals will appear here."
+            />
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-white/8">
+              <table className="w-full min-w-[620px] text-left text-sm">
+                <thead className="bg-panel-raised text-xs uppercase tracking-wide text-text-muted">
+                  <tr>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Reference</th>
+                    <th className="px-4 py-3 text-right">Amount</th>
+                    <th className="px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {requests.map((request) => (
+                    <tr key={request.id} className="border-t border-white/8">
+                      <td className="px-4 py-3 text-text-muted">
+                        {new Date(request.created_at).toLocaleDateString(
+                          'en-ZA',
+                        )}
+                      </td>
+                      <td className="px-4 py-3">{request.transfer_type}</td>
+                      <td className="px-4 py-3 font-semibold">
+                        {request.reference_code}
+                        {request.rejection_reason ? (
+                          <p className="text-xs text-negative">
+                            {request.rejection_reason}
+                          </p>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-figures">
+                        {zar(request.amount_zar)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge
+                          tone={
+                            request.status === 'APPROVED'
+                              ? 'positive'
+                              : request.status === 'REJECTED'
+                                ? 'negative'
+                                : 'warning'
+                          }
+                        >
+                          {request.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -616,7 +973,7 @@ export function LegacyTransfersPage() {
       }).format(record.amount),
       status: record.status,
       mode: record.mode,
-      fictional: true,
+      simulated: true,
       balanceSource: 'demo',
     }),
   )
@@ -643,7 +1000,7 @@ export function LegacyTransfersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Funding &amp; transfers · {accountMode.toUpperCase()}
+            Funding &amp; transfers Â· {accountMode.toUpperCase()}
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Deposits &amp; Withdrawals
@@ -736,11 +1093,11 @@ export function LegacyTransfersPage() {
               <p className="text-xs text-text-muted">
                 Support: {appEnvironment.supportEmail}
                 {appEnvironment.supportPhone
-                  ? ` · ${appEnvironment.supportPhone}`
-                  : ' · Phone pending'}
+                  ? ` Â· ${appEnvironment.supportPhone}`
+                  : ' Â· Phone pending'}
                 {appEnvironment.supportWhatsapp
-                  ? ` · WhatsApp ${appEnvironment.supportWhatsapp}`
-                  : ' · WhatsApp pending'}
+                  ? ` Â· WhatsApp ${appEnvironment.supportWhatsapp}`
+                  : ' Â· WhatsApp pending'}
               </p>
             </>
           ) : (
@@ -767,7 +1124,7 @@ export function LegacyTransfersPage() {
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
           <h2 className="text-xl font-semibold text-text-primary">
             {accountMode === 'demo'
-              ? 'Demo Ledger (Fictional)'
+              ? 'Demo Ledger (Simulated)'
               : 'Live Transfer History'}
           </h2>
           {accountMode === 'demo' ? (
@@ -799,7 +1156,7 @@ export function CustomerSecurityPage() {
   const [accountStatus, setAccountStatus] = useState('')
   const [loadingAccount, setLoadingAccount] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
-  const backendAccount = session?.fictional === false && Boolean(session.userId)
+  const backendAccount = session?.simulated === false && Boolean(session.userId)
 
   useEffect(() => {
     if (!backendAccount || !session?.userId) return
@@ -942,7 +1299,7 @@ export function CustomerSupportPage() {
   const { pushToast } = useToast()
   const [tab, setTab] = useState('tickets')
   const [tickets, setTickets] = useState<SupportTicket[]>(
-    fictionalSupportTickets,
+    simulatedSupportTickets,
   )
   const [subject, setSubject] = useState('')
   const [subjectError, setSubjectError] = useState('')
@@ -999,7 +1356,7 @@ export function CustomerSupportPage() {
               Open a support ticket (local preview)
             </h2>
             <p className="text-sm text-text-muted">
-              Demo-only fictional examples. Tickets are local previews and are
+              Demo-only simulated examples. Tickets are local previews and are
               not sent to a support service.
             </p>
             <form
@@ -1020,7 +1377,7 @@ export function CustomerSupportPage() {
                     category: 'General',
                     status: 'Open',
                     updatedAt: '2026-12-02',
-                    fictional: true,
+                    simulated: true,
                   },
                   ...prev,
                 ])
@@ -1059,7 +1416,7 @@ export function CustomerSupportPage() {
                       setSubjectError('')
                     }
                   }}
-                  placeholder="Describe your question…"
+                  placeholder="Describe your questionâ€¦"
                   required
                   minLength={4}
                   error={subjectError}
@@ -1130,7 +1487,7 @@ export function CustomerSupportPage() {
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Type a preview message…"
+                placeholder="Type a preview messageâ€¦"
                 aria-label="Live chat message"
                 className="flex-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface"
               />
@@ -1157,7 +1514,7 @@ export function CustomerSupportPage() {
         <Card className="flex max-w-xl flex-col gap-4">
           <h2 className="text-lg font-semibold">Demo Account Management</h2>
           <p className="text-sm text-text-muted">
-            Demo balances (R 100,000.00 fictional) are strictly separated from
+            Demo balances (R 100,000.00 simulated) are strictly separated from
             Live accounts and cannot be transferred or withdrawn.
           </p>
           <Button

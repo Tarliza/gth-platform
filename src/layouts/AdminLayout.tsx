@@ -1,9 +1,8 @@
-import {
+﻿import {
   CandlestickChart,
   Landmark,
   LayoutDashboard,
   LifeBuoy,
-  Network,
   Users,
 } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
@@ -17,7 +16,6 @@ const adminIcons = [
   Users,
   Landmark,
   CandlestickChart,
-  Network,
   Landmark,
   LifeBuoy,
 ]
@@ -57,9 +55,6 @@ export function AdminLayout() {
 
       <div className="flex min-h-screen flex-col">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 bg-surface-lowest/90 px-page py-2 backdrop-blur-xl md:px-page-desktop">
-          <span className="hidden">
-            ADMINISTRATOR CONSOLE · STRICT READ-ONLY BALANCE POLICY
-          </span>
           <span className="inline-flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1 label-micro font-semibold text-secondary">
             READ-ONLY OPS PORTAL · STRICT READ-ONLY BALANCE POLICY
           </span>

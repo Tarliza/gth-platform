@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   AccountSnapshot,
   DemoHistoryTransaction,
   DemoOrderHistoryRecord,
@@ -8,26 +8,26 @@ import type {
   TransactionRecord,
 } from '../types/domain'
 
-export const fictionalAccounts: Record<'live' | 'demo', AccountSnapshot> = {
+export const simulatedAccounts: Record<'live' | 'demo', AccountSnapshot> = {
   demo: {
     mode: 'demo',
     displayBalanceLabel: 'R 100,000.00',
     zarBalanceLabel: 'R 100,000.00 (Demo)',
     usdBalanceLabel: '$ 5,480.95 (Demo)',
     currency: 'ZAR',
-    holderName: 'Demo Holder (fictional)',
-    fictional: true,
+    holderName: 'Demo Holder (simulated)',
+    simulated: true,
     tradingEnabled: false,
     balanceSource: 'demo',
   },
   live: {
     mode: 'live',
-    displayBalanceLabel: 'Unavailable — live funding disabled',
-    zarBalanceLabel: 'Unavailable — live backend not connected',
-    usdBalanceLabel: 'Unavailable — live backend not connected',
+    displayBalanceLabel: 'Unavailable â€” live funding disabled',
+    zarBalanceLabel: 'Unavailable â€” live backend not connected',
+    usdBalanceLabel: 'Unavailable â€” live backend not connected',
     currency: 'ZAR',
     holderName: 'Live Account (unconnected)',
-    fictional: true,
+    simulated: true,
     tradingEnabled: false,
     balanceSource: 'demo',
   },
@@ -46,7 +46,7 @@ export const demoPositions: PortfolioPosition[] = [
     pnlPercent: 3.72,
     allocationPercent: 42,
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'pos-demo-2',
@@ -60,7 +60,7 @@ export const demoPositions: PortfolioPosition[] = [
     pnlPercent: 1.7,
     allocationPercent: 35,
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     id: 'pos-demo-3',
@@ -74,7 +74,7 @@ export const demoPositions: PortfolioPosition[] = [
     pnlPercent: 1.67,
     allocationPercent: 23,
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
 ]
 
@@ -87,7 +87,7 @@ export const demoTransactions: TransactionRecord[] = [
     amountLabel: 'R 100,000.00',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
     balanceSource: 'demo',
   },
   {
@@ -98,7 +98,7 @@ export const demoTransactions: TransactionRecord[] = [
     amountLabel: '$2,205.00',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
     balanceSource: 'demo',
   },
   {
@@ -109,7 +109,7 @@ export const demoTransactions: TransactionRecord[] = [
     amountLabel: 'R30,760.00',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
     balanceSource: 'demo',
   },
 ]
@@ -125,7 +125,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
     currency: 'ZAR',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'TX-DEMO-4102',
@@ -137,7 +137,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
     currency: 'USD',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'TX-DEMO-4103',
@@ -149,7 +149,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
     currency: 'ZAR',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'TX-DEMO-4104',
@@ -161,7 +161,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
     currency: 'ZAR',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'TX-DEMO-4105',
@@ -173,7 +173,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
     currency: 'USD',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'TX-DEMO-4106',
@@ -185,7 +185,7 @@ export const demoHistoryTransactions: DemoHistoryTransaction[] = [
     currency: 'USD',
     status: 'Simulated',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
 ]
 
@@ -198,11 +198,11 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'market',
     quantity: 0.025,
     quantityUnit: 'BTC',
-    executionStatus: 'Preview only — not routed',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Preview only â€” not routed',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-11-29T11:38:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'ORD-DEMO-5202',
@@ -212,11 +212,11 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'limit',
     quantity: 0.4,
     quantityUnit: 'units',
-    executionStatus: 'Preview only — not routed',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Preview only â€” not routed',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-11-30T14:02:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'ORD-DEMO-5203',
@@ -226,11 +226,11 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'stop',
     quantity: 0.45,
     quantityUnit: 'oz',
-    executionStatus: 'Cancelled — demo',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Cancelled â€” demo',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-11-30T15:22:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'ORD-DEMO-5204',
@@ -240,11 +240,11 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'limit',
     quantity: 1200,
     quantityUnit: 'EUR',
-    executionStatus: 'Preview only — not routed',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Preview only â€” not routed',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-12-01T09:45:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'ORD-DEMO-5205',
@@ -254,11 +254,11 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'market',
     quantity: 2,
     quantityUnit: 'shares',
-    executionStatus: 'Preview only — not routed',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Preview only â€” not routed',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-12-01T12:18:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'ORD-DEMO-5206',
@@ -268,11 +268,11 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'stop',
     quantity: 0.6,
     quantityUnit: 'ETH',
-    executionStatus: 'Cancelled — demo',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Cancelled â€” demo',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-12-02T08:35:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
   {
     reference: 'ORD-DEMO-5207',
@@ -282,15 +282,15 @@ export const demoOrderHistory: DemoOrderHistoryRecord[] = [
     orderType: 'limit',
     quantity: 1.5,
     quantityUnit: 'units',
-    executionStatus: 'Preview only — not routed',
-    brokerReference: 'Not routed — demo',
+    executionStatus: 'Preview only â€” not routed',
+    brokerReference: 'Not routed â€” demo',
     dateTime: '2026-12-02T10:08:00+02:00',
     mode: 'demo',
-    fictional: true,
+    simulated: true,
   },
 ]
 
-export const fictionalSupportTickets: SupportTicket[] = [
+export const simulatedSupportTickets: SupportTicket[] = [
   {
     id: 'TKT-1042',
     subject: 'Understanding Demo vs Live Account Separation',
@@ -298,7 +298,7 @@ export const fictionalSupportTickets: SupportTicket[] = [
     status: 'Resolved',
     updatedAt: '2026-11-30',
     customerEmail: 'demo.investor@example.com',
-    fictional: true,
+    simulated: true,
   },
 ]
 

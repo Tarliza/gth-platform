@@ -1,6 +1,6 @@
 // Public schema only. Regenerate with the Supabase CLI after local migration verification.
 type Timestamps = { created_at: string; updated_at: string }
-type Status = 'pending' | 'active' | 'suspended' | 'closed'
+type Status = 'active' | 'suspended' | 'closed'
 type Theme = 'system' | 'light' | 'dark'
 type ProfileRelationship<Name extends string, OneToOne extends boolean> = [
   {
@@ -130,29 +130,97 @@ export type Database = {
         Relationships: []
       }
       platform_settings: {
-        Row: { key: string; value: Record<string, unknown>; updated_at: string; updated_by: string | null }
-        Insert: { key: string; value: Record<string, unknown>; updated_at?: string; updated_by?: string | null }
-        Update: { value?: Record<string, unknown>; updated_at?: string; updated_by?: string | null }
+        Row: {
+          key: string
+          value: Record<string, unknown>
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          key: string
+          value: Record<string, unknown>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          value?: Record<string, unknown>
+          updated_at?: string
+          updated_by?: string | null
+        }
         Relationships: []
       }
       financial_accounts: {
-        Row: { user_id: string; available_balance_zar: number; created_at: string; updated_at: string }
-        Insert: { user_id: string; available_balance_zar?: number; created_at?: string; updated_at?: string }
+        Row: {
+          user_id: string
+          available_balance_zar: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          available_balance_zar?: number
+          created_at?: string
+          updated_at?: string
+        }
         Update: { available_balance_zar?: number; updated_at?: string }
         Relationships: []
       }
       ledger_entries: {
-        Row: { id: string; user_id: string; transfer_id: string | null; entry_type: string; amount_zar: number; balance_delta_zar: number; created_at: string; metadata: Record<string, unknown> }
-        Insert: Partial<Database['public']['Tables']['ledger_entries']['Row']> & { user_id: string; entry_type: string; amount_zar: number; balance_delta_zar: number }
+        Row: {
+          id: string
+          user_id: string
+          transfer_id: string | null
+          entry_type: string
+          amount_zar: number
+          balance_delta_zar: number
+          created_at: string
+          metadata: Record<string, unknown>
+        }
+        Insert: Partial<
+          Database['public']['Tables']['ledger_entries']['Row']
+        > & {
+          user_id: string
+          entry_type: string
+          amount_zar: number
+          balance_delta_zar: number
+        }
         Update: never
         Relationships: []
       }
       transfer_requests: {
         Row: {
-          id: string; user_id: string; transfer_type: 'DEPOSIT' | 'WITHDRAWAL'; status: 'PENDING' | 'APPROVED' | 'REJECTED'; amount_zar: number; reference_code: string; reference_used: string; note: string | null; pop_path: string | null; withdrawal_bank_name: string | null; withdrawal_account_holder: string | null; withdrawal_account_number: string | null; withdrawal_branch_code: string | null; withdrawal_account_type: string | null; rejection_reason: string | null; reviewed_by: string | null; reviewed_at: string | null; created_at: string; updated_at: string
+          id: string
+          user_id: string
+          transfer_type: 'DEPOSIT' | 'WITHDRAWAL'
+          status: 'PENDING' | 'APPROVED' | 'REJECTED'
+          amount_zar: number
+          reference_code: string
+          reference_used: string
+          note: string | null
+          pop_path: string | null
+          withdrawal_bank_name: string | null
+          withdrawal_account_holder: string | null
+          withdrawal_account_number: string | null
+          withdrawal_branch_code: string | null
+          withdrawal_account_type: string | null
+          rejection_reason: string | null
+          reviewed_by: string | null
+          reviewed_at: string | null
+          created_at: string
+          updated_at: string
         }
-        Insert: Partial<Database['public']['Tables']['transfer_requests']['Row']> & { user_id: string; transfer_type: 'DEPOSIT' | 'WITHDRAWAL'; amount_zar: number; reference_code: string; reference_used: string }
-        Update: Partial<Database['public']['Tables']['transfer_requests']['Row']>
+        Insert: Partial<
+          Database['public']['Tables']['transfer_requests']['Row']
+        > & {
+          user_id: string
+          transfer_type: 'DEPOSIT' | 'WITHDRAWAL'
+          amount_zar: number
+          reference_code: string
+          reference_used: string
+        }
+        Update: Partial<
+          Database['public']['Tables']['transfer_requests']['Row']
+        >
         Relationships: []
       }
     }
@@ -200,14 +268,57 @@ export type Database = {
           occurred_at: string
         }>
       }
-      get_eft_bank_details: { Args: Record<string, never>; Returns: Record<string, unknown> | null }
-      create_deposit_request: { Args: { request_amount: number; request_reference: string; request_note?: string | null; request_pop_path?: string | null }; Returns: Database['public']['Tables']['transfer_requests']['Row'] }
-      create_withdrawal_request: { Args: { request_amount: number; request_bank_name: string; request_account_holder: string; request_account_number: string; request_branch_code: string; request_account_type: string; request_note?: string | null }; Returns: Database['public']['Tables']['transfer_requests']['Row'] }
-      list_my_transfer_requests: { Args: Record<string, never>; Returns: Database['public']['Tables']['transfer_requests']['Row'][] }
+      get_eft_bank_details: {
+        Args: Record<string, never>
+        Returns: Record<string, unknown> | null
+      }
+      create_deposit_request: {
+        Args: {
+          request_amount: number
+          request_reference: string
+          request_note?: string | null
+          request_pop_path?: string | null
+        }
+        Returns: Database['public']['Tables']['transfer_requests']['Row']
+      }
+      create_withdrawal_request: {
+        Args: {
+          request_amount: number
+          request_bank_name: string
+          request_account_holder: string
+          request_account_number: string
+          request_branch_code: string
+          request_account_type: string
+          request_note?: string | null
+        }
+        Returns: Database['public']['Tables']['transfer_requests']['Row']
+      }
+      list_my_transfer_requests: {
+        Args: Record<string, never>
+        Returns: Database['public']['Tables']['transfer_requests']['Row'][]
+      }
       get_my_available_balance: { Args: Record<string, never>; Returns: number }
-      admin_list_transfer_requests: { Args: { request_type?: string | null; request_status?: string | null }; Returns: Array<Database['public']['Tables']['transfer_requests']['Row'] & { user_email: string | null; user_name: string | null }> }
-      admin_review_transfer: { Args: { request_id: string; next_status: string; reason?: string | null }; Returns: Database['public']['Tables']['transfer_requests']['Row'] }
-      admin_update_eft_bank_details: { Args: { details: Record<string, unknown> }; Returns: Record<string, unknown> }
+      admin_list_transfer_requests: {
+        Args: { request_type?: string | null; request_status?: string | null }
+        Returns: Array<
+          Database['public']['Tables']['transfer_requests']['Row'] & {
+            user_email: string | null
+            user_name: string | null
+          }
+        >
+      }
+      admin_review_transfer: {
+        Args: {
+          request_id: string
+          next_status: string
+          reason?: string | null
+        }
+        Returns: Database['public']['Tables']['transfer_requests']['Row']
+      }
+      admin_update_eft_bank_details: {
+        Args: { details: Record<string, unknown> }
+        Returns: Record<string, unknown>
+      }
     }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>

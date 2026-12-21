@@ -1,6 +1,6 @@
 import type { UserRole } from './domain'
 
-export type AccountStatus = 'pending' | 'active' | 'suspended' | 'closed'
+export type AccountStatus = 'active' | 'suspended' | 'closed'
 
 export type PasswordCredentials = { email: string; password: string }
 
@@ -11,7 +11,7 @@ export type BackendSession = {
   role: UserRole
   accountMode: 'live'
   displayName: string
-  fictional: false
+  simulated: false
   roles: readonly UserRole[]
   accountStatus: AccountStatus | null
 }

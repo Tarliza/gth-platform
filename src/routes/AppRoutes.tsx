@@ -114,11 +114,6 @@ const AdminFinancePage = lazy(() =>
     default: m.AdminFinancePage,
   })),
 )
-const AdminBrokersPage = lazy(() =>
-  import('../pages/admin/AdminIntegrations').then((m) => ({
-    default: m.AdminBrokersPage,
-  })),
-)
 const AdminTransfersPage = lazy(() =>
   import('../pages/admin/AdminTransfersPage').then((m) => ({
     default: m.AdminTransfersPage,
@@ -262,7 +257,7 @@ export function AppRoutes() {
               />
               <Route
                 path={routes.admin.brokers}
-                element={<AdminBrokersPage />}
+                element={<Navigate to={routes.admin.root} replace />}
               />
               <Route
                 path={routes.admin.payments}

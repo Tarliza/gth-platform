@@ -11,9 +11,11 @@ export async function createWithdrawalCallbackRequest(
   request: WithdrawalCallbackRequest,
 ) {
   const client = getSupabaseClient()
-  if (!client) throw new Error('Support callback is pending Supabase configuration.')
+  if (!client)
+    throw new Error('Support callback is pending Supabase configuration.')
   const { data: authData, error: authError } = await client.auth.getUser()
-  if (authError || !authData.user) throw new Error('Authentication is required for a callback request.')
+  if (authError || !authData.user)
+    throw new Error('Authentication is required for a callback request.')
   const { error } = await client.from('withdrawal_callback_requests').insert({
     user_id: authData.user.id,
     full_name: request.fullName,

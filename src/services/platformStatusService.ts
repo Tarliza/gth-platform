@@ -1,4 +1,4 @@
-import type { PlatformStatusService } from '../types/services'
+﻿import type { PlatformStatusService } from '../types/services'
 
 export const platformStatusService: PlatformStatusService = {
   describeIntegrations() {
@@ -6,7 +6,7 @@ export const platformStatusService: PlatformStatusService = {
       {
         name: 'Market data API',
         configured: false,
-        note: 'Not connected. Quotes are fictional fixtures.',
+        note: 'Not connected. Quotes are simulated fixtures.',
       },
       {
         name: 'Execution infrastructure',

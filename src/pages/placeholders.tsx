@@ -1,4 +1,4 @@
-import {
+﻿import {
   PlaceholderScreen,
   type ScreenMeta,
 } from '../components/ui/PlaceholderScreen'
@@ -109,7 +109,7 @@ export const TransfersPage = screen({
   eyebrow: 'Customer workspace',
   title: 'Transfers',
   summary:
-    'Reserved for a fictional ledger view. Deposits and withdrawals are disabled.',
+    'Reserved for a simulated ledger view. Deposits and withdrawals are disabled.',
   designRef: 'gth_simulated_transfers_history',
 })
 
@@ -135,7 +135,7 @@ export const CustomerMarketsPage = screen({
   eyebrow: 'Customer workspace',
   title: 'Discover markets',
   summary:
-    'Reserved for the signed-in market browser, using the same fictional quote service.',
+    'Reserved for the signed-in market browser, using the same simulated quote service.',
   designRef: 'gth_markets_discover',
 })
 

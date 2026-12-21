@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { Badge } from '../../components/ui/Badge'
@@ -170,7 +170,7 @@ export function CustomerHistoryPage() {
     {
       key: 'orderType',
       header: 'Side / order type',
-      render: (row) => `${row.side} · ${row.orderType}`,
+      render: (row) => `${row.side} Â· ${row.orderType}`,
     },
     {
       key: 'quantity',
@@ -209,7 +209,7 @@ export function CustomerHistoryPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live account history · unconnected
+            Live account history Â· unconnected
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Transaction &amp; Order History
@@ -234,7 +234,7 @@ export function CustomerHistoryPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="label-micro text-primary">
-            Demo history · fictional records only
+            Demo history Â· simulated records only
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Transaction &amp; Order History
@@ -244,7 +244,7 @@ export function CustomerHistoryPage() {
             records. No transactions or orders were executed.
           </p>
         </div>
-        <Badge tone="warning">DEMO · FICTIONAL</Badge>
+        <Badge tone="warning">DEMO Â· SIMULATED</Badge>
       </div>
 
       <Tabs
@@ -269,8 +269,8 @@ export function CustomerHistoryPage() {
           }}
           placeholder={
             tab === 'transactions'
-              ? 'Search reference, type, asset, or amount…'
-              : 'Search order reference, asset, or status…'
+              ? 'Search reference, type, asset, or amountâ€¦'
+              : 'Search order reference, asset, or statusâ€¦'
           }
         />
 
@@ -349,7 +349,7 @@ export function CustomerHistoryPage() {
             {tab === 'transactions' ? 'Transactions & transfers' : 'Orders'}
           </h2>
           <span className="text-sm text-text-muted">
-            {activeCount} fictional Demo{' '}
+            {activeCount} simulated Demo{' '}
             {activeCount === 1 ? 'record' : 'records'}
           </span>
         </div>
@@ -359,7 +359,7 @@ export function CustomerHistoryPage() {
               columns={transactionColumns}
               rows={transactionRows}
               getKey={(row) => row.reference}
-              emptyMessage="No fictional Demo transactions match these filters."
+              emptyMessage="No simulated Demo transactions match these filters."
             />
             <Pagination
               page={page}
@@ -373,7 +373,7 @@ export function CustomerHistoryPage() {
               columns={orderColumns}
               rows={orderRows}
               getKey={(row) => row.reference}
-              emptyMessage="No fictional Demo orders match these filters."
+              emptyMessage="No simulated Demo orders match these filters."
             />
             <Pagination
               page={page}
@@ -392,7 +392,7 @@ export function CustomerHistoryPage() {
             ? 'Transaction details'
             : 'Order details'
         }
-        description="Fictional Demo record · no real-world operation occurred"
+        description="Simulated Demo record Â· no real-world operation occurred"
       >
         {selectedRecord?.kind === 'transaction' ? (
           <dl>
@@ -419,7 +419,7 @@ export function CustomerHistoryPage() {
                 selectedRecord.record.currency,
               )}
             />
-            <DetailItem label="Status" value="Simulated — not a payment" />
+            <DetailItem label="Status" value="Simulated â€” not a payment" />
           </dl>
         ) : null}
         {selectedRecord?.kind === 'order' ? (
@@ -435,7 +435,7 @@ export function CustomerHistoryPage() {
             />
             <DetailItem
               label="Side / order type"
-              value={`${selectedRecord.record.side} · ${selectedRecord.record.orderType}`}
+              value={`${selectedRecord.record.side} Â· ${selectedRecord.record.orderType}`}
             />
             <DetailItem
               label="Quantity"

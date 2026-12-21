@@ -126,11 +126,6 @@ export const adminNav: NavItem[] = [
     description: 'Read-only order monitor',
   },
   {
-    label: 'Platform Integrations',
-    to: routes.admin.brokers,
-    description: 'Market feed readiness',
-  },
-  {
     label: 'EFT Approvals',
     to: routes.admin.transfers,
     description: 'Deposit and withdrawal queue',

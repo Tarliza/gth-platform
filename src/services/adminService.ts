@@ -28,7 +28,10 @@ export async function listCustomers() {
   return data as AdminCustomer[]
 }
 
-export async function setAccountStatus(userId: string, status: string) {
+export async function setAccountStatus(
+  userId: string,
+  status: 'active' | 'suspended' | 'closed',
+) {
   const { data, error } = await client().rpc('admin_set_account_status', {
     target_user_id: userId,
     next_status: status,

@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 
 export function useScrollReveal() {
   useEffect(() => {
-    const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+    const targets = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-reveal]'),
+    )
     if (!('IntersectionObserver' in window)) {
       targets.forEach((target) => target.classList.add('is-visible'))
       return

@@ -57,9 +57,7 @@ function DisabledFilters({ activity = false }: { activity?: boolean }) {
         <h2 className="text-base font-semibold text-text-primary">
           Search &amp; filters
         </h2>
-        <span className="text-xs text-text-muted">
-          Pending verified execution feed
-        </span>
+        <span className="text-xs text-text-muted">Read-only source status</span>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
@@ -107,12 +105,12 @@ function OrderDetailsUnavailable() {
       <div>
         <h2 className="font-semibold text-text-primary">Order details</h2>
         <p className="mt-1 text-sm text-text-muted">
-          Select an order from a verified monitoring feed to inspect its asset,
-          quantity, execution status, execution reference, and event timestamps.
+          Select an order from the approved read-only source to inspect its
+          asset, quantity, status, reference, and event timestamps.
         </p>
       </div>
       <Button variant="secondary" disabled>
-        Details unavailable
+        Select an order
       </Button>
     </Card>
   )
@@ -136,7 +134,7 @@ export function AdminTradingActivityPage() {
             balances, trade outcomes, returns, or transaction records.
           </p>
         </div>
-        <Badge tone="warning">Execution data unavailable</Badge>
+        <Badge tone="neutral">Read-only oversight</Badge>
       </div>
 
       <Tabs
@@ -165,8 +163,8 @@ export function AdminTradingActivityPage() {
               'Date & time',
               'Details',
             ]}
-            title="Customer order feed unavailable"
-            description="Order records will appear only after GTH's verified execution feed is connected. No simulated customer or execution data is shown in this oversight view."
+            title="Order monitoring placeholder"
+            description="Customer order records will appear here when the approved read-only source is available. No simulated customer or execution data is shown in this oversight view."
           />
           <p className="text-sm text-text-muted">
             Manual EFT and POP records are reviewed in{' '}
@@ -196,8 +194,8 @@ export function AdminTradingActivityPage() {
               'Execution reference',
               'Date & time',
             ]}
-            title="Trading activity history unavailable"
-            description="Immutable order and execution events require a connected, verified execution feed. This history remains read-only and contains no simulated records."
+            title="Activity history placeholder"
+            description="Immutable order and execution events will appear here when the approved read-only source is available. This history remains read-only and contains no simulated records."
           />
           <p className="text-sm text-text-muted">
             For manual deposit, withdrawal, and POP review, go to{' '}
@@ -250,8 +248,8 @@ export function AdminTradingActivityPage() {
           </Card>
           <div className="min-w-0">
             <EmptyState
-              title="Reporting data unavailable"
-              description="Reports require verified customer order records, execution events from GTH's execution feed, and an authorized reporting service. No sample financial report is generated. Manual EFT records remain in EFT Approvals."
+              title="Reporting placeholder"
+              description="Reports will use approved customer order and activity records when the reporting source is available. No sample financial report is generated. Manual EFT records remain in EFT Approvals."
             />
           </div>
         </div>
