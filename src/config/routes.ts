@@ -40,6 +40,7 @@ export const routes = {
     tradingActivity: '/admin/trading-activity',
     brokers: '/admin/brokers',
     payments: '/admin/payments',
+    transfers: '/admin/transfers',
     security: '/admin/security',
     content: '/admin/content',
     support: '/admin/support',
@@ -135,6 +136,7 @@ export const adminNav: NavItem[] = [
     description: 'Gateway status',
   },
   { label: 'Content', to: routes.admin.content, description: 'Website copy' },
+  { label: 'EFT Approvals', to: routes.admin.transfers, description: 'Deposit and withdrawal queue' },
   { label: 'Support', to: routes.admin.support, description: 'Tickets' },
   { label: 'System', to: routes.admin.system, description: 'Maintenance' },
 ]

@@ -124,6 +124,11 @@ const AdminPaymentsPage = lazy(() =>
     default: m.AdminPaymentsPage,
   })),
 )
+const AdminTransfersPage = lazy(() =>
+  import('../pages/admin/AdminTransfersPage').then((m) => ({
+    default: m.AdminTransfersPage,
+  })),
+)
 const AdminContentPage = lazy(() =>
   import('../pages/admin/AdminPlatformAndSecurity').then((m) => ({
     default: m.AdminContentPage,
@@ -277,6 +282,10 @@ export function AppRoutes() {
               <Route
                 path={routes.admin.payments}
                 element={<AdminPaymentsPage />}
+              />
+              <Route
+                path={routes.admin.transfers}
+                element={<AdminTransfersPage />}
               />
               <Route
                 path={routes.admin.security}

@@ -32,6 +32,17 @@ import { marketDataService } from '../../services/marketDataService'
 import { tradingService } from '../../services/tradingService'
 import { createWithdrawalCallbackRequest } from '../../services/withdrawalCallbackService'
 import {
+  createDepositRequest,
+  createWithdrawalRequest,
+  getBankDetails,
+  getMyAvailableBalance,
+  listMyTransferRequests,
+  newDepositReference,
+  uploadPop,
+  type BankDetails,
+  type TransferRequest,
+} from '../../services/transferService'
+import {
   readCustomerAccount,
   updateCustomerProfile,
 } from '../../services/customerAccountService'
@@ -500,6 +511,84 @@ export function PortfolioPage() {
 }
 
 export function TransfersPage() {
+  const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
+  const { session } = useSession()
+  const { pushToast } = useToast()
+  const [tab, setTab] = useState<'deposit' | 'withdraw'>('deposit')
+  const [bank, setBank] = useState<BankDetails | null>(null)
+  const [requests, setRequests] = useState<TransferRequest[]>([])
+  const [availableBalance, setAvailableBalance] = useState<number | null>(null)
+  const [depositAmount, setDepositAmount] = useState('')
+  const [reference, setReference] = useState(newDepositReference)
+  const [depositNote, setDepositNote] = useState('')
+  const [pop, setPop] = useState<File | null>(null)
+  const [withdrawal, setWithdrawal] = useState({ bankName: '', holder: '', number: '', branch: '', type: 'Current' as 'Current' | 'Savings', amount: '', note: '' })
+  const [busy, setBusy] = useState(false)
+  const [confirmation, setConfirmation] = useState('')
+
+  useEffect(() => {
+    if (simulation) return
+    void Promise.all([getBankDetails(), listMyTransferRequests(), getMyAvailableBalance()]).then(([details, rows, balance]) => { setBank(details); setRequests(rows); setAvailableBalance(balance) }).catch((error: unknown) => pushToast({ tone: 'warning', title: 'Transfers unavailable', message: error instanceof Error ? error.message : 'Try again later.' }))
+  }, [pushToast, simulation])
+
+  const zar = (value: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(value)
+  const validDeposit = Number(depositAmount) > 0 && Number.isFinite(Number(depositAmount))
+  const validWithdrawal = Number(withdrawal.amount) > 0 && Number.isFinite(Number(withdrawal.amount))
+  const withinBalance = availableBalance === null || Number(withdrawal.amount) <= availableBalance
+  const setWithdrawalField = (field: keyof typeof withdrawal, value: string) => setWithdrawal((current) => ({ ...current, [field]: value }))
+  const copy = (value: string) => { void navigator.clipboard.writeText(value); pushToast({ tone: 'success', title: 'Copied' }) }
+
+  async function submitDeposit() {
+    if (!validDeposit || !reference.trim() || !session?.userId) return
+    setBusy(true)
+    try {
+      const requestId = crypto.randomUUID()
+      const popPath = pop ? await uploadPop(session.userId, pop, requestId) : null
+      const result = await createDepositRequest({ amount: Number(depositAmount), reference: reference.trim(), note: depositNote, popPath })
+      setRequests((current) => [result, ...current]); setConfirmation(result.reference_code); setDepositAmount(''); setDepositNote(''); setPop(null)
+      pushToast({ tone: 'success', title: 'Deposit request submitted' })
+    } catch (error: unknown) { pushToast({ tone: 'warning', title: 'Deposit could not be submitted', message: error instanceof Error ? error.message : 'Try again later.' }) }
+    finally { setBusy(false) }
+  }
+
+  async function submitWithdrawal() {
+    if (!validWithdrawal || !session?.userId || !withdrawal.bankName || !withdrawal.holder || !withdrawal.number || !withdrawal.branch) return
+    setBusy(true)
+    try {
+      const result = await createWithdrawalRequest({ amount: Number(withdrawal.amount), bankName: withdrawal.bankName, accountHolder: withdrawal.holder, accountNumber: withdrawal.number, branchCode: withdrawal.branch, accountType: withdrawal.type, note: withdrawal.note })
+      setRequests((current) => [result, ...current]); setConfirmation(result.reference_code); setWithdrawal((current) => ({ ...current, amount: '', note: '' }))
+      pushToast({ tone: 'success', title: 'Withdrawal request submitted' })
+    } catch (error: unknown) { pushToast({ tone: 'warning', title: 'Withdrawal could not be submitted', message: error instanceof Error ? error.message : 'Try again later.' }) }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="label-micro text-primary">Funding &amp; transfers · {accountMode.toUpperCase()}</p><h1 className="mt-1 text-3xl font-semibold text-text-primary">Deposits &amp; Withdrawals</h1></div><Badge tone="positive">Manual EFT · ZAR</Badge></div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+          <Tabs tabs={[{ id: 'deposit', label: 'Deposit' }, { id: 'withdraw', label: 'Withdraw' }]} activeTab={tab} onChange={(id) => { setTab(id as 'deposit' | 'withdraw'); setConfirmation('') }} label="Funding action" />
+          {confirmation ? <div className="rounded-lg border border-secondary/30 bg-secondary/10 p-4"><p className="label-micro text-secondary">Request received</p><p className="mt-2 text-lg font-semibold text-text-primary">Reference {confirmation}</p><p className="mt-1 text-sm text-text-muted">Your request is pending review. Balance changes only happen after an administrator approves it.</p><Button className="mt-4" variant="secondary" onClick={() => setConfirmation('')}>Create another request</Button></div> : tab === 'deposit' ? <>
+            <Card className="border border-white/8 bg-panel-raised p-4"><p className="label-micro text-primary">Banking details</p>{bank ? <div className="mt-3 space-y-2 text-sm">{[['Account holder', bank.account_holder, false], ['Bank', bank.bank, false], ['Account number', bank.account_number, true], ['Account type', bank.account_type, false], ['Branch code', bank.branch_code, true]].map(([label, value, canCopy]) => <div key={label as string} className="flex items-center justify-between gap-3"><span className="text-text-muted">{label as string}</span><span className="flex items-center gap-2 text-right font-semibold text-text-primary">{value as string}{canCopy ? <button type="button" className="text-xs text-primary" onClick={() => copy(value as string)}>Copy</button> : null}</span></div>)}</div> : <p className="mt-3 text-sm text-text-muted">Banking details load when your account is connected.</p>}<p className="mt-3 text-xs text-warning">Absa universal branch code: 632005. Use it if your bank requires a 6-digit branch code.</p></Card>
+            <TextField label="Amount (ZAR)" type="number" min="0.01" step="0.01" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} error={depositAmount && !validDeposit ? 'Enter a positive amount.' : undefined} />
+            <TextField label="Reference used" value={reference} onChange={(e) => setReference(e.target.value.toUpperCase())} hint="Use this exact reference when making the EFT." endAdornment={<button type="button" className="text-xs text-primary" onClick={() => copy(reference)}>Copy</button>} />
+            <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">Proof of Payment (optional)<input type="file" accept="application/pdf,image/jpeg,image/png" className="mt-1 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm font-normal" onChange={(e) => setPop(e.target.files?.[0] ?? null)} />{pop ? <span className="text-xs text-text-muted">{pop.name} · {(pop.size / 1024 / 1024).toFixed(2)} MB</span> : <span className="text-xs font-normal text-text-muted">PDF, JPG, or PNG · maximum 5MB</span>}</label>
+            <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">Note (optional)<textarea className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container" value={depositNote} onChange={(e) => setDepositNote(e.target.value)} maxLength={2000} /></label>
+            <Button disabled={busy || !validDeposit || !reference.trim()} onClick={() => void submitDeposit()}>I Have Made Payment</Button>
+          </> : <>
+            <p className="text-sm text-text-muted">Enter the bank account where you want the EFT sent. Available balance: {availableBalance === null ? '—' : zar(availableBalance)}. The requested amount is reserved while your request is pending.</p>
+            <TextField label="Bank name" value={withdrawal.bankName} onChange={(e) => setWithdrawalField('bankName', e.target.value)} /><TextField label="Account holder name" value={withdrawal.holder} onChange={(e) => setWithdrawalField('holder', e.target.value)} /><TextField label="Account number" value={withdrawal.number} onChange={(e) => setWithdrawalField('number', e.target.value)} /><TextField label="Branch code" value={withdrawal.branch} onChange={(e) => setWithdrawalField('branch', e.target.value)} />
+            <SelectField label="Account type" value={withdrawal.type} onChange={(e) => setWithdrawalField('type', e.target.value)} options={[{ value: 'Current', label: 'Current Account' }, { value: 'Savings', label: 'Savings Account' }]} /><TextField label="Requested amount (ZAR)" type="number" min="0.01" step="0.01" value={withdrawal.amount} onChange={(e) => setWithdrawalField('amount', e.target.value)} error={withdrawal.amount && !validWithdrawal ? 'Enter a positive amount.' : withdrawal.amount && !withinBalance ? 'Amount exceeds available balance.' : undefined} />
+            <label className="flex flex-col gap-1 text-left text-sm font-semibold text-on-surface">Note (optional)<textarea className="min-h-20 rounded-md border border-white/12 bg-panel px-3 py-2 font-normal outline-none focus:border-primary-container" value={withdrawal.note} onChange={(e) => setWithdrawalField('note', e.target.value)} maxLength={2000} /></label><Button disabled={busy || !validWithdrawal || !withinBalance || !withdrawal.bankName || !withdrawal.holder || !withdrawal.number || !withdrawal.branch} onClick={() => void submitWithdrawal()}>Request Withdrawal</Button>
+          </>}
+        </Card>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7"><h2 className="text-xl font-semibold text-text-primary">{accountMode === 'demo' ? 'Demo Ledger (Fictional)' : 'EFT Request History'}</h2>{accountMode === 'demo' ? <EmptyState title="Live EFT requests require an account" description="Switch from Demo mode to submit and review manual EFT requests." /> : requests.length === 0 ? <EmptyState title="No transfer requests yet" description="Your submitted EFT deposits and withdrawals will appear here." /> : <div className="overflow-x-auto rounded-lg border border-white/8"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-panel-raised text-xs uppercase tracking-wide text-text-muted"><tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Reference</th><th className="px-4 py-3 text-right">Amount</th><th className="px-4 py-3">Status</th></tr></thead><tbody>{requests.map((request) => <tr key={request.id} className="border-t border-white/8"><td className="px-4 py-3 text-text-muted">{new Date(request.created_at).toLocaleDateString('en-ZA')}</td><td className="px-4 py-3">{request.transfer_type}</td><td className="px-4 py-3 font-semibold">{request.reference_code}{request.rejection_reason ? <p className="text-xs text-negative">{request.rejection_reason}</p> : null}</td><td className="px-4 py-3 text-right tabular-figures">{zar(request.amount_zar)}</td><td className="px-4 py-3"><Badge tone={request.status === 'APPROVED' ? 'positive' : request.status === 'REJECTED' ? 'negative' : 'warning'}>{request.status}</Badge></td></tr>)}</tbody></table></div>}</div>
+      </div>
+    </div>
+  )
+}
+
+export function LegacyTransfersPage() {
   const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
   const { session } = useSession()
   const { pushToast } = useToast()
