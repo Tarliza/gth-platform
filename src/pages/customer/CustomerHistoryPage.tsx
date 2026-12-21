@@ -209,7 +209,7 @@ export function CustomerHistoryPage() {
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live account history · ledger records
+            Live account history · zero-state
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Transaction &amp; Order History

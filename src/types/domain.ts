@@ -59,7 +59,7 @@ export interface AccountSnapshot {
   usdBalanceLabel: string
   currency: 'ZAR' | 'USD'
   holderName: string
-  simulated: boolean
+  simulated: true
   tradingEnabled: false
   balanceSource: BalanceSource
 }

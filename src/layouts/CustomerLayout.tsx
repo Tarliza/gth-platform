@@ -240,7 +240,7 @@ function CustomerShell({
                 />
                 {mode === 'demo'
                   ? 'DEMO MODE — SIMULATED FUNDS ONLY'
-                  : 'LIVE ACCOUNT'}
+                  : 'LIVE MODE — ZERO-STATE ACCOUNT'}
               </span>
             </div>
 
