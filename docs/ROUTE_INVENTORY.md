@@ -41,7 +41,7 @@ This inventory was refreshed against the current route configuration and page im
 - `/app/trade` — `TradePage` (trade UI only; live execution disabled)
 - `/app/portfolio` — `PortfolioPage` (live brokerage data not connected)
 - `/app/watchlist` — `WatchlistPage`
-- `/app/transfers` — `TransfersPage` (real transfers disabled; demo/preview content only)
+- `/app/transfers` — `TransfersPage` (authenticated manual EFT deposit/withdrawal requests with POP upload; Demo funding is disabled)
 - `/app/history` — `CustomerHistoryPage` (live order/transaction history unavailable until backend integration)
 - `/app/security` — `CustomerSecurityPage` (backend-backed profile and account status; KYC uploads disabled)
 - `/app/support` — `CustomerSupportPage`
@@ -57,6 +57,6 @@ Administrator authentication uses Supabase email/password plus the server-side a
 ## Release and product limitations
 
 - Market quotes/charts remain illustrative until a licensed data provider is selected, contracted and integrated.
-- Live order execution, deposits, withdrawals, transfers, payment gateways, KYC document collection and live portfolio/order data are not enabled.
+- Manual EFT deposits and withdrawals are enabled only after the hosted database migrations, storage policies, Auth settings, and administrator controls are verified. Live order execution and live portfolio/order data remain disabled until a broker/execution integration is connected; market-data API activation alone is not sufficient. Payment gateways and KYC document collection remain disabled.
 - Public enquiry tickets persist in the backend; email notifications require SMTP configuration.
 - Authentication and recovery email delivery depend on hosted Supabase Auth and SMTP configuration.

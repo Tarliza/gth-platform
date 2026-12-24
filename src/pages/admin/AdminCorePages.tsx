@@ -10,9 +10,11 @@ import { routes } from '../../config/routes'
 import {
   listAuditEvents,
   listCustomers,
+  listFinanceBalances,
   setAccountStatus,
   type AdminAuditEvent,
   type AdminCustomer,
+  type AdminFinanceBalance,
 } from '../../services/adminService'
 
 export function AdminOverviewPage() {
@@ -315,6 +317,32 @@ function SelectStatus({
 
 export function AdminFinancePage() {
   const [tab, setTab] = useState('monitoring')
+  const [balances, setBalances] = useState<AdminFinanceBalance[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    void listFinanceBalances()
+      .then(setBalances)
+      .catch((cause: unknown) =>
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : 'Customer balances could not be loaded',
+        ),
+      )
+      .finally(() => setLoading(false))
+  }, [])
+
+  const totalBalance = balances.reduce(
+    (total, account) => total + Number(account.available_balance_zar || 0),
+    0,
+  )
+  const money = (value: number) =>
+    new Intl.NumberFormat('en-ZA', {
+      style: 'currency',
+      currency: 'ZAR',
+    }).format(value)
 
   return (
     <div className="flex flex-col gap-6">
@@ -344,10 +372,53 @@ export function AdminFinancePage() {
       />
 
       {tab === 'monitoring' ? (
-        <EmptyState
-          title="Manual EFT oversight"
-          description="Deposit, withdrawal, and POP records are reviewed in the EFT Approvals queue. Automated gateway settlement and trade monitoring remain separate from this read-only finance view."
-        />
+        <div className="flex flex-col gap-4">
+          <Card>
+            <p className="label-micro text-text-muted">Total available customer balance</p>
+            <p className="mt-2 text-2xl font-bold text-text-primary">
+              {loading ? '—' : money(totalBalance)}
+            </p>
+            <p className="mt-1 text-xs text-text-muted">
+              Read-only ZAR ledger balance. Deposit and withdrawal reviews remain in EFT Approvals.
+            </p>
+          </Card>
+          {error ? (
+            <EmptyState title="Balances unavailable" description={error} />
+          ) : loading ? (
+            <EmptyState title="Loading balances" description="Fetching server-authorized customer balances." />
+          ) : balances.length === 0 ? (
+            <EmptyState title="No customer balances" description="Customer financial accounts will appear here after onboarding." />
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-white/8">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="bg-panel-raised text-xs uppercase tracking-wide text-text-muted">
+                  <tr>
+                    <th className="px-4 py-3">Customer</th>
+                    <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Account status</th>
+                    <th className="px-4 py-3 text-right">Available balance</th>
+                    <th className="px-4 py-3">Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {balances.map((account) => (
+                    <tr key={account.user_id} className="border-t border-white/8">
+                      <td className="px-4 py-3 font-semibold">{account.user_name || 'Customer'}</td>
+                      <td className="px-4 py-3 text-text-muted">{account.user_email || '—'}</td>
+                      <td className="px-4 py-3">{account.account_status || 'Unknown'}</td>
+                      <td className="px-4 py-3 text-right font-semibold tabular-figures">
+                        {money(Number(account.available_balance_zar || 0))}
+                      </td>
+                      <td className="px-4 py-3 text-text-muted">
+                        {new Date(account.updated_at).toLocaleString('en-ZA')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       ) : null}
 
       {tab === 'reconciliation' ? (

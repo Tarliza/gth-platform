@@ -566,18 +566,11 @@ export function TransfersPage() {
   async function submitDeposit() {
     if (!validDeposit || !validPop) return
     if (simulation) {
-      simulation.addTransfer({
-        amount: Number(depositAmount),
-        transactionType: 'Deposit',
-        asset: `Manual EFT · ${preferredCurrency}`,
-        currency: preferredCurrency,
+      pushToast({
+        tone: 'warning',
+        title: 'Demo funding is unavailable',
+        message: 'Switch to Live to submit a real EFT deposit request.',
       })
-      setConfirmation(effectiveReference)
-      setDepositAmount('')
-      setDepositNote('')
-      setPop(null)
-      setReference('')
-      pushToast({ tone: 'success', title: 'Simulated deposit recorded' })
       return
     }
     if (!session?.userId) return
@@ -621,15 +614,11 @@ export function TransfersPage() {
     )
       return
     if (simulation) {
-      simulation.addTransfer({
-        amount: Number(withdrawal.amount),
-        transactionType: 'Withdrawal',
-        asset: `Manual EFT · ${preferredCurrency}`,
-        currency: preferredCurrency,
+      pushToast({
+        tone: 'warning',
+        title: 'Demo funding is unavailable',
+        message: 'Switch to Live to submit a real EFT withdrawal request.',
       })
-      setConfirmation(`DEMO-WITHDRAWAL-${Date.now()}`)
-      setWithdrawal((current) => ({ ...current, amount: '', note: '' }))
-      pushToast({ tone: 'success', title: 'Simulated withdrawal recorded' })
       return
     }
     if (!session?.userId) return
@@ -804,8 +793,13 @@ export function TransfersPage() {
                   maxLength={2000}
                 />
               </label>
+              {simulation ? (
+                <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+                  Demo accounts cannot deposit or withdraw money. Switch to Live to submit a real EFT request.
+                </p>
+              ) : null}
               <Button
-                disabled={busy || !validDeposit || !validPop}
+                disabled={Boolean(simulation) || busy || !validDeposit || !validPop}
                 onClick={() => void submitDeposit()}
               >
                 I Have Made Payment
@@ -872,8 +866,14 @@ export function TransfersPage() {
                   maxLength={2000}
                 />
               </label>
+              {simulation ? (
+                <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+                  Demo accounts cannot deposit or withdraw money. Switch to Live to submit a real EFT request.
+                </p>
+              ) : null}
               <Button
                 disabled={
+                  Boolean(simulation) ||
                   busy ||
                   !validWithdrawal ||
                   !withinBalance ||

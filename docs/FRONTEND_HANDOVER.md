@@ -1,6 +1,6 @@
 # Global Trade Hyperliquid — Frontend Handover
 
-- **Branch**: `feat/frontend-foundation`
+- **Branch**: `main`
 - **Design System**: Obsidian Liquidity (`design-reference/obsidian_liquidity/DESIGN.md`)
 - **Stack**: React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4, React Router 7, Lucide React, Recharts 3, Vitest 5
 
@@ -8,14 +8,14 @@
 
 - **Public Website** (`src/pages/PublicPages.tsx`): Unified homepage (`/`), multi-asset investment discovery (`/invest`, `/markets`), plus `/how-it-works`, `/learn`, `/about`, `/contact`.
 - **Authentication & System** (`src/pages/authPages.tsx`, `src/pages/systemPages.tsx`): Customer login, registration, password reset/recovery, separate administrator login, plus Coming Soon (`/coming-soon`), session expired, suspended, access denied, maintenance, 500, and 404 views.
-- **Customer Workspace** (`src/pages/customer/`): Account overview, Markets discovery, Trade order review, Portfolio & allocation, Deposits & withdrawals, transaction/order history, Watchlist, KYC/Profile/Security, Support/Learning/Demo management. Demo history fixtures are fictional and isolated; Live data is unavailable until backend integrations exist.
+- **Customer Workspace** (`src/pages/customer/`): Account overview, Markets discovery, Trade order review, Portfolio & allocation, manual EFT deposits & withdrawals, transaction/order history, Watchlist, KYC/Profile/Security, Support/Learning/Demo management. Demo history fixtures are fictional and isolated; Live quotes require a market-data integration and live execution requires a separate broker integration.
 - **Administrator Workspace** (`src/pages/admin/`): Operations overview, read-only Customer directory, KYC/compliance, Financial operations, read-only trading activity and reporting, Content/category/learning, Support, Security/RBAC/audit, brokerage execution-infrastructure and payment configuration previews, and integration status. Operational records are unavailable; financial exports, execution-infrastructure tests, and payment tests are disabled.
 - **Route count**: 43 explicit paths plus one wildcard not-found route (44 route entries total); see `docs/ROUTE_INVENTORY.md`.
 
 ## Live vs Demo Separation
 
 - `AccountModeSwitch` in `src/layouts/CustomerLayout.tsx` toggles between `'demo'` and `'live'` contexts.
-- `accountService.getSnapshot('live')` always returns unavailable balance labels; client environment variables cannot enable live balances or trading.
+- `accountService.getSnapshot('live')` does not fabricate balances or trading data; verified live account and broker adapters must provide those records.
 - Demo balances, holdings, transactions, quotes, watchlist items, and support examples are rendered only in Demo mode. The demo watchlist is shared across customer routes in local layout state only.
 
 ## Client handover checklist

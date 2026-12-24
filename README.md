@@ -2,7 +2,7 @@
 
 Digital customer platform frontend for the GTH brokerage, covering onboarding, account access, market discovery, support, and future trading services.
 
-> **Safety Notice**: Live order execution, deposits, withdrawals, broker APIs, payment gateways, and identity-document collection are disabled in this frontend build. Production builds fail closed for development authentication.
+> **Safety Notice**: Manual EFT deposit and withdrawal requests are supported only when the approved Supabase migrations, storage policies, administrator role, and operational controls are deployed. Live order execution still requires a separate broker/execution integration; purchasing market data alone does not enable trading. Identity-document collection and payment gateways remain disabled.
 
 This repository contains the frontend and a local Supabase backend foundation. The app uses fictional data for Demo and market previews, while standard Supabase email/password authentication is available when a valid project configuration is supplied. Administrator access uses password authentication plus server-side administrator-role authorization; MFA is not required. Service routes listed in [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) are proposals. Demo data is fictional and must never be presented as live account or market information.
 

@@ -18,8 +18,7 @@ independently verified Cloudflare Access protection.
 
 Create a Pages project for this repository and use:
 
-- **Production branch:** `feat/frontend-foundation` for the owner-approved
-  development preview; change only after approval.
+- **Production branch:** `main` (verified in Cloudflare Pages settings).
 - **Framework preset:** Vite (or None, with the settings below).
 - **Root directory:** repository root.
 - **Install command:** `npm ci`.

@@ -16,6 +16,15 @@ export type AdminAuditEvent = {
   occurred_at: string
 }
 
+export type AdminFinanceBalance = {
+  user_id: string
+  user_email: string | null
+  user_name: string | null
+  account_status: string | null
+  available_balance_zar: number
+  updated_at: string
+}
+
 function client() {
   const value = getSupabaseClient()
   if (!value) throw new Error('Supabase is not configured')
@@ -46,4 +55,10 @@ export async function listAuditEvents(limit = 50) {
   })
   if (error) throw error
   return data as AdminAuditEvent[]
+}
+
+export async function listFinanceBalances() {
+  const { data, error } = await client().rpc('admin_list_finance_balances')
+  if (error) throw error
+  return (data ?? []) as AdminFinanceBalance[]
 }

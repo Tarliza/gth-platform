@@ -7,10 +7,11 @@ change. Those actions require an approved operator.
 ## Current release boundary
 
 The customer and administrator authentication, account-management, RLS,
-authorization, and audit foundations are present. `/demo` remains fictional
-and isolated. Trading, broker execution, payments, transfers, KYC uploads, and
-real-money ledger operations remain disabled and must not be enabled as part of
-this release.
+authorization, audit foundations, and manual EFT ledger workflow are present in
+the current source. `/demo` remains fictional and isolated. Live trading still
+requires a broker/execution integration and compliance approval; a market-data
+API provides quotes but does not execute orders. Payment gateways and KYC
+uploads remain disabled.
 
 ## Migration order and dependencies
 
@@ -26,6 +27,30 @@ normal migration mechanism:
 3. `20261212193000_admin_operations.sql` depends on both earlier migrations. It
    adds administrator RPCs for customer listing, account-status
    changes, and audit-event viewing. Status changes write an audit event.
+4. `20261213100000_remove_admin_aal2_requirement.sql` removes the retired MFA
+   assurance requirement while retaining administrator-role checks.
+5. `20261217120000_registration_profile_fields.sql` adds customer profile
+   fields and updates self-provisioning.
+6. `20261217130000_activate_standard_customer_onboarding.sql` activates
+   standard onboarding and promotes retired pending accounts.
+7. `20261218100000_withdrawal_callback_requests.sql` adds owner/admin callback
+   requests.
+8. `20261218110000_support_tickets.sql` adds public enquiries and admin support
+   management.
+9. `20261218120000_harden_support_ticket_public_insert.sql` restricts public
+   inserts to enquiry fields.
+10. `20261221120000_manual_eft_transfers.sql` adds manual EFT requests, POP
+    storage, and ledger-backed approval RPCs.
+11. `20261221150000_remove_pending_account_status.sql` removes the retired
+    pending account state.
+12. `20261222100000_preferred_currency.sql` adds currency preference and
+    support-ticket channel fields.
+13. `20261222110000_harden_eft_request_validation.sql` requires proof of
+    payment for deposit requests.
+14. `20261222120000_harden_admin_customer_directory.sql` hardens customer
+    directory labels.
+15. `20261224100000_admin_finance_balances.sql` adds the administrator-only
+    read-only customer balance directory used by Finance.
 
 Do not cherry-pick or run the third migration before the first two. Do not edit
 an applied migration; create a new forward migration for any future correction.
@@ -112,8 +137,11 @@ behavior from a clean browser; do not use wildcard redirect URLs.
 3. Configure encrypted Pages variables and verify no secret is present in the
    generated `dist` assets.
 4. Snapshot the hosted database and verify migration history.
-5. Apply the three migrations in order using the approved Supabase workflow;
-   do not use `db reset` or a local project against production.
+5. Compare the hosted migration history with the repository and apply only
+   pending migrations in filename order using the approved Supabase workflow.
+   If schema objects exist without matching migration records, stop and
+   reconcile the history before pushing. Do not use `db reset` against
+   production.
 6. Verify hosted Auth URLs/settings, SMTP, signup policy, and administrator
    administrator role policy.
 7. Deploy Pages and verify public routes, auth redirects, customer isolation,

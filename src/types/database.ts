@@ -282,6 +282,17 @@ export type Database = {
           occurred_at: string
         }>
       }
+      admin_list_finance_balances: {
+        Args: Record<string, never>
+        Returns: Array<{
+          user_id: string
+          user_email: string | null
+          user_name: string | null
+          account_status: string | null
+          available_balance_zar: number
+          updated_at: string
+        }>
+      }
       get_eft_bank_details: {
         Args: Record<string, never>
         Returns: Record<string, unknown> | null
