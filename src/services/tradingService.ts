@@ -1,7 +1,7 @@
 import type { TradingService } from '../types/services'
 
 const disabledReason =
-  'Live and demo order execution is disabled in this frontend foundation. No broker, payment, or ledger call is made.'
+  'Order execution is unavailable until a broker execution provider is configured and verified.'
 
 export const tradingService: TradingService = {
   async previewOrder() {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { CustomerOutletContext } from '../../layouts/CustomerLayout'
 import { Badge } from '../../components/ui/Badge'
@@ -10,7 +10,7 @@ import {
   type Column,
 } from '../../components/ui/DataTable'
 import { Dialog } from '../../components/ui/Dialog'
-import { EmptyState } from '../../components/ui/FeedbackStates'
+import { EmptyState, ErrorState } from '../../components/ui/FeedbackStates'
 import { SearchFilterBar } from '../../components/ui/SearchFilterBar'
 import { SelectField } from '../../components/ui/SelectField'
 import { Tabs } from '../../components/ui/Tabs'
@@ -25,6 +25,12 @@ import {
   filterDemoOrders,
   filterDemoTransactions,
 } from '../../utils/historyFilters'
+import {
+  listMyLedgerEntries,
+  listMyTransferRequests,
+  type LedgerEntry,
+  type TransferRequest,
+} from '../../services/transferService'
 
 type HistoryTab = 'transactions' | 'orders'
 type SelectedRecord =
@@ -63,6 +69,11 @@ function DetailItem({ label, value }: { label: string; value: string }) {
 export function CustomerHistoryPage() {
   const { accountMode, simulation } = useOutletContext<CustomerOutletContext>()
   const [tab, setTab] = useState<HistoryTab>('transactions')
+  const [liveLedger, setLiveLedger] = useState<LedgerEntry[]>([])
+  const [liveTransfers, setLiveTransfers] = useState<TransferRequest[]>([])
+  const [liveLoading, setLiveLoading] = useState(false)
+  const [liveError, setLiveError] = useState('')
+  const [historyReloadKey, setHistoryReloadKey] = useState(0)
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
@@ -70,6 +81,36 @@ export function CustomerHistoryPage() {
   const [orderType, setOrderType] = useState('All')
   const [page, setPage] = useState(1)
   const [selectedRecord, setSelectedRecord] = useState<SelectedRecord>(null)
+
+  useEffect(() => {
+    if (accountMode !== 'live') return
+    let active = true
+    queueMicrotask(() => {
+      if (!active) return
+      setLiveLoading(true)
+      setLiveError('')
+    })
+    void Promise.all([listMyLedgerEntries(), listMyTransferRequests()])
+      .then(([ledger, transfers]) => {
+        if (!active) return
+        setLiveLedger(ledger)
+        setLiveTransfers(transfers)
+      })
+      .catch((cause: unknown) => {
+        if (!active) return
+        setLiveError(
+          cause instanceof Error
+            ? cause.message
+            : 'Live account history could not be loaded.',
+        )
+      })
+      .finally(() => {
+        if (active) setLiveLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [accountMode, historyReloadKey])
 
   const filteredTransactions = filterDemoTransactions(
     [...(simulation?.transfers ?? []), ...demoHistoryTransactions],
@@ -204,21 +245,140 @@ export function CustomerHistoryPage() {
     },
   ]
 
+  const liveLedgerColumns: Column<LedgerEntry>[] = [
+    {
+      key: 'created_at',
+      header: 'Date & time',
+      render: (row) => formatDateTime(row.created_at),
+    },
+    {
+      key: 'entry_type',
+      header: 'Cash activity',
+      render: (row) => row.entry_type.replaceAll('_', ' '),
+    },
+    {
+      key: 'amount_zar',
+      header: 'Amount',
+      align: 'right',
+      render: (row) => formatAmount(row.amount_zar, 'ZAR'),
+    },
+    {
+      key: 'balance_delta_zar',
+      header: 'Balance change',
+      align: 'right',
+      render: (row) =>
+        `${row.balance_delta_zar > 0 ? '+' : ''}${formatAmount(row.balance_delta_zar, 'ZAR')}`,
+    },
+  ]
+
+  const liveTransferColumns: Column<TransferRequest>[] = [
+    {
+      key: 'created_at',
+      header: 'Submitted',
+      render: (row) => formatDateTime(row.created_at),
+    },
+    {
+      key: 'transfer_type',
+      header: 'Type',
+      render: (row) =>
+        row.transfer_type === 'DEPOSIT'
+          ? 'Deposit request'
+          : 'Withdrawal request',
+    },
+    {
+      key: 'reference_code',
+      header: 'Reference',
+      render: (row) => row.reference_code,
+    },
+    {
+      key: 'amount_zar',
+      header: 'Amount',
+      align: 'right',
+      render: (row) => formatAmount(row.amount_zar, 'ZAR'),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (row) => (
+        <Badge
+          tone={
+            row.status === 'APPROVED'
+              ? 'positive'
+              : row.status === 'REJECTED'
+                ? 'negative'
+                : 'warning'
+          }
+        >
+          {row.status}
+        </Badge>
+      ),
+    },
+  ]
+
   if (accountMode === 'live') {
     return (
       <div className="flex flex-col gap-6">
         <div>
           <p className="label-micro text-warning">
-            Live account history · zero-state
+            Live account history · cash ledger
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-text-primary">
             Transaction &amp; Order History
           </h1>
         </div>
-        <EmptyState
-          title="No transactions yet"
-          description="Live transactions, transfers, and orders will appear here when recorded."
+        <Tabs
+          tabs={[
+            { id: 'transactions', label: 'Cash activity' },
+            { id: 'orders', label: 'Orders' },
+          ]}
+          activeTab={tab}
+          onChange={(next) => setTab(next as HistoryTab)}
+          label="Live account history sections"
         />
+        {tab === 'transactions' ? (
+          liveError ? (
+            <ErrorState
+              title="Live account history unavailable"
+              description={liveError}
+              onRetry={() => setHistoryReloadKey((key) => key + 1)}
+            />
+          ) : liveLoading ? (
+            <EmptyState
+              title="Loading account history"
+              description="Fetching transfer requests and posted cash ledger entries."
+            />
+          ) : (
+            <>
+              <section className="flex flex-col gap-3">
+                <h2 className="text-lg font-semibold text-text-primary">
+                  Transfer requests
+                </h2>
+                <DataTable
+                  columns={liveTransferColumns}
+                  rows={liveTransfers}
+                  getKey={(row) => row.id}
+                  emptyMessage="No live transfer requests."
+                />
+              </section>
+              <section className="flex flex-col gap-3">
+                <h2 className="text-lg font-semibold text-text-primary">
+                  Posted cash ledger
+                </h2>
+                <DataTable
+                  columns={liveLedgerColumns}
+                  rows={liveLedger}
+                  getKey={(row) => row.id}
+                  emptyMessage="No posted cash activity yet."
+                />
+              </section>
+            </>
+          )
+        ) : (
+          <EmptyState
+            title="Live order history unavailable"
+            description="No broker order or execution feed is connected. Orders will appear here only after a broker integration is configured."
+          />
+        )}
       </div>
     )
   }

@@ -13,7 +13,7 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { DataTable, type Column } from '../../components/ui/DataTable'
 import { Dialog } from '../../components/ui/Dialog'
-import { EmptyState } from '../../components/ui/FeedbackStates'
+import { EmptyState, ErrorState } from '../../components/ui/FeedbackStates'
 import { MarketAnalysisChart } from '../../components/ui/MarketAnalysisChart'
 import { MarketPriceChart } from '../../components/ui/MarketPriceChart'
 import { SearchFilterBar } from '../../components/ui/SearchFilterBar'
@@ -25,6 +25,11 @@ import {
 } from '../../mock/marketCandles'
 import { accountService } from '../../services/accountService'
 import { marketDataService } from '../../services/marketDataService'
+import {
+  getMyAvailableBalance,
+  listMyLedgerEntries,
+  type LedgerEntry,
+} from '../../services/transferService'
 import { assetCategoryColors } from '../../utils/assetColors'
 import type {
   AccountSnapshot,
@@ -34,6 +39,23 @@ import type {
 import { formatSignedPercent } from '../../utils/format'
 
 const EMPTY_QUOTES: MarketQuote[] = []
+
+function formatZar(value: number) {
+  return new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+  }).format(value)
+}
+
+function ledgerEntryLabel(entryType: string) {
+  const labels: Record<string, string> = {
+    deposit_credit: 'Deposit credited',
+    withdrawal_reserved: 'Withdrawal reserved',
+    withdrawal_finalized: 'Withdrawal paid',
+    withdrawal_released: 'Withdrawal returned',
+  }
+  return labels[entryType] ?? entryType.replaceAll('_', ' ')
+}
 
 const categoryFilters = [
   'All',
@@ -57,22 +79,52 @@ export function CustomerOverviewPage() {
   const otherCurrency = currency === 'ZAR' ? 'USD' : 'ZAR'
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null)
   const [loadedQuotes, setQuotes] = useState<MarketQuote[]>([])
+  const [liveBalance, setLiveBalance] = useState<number | null>(null)
+  const [liveLedger, setLiveLedger] = useState<LedgerEntry[]>([])
+  const [liveAccountLoading, setLiveAccountLoading] = useState(false)
+  const [liveAccountError, setLiveAccountError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
   const quotes = accountMode === 'demo' ? loadedQuotes : []
 
   useEffect(() => {
     let active = true
-    void accountService.getSnapshot(accountMode).then((next) => {
-      if (active) setSnapshot(next)
-    })
     if (accountMode === 'demo') {
+      void accountService.getSnapshot('demo').then((next) => {
+        if (active) setSnapshot(next)
+      })
       void marketDataService.listQuotes().then((next) => {
         if (active) setQuotes(next.slice(0, 4))
       })
+    } else {
+      queueMicrotask(() => {
+        if (!active) return
+        setLiveBalance(null)
+        setLiveLedger([])
+        setLiveAccountLoading(true)
+        setLiveAccountError('')
+      })
+      void Promise.all([getMyAvailableBalance(), listMyLedgerEntries(5)])
+        .then(([balance, entries]) => {
+          if (!active) return
+          setLiveBalance(balance)
+          setLiveLedger(entries)
+        })
+        .catch((cause: unknown) => {
+          if (!active) return
+          setLiveAccountError(
+            cause instanceof Error
+              ? cause.message
+              : 'Live account data could not be loaded.',
+          )
+        })
+        .finally(() => {
+          if (active) setLiveAccountLoading(false)
+        })
     }
     return () => {
       active = false
     }
-  }, [accountMode])
+  }, [accountMode, reloadKey])
 
   const txColumns: Column<TransactionRecord>[] = [
     { key: 'date', header: 'Date', render: (row) => row.date },
@@ -95,6 +147,32 @@ export function CustomerOverviewPage() {
     },
   ]
 
+  const ledgerColumns: Column<LedgerEntry>[] = [
+    {
+      key: 'created_at',
+      header: 'Date & time',
+      render: (row) => new Date(row.created_at).toLocaleString('en-ZA'),
+    },
+    {
+      key: 'entry_type',
+      header: 'Activity',
+      render: (row) => ledgerEntryLabel(row.entry_type),
+    },
+    {
+      key: 'amount_zar',
+      header: 'Amount',
+      align: 'right',
+      render: (row) => formatZar(row.amount_zar),
+    },
+    {
+      key: 'balance_delta_zar',
+      header: 'Balance change',
+      align: 'right',
+      render: (row) =>
+        `${row.balance_delta_zar > 0 ? '+' : ''}${formatZar(row.balance_delta_zar)}`,
+    },
+  ]
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -104,7 +182,7 @@ export function CustomerOverviewPage() {
           >
             {accountMode === 'demo'
               ? 'Demo station · simulated balance'
-              : 'Live account · zero-state balances'}
+              : 'Live account · cash balance from ledger'}
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
             Account overview
@@ -154,40 +232,48 @@ export function CustomerOverviewPage() {
       <div className="gth-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-t-2 border-t-primary">
           <p className="label-micro text-text-muted">
-            {currency} Balance ({accountMode.toUpperCase()})
+            {accountMode === 'demo'
+              ? `${currency} Balance (DEMO)`
+              : 'Available cash balance (ZAR)'}
           </p>
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
               ? ((currency === 'ZAR'
                   ? snapshot?.zarBalanceLabel
                   : snapshot?.usdBalanceLabel) ?? 'Loading…')
-              : currency === 'ZAR'
-                ? 'R 0.00'
-                : '$ 0.00'}
+              : liveAccountError
+                ? 'Unavailable'
+                : liveAccountLoading
+                  ? 'Loading…'
+                  : liveBalance === null
+                    ? '—'
+                    : formatZar(liveBalance)}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Simulated practice funds'
-              : 'Live balance zero-state'}
+              : liveAccountError
+                ? 'Live balance could not be loaded.'
+                : 'Available balance from the GTH cash ledger'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-secondary">
           <p className="label-micro text-text-muted">
-            {otherCurrency} Balance ({accountMode.toUpperCase()})
+            {accountMode === 'demo'
+              ? `${otherCurrency} Balance (DEMO)`
+              : 'USD equivalent'}
           </p>
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
               ? ((otherCurrency === 'USD'
                   ? snapshot?.usdBalanceLabel
                   : snapshot?.zarBalanceLabel) ?? 'Loading…')
-              : otherCurrency === 'ZAR'
-                ? 'R 0.00'
-                : '$ 0.00'}
+              : 'Unavailable'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Simulated balance equivalent'
-              : 'Live balance zero-state'}
+              : 'No verified FX conversion source is connected.'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-tertiary">
@@ -195,12 +281,12 @@ export function CustomerOverviewPage() {
           <p className="tabular-figures mt-2 text-2xl font-bold text-text-primary">
             {accountMode === 'demo'
               ? `${demoPositions.length} Demo Positions`
-              : '0 Positions'}
+              : 'Unavailable'}
           </p>
           <p className="mt-2 text-xs text-text-muted">
             {accountMode === 'demo'
               ? 'Strictly isolated from Live accounts'
-              : 'No live holdings recorded'}
+              : 'Live holdings are not connected to a broker feed.'}
           </p>
         </Card>
         <Card className="border-t-2 border-t-brand-emerald">
@@ -297,13 +383,15 @@ export function CustomerOverviewPage() {
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold text-text-primary">
-            Recent Activity
+            {accountMode === 'demo'
+              ? 'Recent Activity'
+              : 'Recent Cash Activity'}
           </h2>
           <Link
-            to={paths.transfers}
+            to={paths.history}
             className="text-xs font-semibold text-primary"
           >
-            View ledger →
+            View cash history →
           </Link>
         </div>
         {accountMode === 'demo' ? (
@@ -312,10 +400,27 @@ export function CustomerOverviewPage() {
             rows={demoTransactions}
             getKey={(r) => r.id}
           />
+        ) : liveAccountError ? (
+          <ErrorState
+            title="Live cash activity unavailable"
+            description={liveAccountError}
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
+        ) : liveAccountLoading ? (
+          <EmptyState
+            title="Loading cash ledger"
+            description="Fetching posted cash activity from your account."
+          />
+        ) : liveLedger.length > 0 ? (
+          <DataTable
+            columns={ledgerColumns}
+            rows={liveLedger}
+            getKey={(row) => row.id}
+          />
         ) : (
           <EmptyState
-            title="No transactions yet"
-            description="Approved live transactions will appear here when recorded."
+            title="No posted cash activity yet"
+            description="Approved deposits and finalized cash movements will appear here when they are recorded in the ledger."
           />
         )}
       </section>

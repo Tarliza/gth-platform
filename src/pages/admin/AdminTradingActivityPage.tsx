@@ -1,257 +1,246 @@
-import { useState } from 'react'
-import { Activity, FileText } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
-import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/FeedbackStates'
 import { Tabs } from '../../components/ui/Tabs'
 import { routes } from '../../config/routes'
+import {
+  listAdminTransferRequests,
+  type AdminTransferRequest,
+} from '../../services/transferService'
 
-type ActivitySection = 'orders' | 'history' | 'reports'
+type ActivitySection = 'orders' | 'funding' | 'reports'
 
-function UnavailableTable({
-  headers,
-  title,
-  description,
-}: {
-  headers: string[]
-  title: string
-  description: string
-}) {
-  return (
-    <div className="glass-panel overflow-x-auto">
-      <table className="w-full min-w-[980px] border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-white/8 text-xs text-text-muted">
-            {headers.map((header) => (
-              <th key={header} scope="col" className="label-micro px-4 py-3">
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colSpan={headers.length} className="px-6 py-10">
-              <div
-                className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center"
-                role="status"
-              >
-                <Activity size={24} className="text-text-muted" />
-                <h3 className="font-semibold text-text-primary">{title}</h3>
-                <p className="text-sm text-text-muted">{description}</p>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-function DisabledFilters({ activity = false }: { activity?: boolean }) {
-  return (
-    <Card>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-text-primary">
-          Search &amp; filters
-        </h2>
-        <span className="text-xs text-text-muted">Read-only source status</span>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
-          Search records
-          <input
-            type="search"
-            disabled
-            placeholder="Order, asset, or customer reference"
-            className="min-h-10 w-full rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
-          {activity ? 'Activity type' : 'Order type'}
-          <select
-            disabled
-            className="min-h-10 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <option>All {activity ? 'activity' : 'order'} types</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
-          From date
-          <input
-            type="date"
-            disabled
-            className="min-h-10 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
-          To date
-          <input
-            type="date"
-            disabled
-            className="min-h-10 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-          />
-        </label>
-      </div>
-    </Card>
-  )
-}
-
-function OrderDetailsUnavailable() {
-  return (
-    <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 className="font-semibold text-text-primary">Order details</h2>
-        <p className="mt-1 text-sm text-text-muted">
-          Select an order from the approved read-only source to inspect its
-          asset, quantity, status, reference, and event timestamps.
-        </p>
-      </div>
-      <Button variant="secondary" disabled>
-        Select an order
-      </Button>
-    </Card>
-  )
+function formatZar(value: number) {
+  return new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+  }).format(value)
 }
 
 export function AdminTradingActivityPage() {
   const [section, setSection] = useState<ActivitySection>('orders')
+  const [fundingRequests, setFundingRequests] = useState<
+    AdminTransferRequest[]
+  >([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    void listAdminTransferRequests(null, null)
+      .then((requests) => {
+        if (active) setFundingRequests(requests)
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : 'Funding activity could not be loaded.',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const reportRows = [
+    {
+      label: 'Deposit requests',
+      requests: fundingRequests.filter(
+        (request) => request.transfer_type === 'DEPOSIT',
+      ),
+    },
+    {
+      label: 'Withdrawal requests',
+      requests: fundingRequests.filter(
+        (request) => request.transfer_type === 'WITHDRAWAL',
+      ),
+    },
+    {
+      label: 'Pending requests',
+      requests: fundingRequests.filter(
+        (request) => request.status === 'PENDING',
+      ),
+    },
+    {
+      label: 'Approved requests',
+      requests: fundingRequests.filter(
+        (request) => request.status === 'APPROVED',
+      ),
+    },
+  ]
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="label-micro text-secondary">
-            Read-only oversight · no record editing
-          </p>
+          <p className="label-micro text-secondary">Read-only operations</p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">
-            Trading Activity
+            Activity &amp; Reports
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-text-muted">
-            Monitor customer orders and execution events without changing
-            balances, trade outcomes, returns, or transaction records.
+            Funding records are read from the GTH transfer service. Broker
+            orders and execution events remain unavailable until an execution
+            provider is connected.
           </p>
         </div>
-        <Badge tone="neutral">Read-only oversight</Badge>
+        <Badge tone="neutral">Read-only</Badge>
       </div>
 
       <Tabs
         tabs={[
-          { id: 'orders', label: 'Order monitoring' },
-          { id: 'history', label: 'Activity history' },
-          { id: 'reports', label: 'Reporting' },
+          { id: 'orders', label: 'Broker orders' },
+          { id: 'funding', label: 'Funding activity' },
+          { id: 'reports', label: 'Funding report' },
         ]}
         activeTab={section}
         onChange={(next) => setSection(next as ActivitySection)}
-        label="Trading activity sections"
+        label="Operations activity sections"
       />
 
       {section === 'orders' ? (
-        <div className="flex flex-col gap-4">
-          <DisabledFilters />
-          <UnavailableTable
-            headers={[
-              'Order reference',
-              'Customer reference',
-              'Asset / category',
-              'Order type',
-              'Quantity',
-              'Execution status',
-              'Execution reference',
-              'Date & time',
-              'Details',
-            ]}
-            title="Order monitoring placeholder"
-            description="Customer order records will appear here when the approved read-only source is available. No simulated customer or execution data is shown in this oversight view."
-          />
-          <p className="text-sm text-text-muted">
-            Manual EFT and POP records are reviewed in{' '}
-            <Link
-              className="text-primary hover:underline"
-              to={routes.admin.transfers}
-            >
-              EFT Approvals
-            </Link>
-            ; automated gateway and execution feeds are separate.
-          </p>
-          <OrderDetailsUnavailable />
-        </div>
+        <EmptyState
+          title="Broker order source not connected"
+          description="No broker API or persisted order/execution feed is configured. This view will show real orders only after that integration is selected and verified; it does not display simulated records."
+        />
       ) : null}
 
-      {section === 'history' ? (
+      {section === 'funding' ? (
         <div className="flex flex-col gap-4">
-          <DisabledFilters activity />
-          <UnavailableTable
-            headers={[
-              'Activity reference',
-              'Order reference',
-              'Customer reference',
-              'Asset / category',
-              'Activity',
-              'Execution status',
-              'Execution reference',
-              'Date & time',
-            ]}
-            title="Activity history placeholder"
-            description="Immutable order and execution events will appear here when the approved read-only source is available. This history remains read-only and contains no simulated records."
-          />
-          <p className="text-sm text-text-muted">
-            For manual deposit, withdrawal, and POP review, go to{' '}
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-text-muted">
+              Real manual EFT requests only. Bank details are not repeated in
+              this activity view.
+            </p>
             <Link
-              className="text-primary hover:underline"
+              className="text-sm text-primary hover:underline"
               to={routes.admin.transfers}
             >
-              EFT Approvals
+              Open EFT approvals
             </Link>
-            .
-          </p>
+          </Card>
+          {error ? (
+            <EmptyState
+              title="Funding activity unavailable"
+              description={error}
+            />
+          ) : loading ? (
+            <EmptyState
+              title="Loading funding activity"
+              description="Fetching server-authorized transfer requests."
+            />
+          ) : fundingRequests.length === 0 ? (
+            <EmptyState
+              title="No funding requests"
+              description="Customer manual EFT requests will appear here when submitted."
+            />
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-white/8">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="bg-panel-raised text-xs uppercase tracking-wide text-text-muted">
+                  <tr>
+                    <th className="px-4 py-3">Submitted</th>
+                    <th className="px-4 py-3">Customer</th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Reference</th>
+                    <th className="px-4 py-3 text-right">Amount (ZAR)</th>
+                    <th className="px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fundingRequests.map((request) => (
+                    <tr
+                      key={request.id}
+                      className="border-t border-white/8 align-top"
+                    >
+                      <td className="px-4 py-3 text-text-muted">
+                        {new Date(request.created_at).toLocaleString('en-ZA')}
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold">
+                          {request.user_name || 'Customer'}
+                        </p>
+                        <p className="text-xs text-text-muted">
+                          {request.user_email || '—'}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3">{request.transfer_type}</td>
+                      <td className="px-4 py-3 font-semibold">
+                        {request.reference_code}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-figures">
+                        {formatZar(request.amount_zar)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge
+                          tone={
+                            request.status === 'APPROVED'
+                              ? 'positive'
+                              : request.status === 'REJECTED'
+                                ? 'negative'
+                                : 'warning'
+                          }
+                        >
+                          {request.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : null}
 
       {section === 'reports' ? (
-        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
-          <Card className="flex min-w-0 flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <FileText size={20} className="text-secondary" />
-              <div>
-                <h2 className="font-semibold text-text-primary">
-                  Trading activity report
-                </h2>
-                <p className="text-sm text-text-muted">
-                  Read-only report configuration
-                </p>
-              </div>
-            </div>
-            <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
-              Reporting period
-              <select
-                disabled
-                className="min-h-10 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <option>Select a period when data is available</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
-              Report format
-              <select
-                disabled
-                className="min-h-10 rounded-md border border-white/12 bg-panel px-3 py-2 text-sm text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <option>Unavailable</option>
-              </select>
-            </label>
-            <Button variant="secondary" className="opacity-60" disabled>
-              Report generation pending
-            </Button>
+        <div className="flex flex-col gap-4">
+          <Card>
+            <h2 className="font-semibold text-text-primary">
+              Manual EFT request totals
+            </h2>
+            <p className="mt-1 text-sm text-text-muted">
+              Amounts group requested values by workflow status. They are not
+              broker trades, settled bank totals, or investment performance.
+            </p>
           </Card>
-          <div className="min-w-0">
+          {error ? (
             <EmptyState
-              title="Reporting placeholder"
-              description="Reports will use approved customer order and activity records when the reporting source is available. No sample financial report is generated. Manual EFT records remain in EFT Approvals."
+              title="Funding report unavailable"
+              description={error}
             />
-          </div>
+          ) : loading ? (
+            <EmptyState
+              title="Loading funding report"
+              description="Calculating totals from server-authorized transfer requests."
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {reportRows.map(({ label, requests }) => (
+                <Card key={label}>
+                  <p className="label-micro text-text-muted">{label}</p>
+                  <p className="mt-2 text-2xl font-bold tabular-figures text-text-primary">
+                    {requests.length}
+                  </p>
+                  <p className="mt-1 text-sm tabular-figures text-text-muted">
+                    {formatZar(
+                      requests.reduce(
+                        (total, request) => total + request.amount_zar,
+                        0,
+                      ),
+                    )}
+                  </p>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
       ) : null}
     </div>

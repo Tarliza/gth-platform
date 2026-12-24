@@ -262,11 +262,19 @@ export function TradePage() {
 
           <Button
             variant={side === 'buy' ? 'primary' : 'destructive'}
-            disabled={simulation ? !validSimulation : !validQty}
+            disabled={simulation ? !validSimulation : true}
             onClick={() => setConfirmOpen(true)}
           >
-            Review {side.toUpperCase()} Order
+            {simulation
+              ? `Review ${side.toUpperCase()} Order`
+              : 'Broker execution unavailable'}
           </Button>
+          {!simulation ? (
+            <p className="text-xs text-warning">
+              Order placement remains disabled until a broker execution provider
+              is configured and verified.
+            </p>
+          ) : null}
 
           {submissionNote ? (
             <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
@@ -369,8 +377,8 @@ export function PortfolioPage() {
           </h1>
         </div>
         <EmptyState
-          title="No live holdings yet"
-          description="Live holdings and valuations will appear here when recorded. Your current live portfolio is 0 Positions."
+          title="Live holdings feed unavailable"
+          description="No verified broker positions or valuations are connected. This screen does not assume that your live portfolio has zero holdings."
         />
       </div>
     )
@@ -795,11 +803,14 @@ export function TransfersPage() {
               </label>
               {simulation ? (
                 <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
-                  Demo accounts cannot deposit or withdraw money. Switch to Live to submit a real EFT request.
+                  Demo accounts cannot deposit or withdraw money. Switch to Live
+                  to submit a real EFT request.
                 </p>
               ) : null}
               <Button
-                disabled={Boolean(simulation) || busy || !validDeposit || !validPop}
+                disabled={
+                  Boolean(simulation) || busy || !validDeposit || !validPop
+                }
                 onClick={() => void submitDeposit()}
               >
                 I Have Made Payment
@@ -868,7 +879,8 @@ export function TransfersPage() {
               </label>
               {simulation ? (
                 <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
-                  Demo accounts cannot deposit or withdraw money. Switch to Live to submit a real EFT request.
+                  Demo accounts cannot deposit or withdraw money. Switch to Live
+                  to submit a real EFT request.
                 </p>
               ) : null}
               <Button

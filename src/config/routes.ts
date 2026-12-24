@@ -121,9 +121,9 @@ export const adminNav: NavItem[] = [
   { label: 'Customers', to: routes.admin.customers, description: 'Directory' },
   { label: 'Finance', to: routes.admin.finance, description: 'Reports' },
   {
-    label: 'Trading Activity',
+    label: 'Activity & Reports',
     to: routes.admin.tradingActivity,
-    description: 'Read-only order monitor',
+    description: 'Broker orders and funding reports',
   },
   {
     label: 'EFT Approvals',

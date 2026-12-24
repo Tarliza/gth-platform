@@ -1,4 +1,7 @@
 import { getSupabaseClient } from './supabaseClient'
+import type { Database } from '../types/database'
+
+export type LedgerEntry = Database['public']['Tables']['ledger_entries']['Row']
 
 export type BankDetails = {
   account_holder: string
@@ -117,6 +120,19 @@ export async function getMyAvailableBalance() {
   const { data, error } = await client().rpc('get_my_available_balance')
   if (error) throw error
   return Number(data ?? 0)
+}
+
+export async function listMyLedgerEntries(limit = 100) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new RangeError('Ledger entry limit must be between 1 and 100.')
+  }
+  const { data, error } = await client()
+    .from('ledger_entries')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data ?? []
 }
 
 export async function listAdminTransferRequests(
